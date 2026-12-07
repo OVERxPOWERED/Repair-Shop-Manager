@@ -5,6 +5,9 @@
 **Phase:** 1 pilot ready / Google Auth implemented  **Subphase:** 1.25 deployment & audit complete  **Last updated:** 2026-10-06
 
 ## Done
+- **Roadmap v4 (2026-12-08):** Added `docs/ROADMAP-v4.md` (active plan: v1 definition, zero-cost Cloud Run stack, Stages 0–4 with gates, sales track). Owner confirmed no hardware tests were ever run: marked the IMEI matrix in `decisions.md` as unmeasured and the unverified claims in `PRODUCT-GUIDE-FOR-SELLING.md`. No code changed.
+- **Resume review (2026-12-07):** Added `docs/REVIEW-2026-12-07.md` (doc reading order, competitor and pricing research, verified gaps, staged completion plan A–G, open questions for the owner). No code changed. Verified: backend pytest 413 pass, frontend typecheck clean, Vitest 150/150.
+- **Audit & sales guide (2026-10-26):** Added `docs/AUDIT-2026-10-26.md` (mistakes, gaps, free-feature analysis, keep-awake recommendation) and `docs/PRODUCT-GUIDE-FOR-SELLING.md`. No code changed. Verified: backend pytest and frontend lint/typecheck/test all pass.
 - **Render Keep-Awake, Cold-Start Optimization & External Ping Setup (Subphase 1.25+):**
   - Root Cause Analysis:
     - Identified why initial app launch and data loading were slow: Render free tier spins down web services after 15 minutes of inactivity; spinning up a cold container takes 50–90 seconds (Docker provisioning + Django startup + Neon serverless PostgreSQL compute reactivation).
@@ -673,6 +676,7 @@
   - Sentry and daily backup checks active.
 
 ## Next
+0. **Follow `docs/ROADMAP-v4.md` Stage 0** (truth, safety, Cloud Run hosting, real hardware checks, Play closed test). The items below are superseded by it.
 1. Complete 7 consecutive days of live workshop jobs without blockers.
 2. Complete CA review of GST invoices and financial totals.
 3. Validate Phase 1 Exit checklist in `COMPLETION.md`.

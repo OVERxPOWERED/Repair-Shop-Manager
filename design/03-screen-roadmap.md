@@ -301,51 +301,143 @@ On Hold
 
 # 3.2 Create Job Sheet
 
-This becomes a dedicated design sequence.
+The Job Sheet creation flow will use a **3-step architecture** rather than a separate screen for every individual field or action. This keeps the workflow fast and practical for repair-shop staff who may create multiple job sheets throughout the day.
 
-```text
-New Job
-   ↓
-Customer
-   ↓
-Device
-   ↓
-IMEI
-   ↓
-Condition
-   ↓
-Problem
-   ↓
-Accessories
-   ↓
-Estimate
-   ↓
-Engineer
-   ↓
-Confirmation
+```
+New Job Sheet
+      ↓
+┌──────────────────────────────┐
+│ STEP 1 — Customer & Device  │
+│                              │
+│ Customer                     │
+│ Device / Model               │
+│ IMEI / Serial Number         │
+└──────────────┬───────────────┘
+               ↓
+┌──────────────────────────────┐
+│ STEP 2 — Problem & Condition │
+│                              │
+│ Customer Complaint            │
+│ Issue / Diagnosis             │
+│ Device Condition              │
+│ Received Accessories          │
+└──────────────┬───────────────┘
+               ↓
+┌──────────────────────────────┐
+│ STEP 3 — Estimate &          │
+│          Assignment          │
+│                              │
+│ Parts / Labour               │
+│ Estimated Cost               │
+│ Engineer Assignment          │
+│ Expected Delivery            │
+│ Advance / Payment            │
+└──────────────┬───────────────┘
+               ↓
+          Review Job
+               ↓
+       Job Created ✓
 ```
 
-### Screens
+### Primary Screens
 
-6. New Job — customer
-7. New Job — select existing customer
-8. New Job — create customer
-9. New Job — device
-10. IMEI scanner
-11. OCR scanning
-12. Device condition
-13. Problem/diagnosis
-14. Accessories
-15. Estimate
-16. Engineer assignment
-17. Review job
-18. Job created confirmation
+6. **New Job — Customer & Device**
+   - Select existing customer
+   - Create new customer
+   - Device brand and model
+   - IMEI
+   - Serial number
 
-This is where the documented manual IMEI, camera scanning and OCR requirement becomes visually important.
+7. **New Job — Problem & Condition**
+   - Customer complaint
+   - Issue / diagnosis
+   - Device condition
+   - Received accessories
+   - Additional notes
+
+8. **New Job — Estimate & Assignment**
+   - Parts
+   - Labour
+   - Estimated total
+   - Engineer assignment
+   - Expected delivery date
+   - Customer advance / payment
+
+9. **Review Job**
+   - Complete job summary
+   - Customer details
+   - Device details
+   - Problem and condition
+   - Accessories
+   - Estimate
+   - Assigned engineer
+   - Edit individual sections
+   - Create Job Sheet
+
+10. **Job Created Confirmation**
+   - Success state
+   - Generated Job ID
+   - Customer and device summary
+   - View Job
+   - Done
+
+### Supporting Interaction States
+
+The following are **not treated as separate primary screens**. They will be designed as contextual bottom sheets, modals, camera interfaces, or selectors within the 3-step workflow:
+
+- **Customer Selector**
+  - Search existing customers
+  - Select customer
+  - Add new customer
+
+- **New Customer**
+  - Name
+  - Phone number
+  - Optional customer details
+
+- **Device Selector**
+  - Brand
+  - Model
+  - Recently used devices
+
+- **IMEI Scanner**
+  - Camera-based IMEI/barcode scanning
+  - Manual IMEI entry
+
+- **OCR Scanning**
+  - Camera/OCR capture
+  - Extract device/IMEI information
+  - Review extracted information before applying
+
+- **Engineer Selector**
+  - Available engineers
+  - Current workload
+  - Assignment
+
+- **Date Picker**
+  - Expected delivery date
+
+- **Part Selector**
+  - Search inventory
+  - Select spare parts
+  - Add quantity and price
+
+- **Accessory Selector**
+  - Charger
+  - SIM
+  - Memory card
+  - Cover
+  - Other received accessories
+
+This structure keeps the **core Job Sheet workflow to five primary screens** while still providing dedicated UI states for scanning, selection, and data entry when required.
+
+The documented manual IMEI entry, camera scanning, and OCR requirements remain part of the workflow, but are treated as **input mechanisms within the Customer & Device step rather than independent application screens**.
 
 ---
 
 # 3.3 Job Detail
+
+### Screens
 
 19. Job overview
 20. Job timeline

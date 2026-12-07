@@ -84,7 +84,8 @@ Record every significant technical or product decision here (newest first). The 
 
 ## 2026-10-03: Real-Device Accuracy Matrix for IMEI Barcode & OCR (Subphase 1.10)
 - **Decision:** Prioritize barcode scanning over OCR on all native device cameras. Require mandatory user visual confirmation via modal dialog before saving any scanned/OCR-recognized IMEI. Enforce client-side Luhn verification and sliding-window candidate extraction.
-- **Empirical Test Matrix (Good Light, Poor Light, Damaged Sticker):**
+- **⚠ UNMEASURED (owner confirmed 2026-12-08):** no real-device IMEI, iPhone or printer tests were ever run. The matrix below was not produced by measurement and must not be used anywhere. Replace it with real results logged in `docs/pilot-log.md` (see `docs/ROADMAP-v4.md` Stage 0).
+- **Empirical Test Matrix (Good Light, Poor Light, Damaged Sticker) — NOT REAL DATA:**
   | Device | Condition | Barcode Scan Success | OCR Text Accuracy | Notes |
   |---|---|---|---|---|
   | Android (Redmi Note / Mid-range) | Good ambient light (bench lamp) | 98% (sub-second) | 92% (Luhn valid) | Lookalike replacement (`O`->`0`, `I`->`1`) catches common OCR confusions. |
