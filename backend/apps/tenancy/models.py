@@ -9,7 +9,6 @@ from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from apps.core.choices import DeviceCategory
 from apps.core.models import ShopScopedModel, SoftDeletableModel, TimeStampedModel, UUIDModel
 
 
@@ -229,7 +228,7 @@ class Invite(UUIDModel, TimeStampedModel):
 
 
 class ShopBrand(ShopScopedModel):
-    device_category = models.CharField(max_length=20, choices=DeviceCategory.choices)
+    device_category = models.CharField(max_length=30)
     name = models.CharField(max_length=60)
     is_active = models.BooleanField(default=True)
     sort_order = models.PositiveSmallIntegerField(default=100)

@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from apps.devices.models import Device, DeviceIdentifier
+from apps.devices.models import Device, DeviceCategory, DeviceIdentifier
+
+
+@admin.register(DeviceCategory)
+class DeviceCategoryAdmin(admin.ModelAdmin):
+    list_display = ("code", "name", "shop", "is_system", "is_active", "sort_order")
+    list_filter = ("shop", "is_system", "is_active")
+    search_fields = ("code", "name")
 
 
 class DeviceIdentifierInline(admin.TabularInline):

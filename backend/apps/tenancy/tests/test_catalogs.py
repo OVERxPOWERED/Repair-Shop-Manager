@@ -132,10 +132,10 @@ def test_duplicate_brand_rejected(world, client_for):
     assert "name" in res["error"]["fields"]
     assert "Already exists" in res["error"]["fields"]["name"][0]
 
-    # But "Samsung" in another category where it doesn't exist or a distinct category should work
+    # But "Nothing" in another active category where it doesn't exist should work
     r2 = c.post(
         "/api/v1/brands/",
-        {"name": "Nothing", "device_category": "laptop"},
+        {"name": "Nothing", "device_category": "tablet"},
         format="json",
     )
     assert r2.status_code == 201

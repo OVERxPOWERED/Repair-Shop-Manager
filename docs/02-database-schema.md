@@ -64,7 +64,7 @@ erDiagram
 | `tenancy` | `organization`, `shop`, `role`, `membership`, `invite`, `shop_brand`, `accessory_option` | P0/P1 |
 | `audit` | `audit_log` | P0 |
 | `customers` | `customer` | P1 |
-| `devices` | `device`, `device_identifier` | P1 |
+| `devices` | `device_category`, `device`, `device_identifier` | P1 |
 | `jobs` | `job`, `job_counter`, `job_accessory`, `job_photo`, `job_status_history`, `job_note`, `job_line_item` | P1 |
 | `billing` | `invoice_series`, `invoice`, `invoice_line`, `payment` | P1 |
 | `messaging` | `message_template`, `message_log` | P1 |
@@ -142,7 +142,7 @@ erDiagram
 
 **invite**: `id`, `shop_id`, `phone`, `role_id`, `token_hash`, `expires_at`, `accepted_at`, `invited_by_id`.
 
-**shop_brand** (P1): std + `device_category` (`mobile`, `laptop`, `tv`, `appliance`, `other`), `name`, `is_active`, `sort_order`. Unique `(shop_id, device_category, lower(name))`. Seeded with popular brands on shop creation.
+**shop_brand** (P1): std + `device_category` (string code matching `device_category.code`), `name`, `is_active`, `sort_order`. Unique `(shop_id, device_category, lower(name))`. Seeded with popular brands on shop creation.
 
 **accessory_option** (P1): std + `name`, `is_default`, `sort_order`.
 
@@ -156,6 +156,8 @@ erDiagram
 Unique `(shop_id, phone)` where `deleted_at is null and phone is not null`. Trigram indexes on `name` and `phone`.
 
 ### 4.5 devices P1
+
+**device_category**: std + `code` (slug, unique per shop among non-deleted), `name`, `is_system` bool, `is_active` bool, `sort_order`, `icon`, `identifier_types` jsonb (`["imei","serial"]` / `["serial","model_no"]`), `supports_lock` bool, `fault_chips` jsonb, `condition_tags` jsonb, `default_warranty_days`. Seeded per shop from `shop_type`; system categories cannot be deleted.
 
 **device**: std + `customer_id`, `category`, `brand_id` null, `brand_text`, `model`, `color`, `notes`.
 

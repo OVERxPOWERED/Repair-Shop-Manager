@@ -1,14 +1,99 @@
 import re
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import IntegrityError, transaction
+from rest_framework import serializers
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from apps.audit.services import record_audit, snapshot
+from apps.core.api.concurrency import save_with_version
 from apps.core.api.errors import DomainError
 from apps.core.validators import validate_imei_luhn
-from apps.devices.models import Device, DeviceIdentifier
-from apps.devices.serializers import DeviceSerializer
+from apps.devices.models import Device, DeviceCategory, DeviceIdentifier
+from apps.devices.serializers import DeviceCategorySerializer, DeviceSerializer
 from apps.tenancy.viewsets import ShopScopedViewSet
+
+CATEGORY_AUDIT_FIELDS = (
+    "code",
+    "name",
+    "is_system",
+    "is_active",
+    "sort_order",
+    "icon",
+    "identifier_types",
+    "supports_lock",
+    "fault_chips",
+    "condition_tags",
+    "default_warranty_days",
+)
+
+
+class DeviceCategoryViewSet(ShopScopedViewSet):
+    queryset = DeviceCategory.objects.all()
+    serializer_class = DeviceCategorySerializer
+    permission_map = {
+        "list": "jobs.view",
+        "retrieve": "jobs.view",
+        "create": "shop.settings",
+        "update": "shop.settings",
+        "partial_update": "shop.settings",
+        "destroy": "shop.settings",
+    }
+    filterset_fields = ["is_active"]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def perform_create(self, serializer):
+        try:
+            with transaction.atomic():
+                category = serializer.save(shop=self.request.shop, created_by=self.request.user)
+        except IntegrityError as err:
+            raise serializers.ValidationError({"code": ["A category with this code already exists."]}) from err
+        record_audit(
+            action="device_category.created",
+            entity=category,
+            request=self.request,
+            after=snapshot(category, CATEGORY_AUDIT_FIELDS),
+        )
+
+    def perform_update(self, serializer):
+        before = snapshot(serializer.instance, CATEGORY_AUDIT_FIELDS)
+        category = save_with_version(self.request, serializer)
+        after = snapshot(category, CATEGORY_AUDIT_FIELDS)
+        action_name = (
+            "device_category.deactivated"
+            if before.get("is_active") and not after.get("is_active")
+            else "device_category.updated"
+        )
+        record_audit(
+            action=action_name,
+            entity=category,
+            request=self.request,
+            before=before,
+            after=after,
+        )
+
+    def perform_destroy(self, instance):
+        if instance.is_system:
+            raise DomainError(
+                "System categories cannot be deleted. Deactivate it instead.",
+                code="device_category.system_locked",
+                status=400,
+            )
+        if Device.objects.filter(shop=self.request.shop, category=instance.code).exists():
+            raise DomainError(
+                "This category is used by existing devices. Deactivate it instead.",
+                code="device_category.in_use",
+                status=400,
+            )
+        before = snapshot(instance, CATEGORY_AUDIT_FIELDS)
+        instance.soft_delete()
+        record_audit(
+            action="device_category.deleted",
+            entity=instance,
+            request=self.request,
+            before=before,
+        )
 
 
 class DeviceViewSet(ShopScopedViewSet):

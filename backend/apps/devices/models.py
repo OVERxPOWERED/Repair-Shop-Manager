@@ -2,13 +2,39 @@ from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 from django.db.models import Q
 
-from apps.core.choices import DeviceCategory
 from apps.core.models import ShopScopedModel
+
+
+class DeviceCategory(ShopScopedModel):
+    code = models.SlugField(max_length=30)
+    name = models.CharField(max_length=60)
+    is_system = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    sort_order = models.PositiveSmallIntegerField(default=100)
+    icon = models.CharField(max_length=40, blank=True, default="")
+    identifier_types = models.JSONField(default=list)
+    supports_lock = models.BooleanField(default=False)
+    fault_chips = models.JSONField(default=list)
+    condition_tags = models.JSONField(default=list)
+    default_warranty_days = models.PositiveSmallIntegerField(default=30)
+
+    class Meta:
+        ordering = ["sort_order", "name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["shop", "code"],
+                condition=Q(deleted_at__isnull=True),
+                name="devcat_uniq_code_per_shop",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.code})"
 
 
 class Device(ShopScopedModel):
     customer = models.ForeignKey("customers.Customer", on_delete=models.PROTECT, related_name="devices")
-    category = models.CharField(max_length=20, choices=DeviceCategory.choices, default=DeviceCategory.MOBILE)
+    category = models.CharField(max_length=30, default="mobile")
     brand = models.ForeignKey("tenancy.ShopBrand", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     brand_text = models.CharField(max_length=60, blank=True, default="")  # used when brand is not in the list
     model = models.CharField(max_length=100, blank=True, default="")

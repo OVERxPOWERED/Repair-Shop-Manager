@@ -5,7 +5,18 @@ from django.db import transaction
 
 from apps.core.api.errors import DomainError
 from apps.core.validators import validate_imei_luhn
-from apps.devices.models import Device, DeviceIdentifier
+from apps.devices.models import Device, DeviceCategory, DeviceIdentifier
+
+
+def validate_active_category(shop, code: str, *, field: str = "category") -> None:
+    """Ensure the category code exists and is active for the given shop."""
+    if not code or not DeviceCategory.objects.filter(shop=shop, code=code, is_active=True).exists():
+        raise DomainError(
+            "Select an active device category for this shop.",
+            code="device.category_invalid",
+            status=400,
+            fields={field: ["device.category_invalid"]},
+        )
 
 
 def clean_identifier(type_: str, value: str, confirm_invalid: bool = False) -> tuple[str, bool | None]:
@@ -38,6 +49,9 @@ def clean_identifier(type_: str, value: str, confirm_invalid: bool = False) -> t
 
 
 def create_device(*, shop, actor, customer, data: dict) -> Device:
+    category = data.get("category", "mobile")
+    validate_active_category(shop, category, field="category")
+
     identifiers_data = data.pop("identifiers", [])
     types = [item["type"] for item in identifiers_data]
     if len(types) != len(set(types)):
@@ -87,6 +101,9 @@ def create_device(*, shop, actor, customer, data: dict) -> Device:
 
 
 def update_device(device: Device, *, actor, data: dict) -> Device:
+    if "category" in data and data["category"] != device.category:
+        validate_active_category(device.shop, data["category"], field="category")
+
     identifiers_data = data.pop("identifiers", None)
     with transaction.atomic():
         for field, value in data.items():

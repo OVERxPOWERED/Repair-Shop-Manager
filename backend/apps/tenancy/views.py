@@ -18,6 +18,7 @@ from apps.core.api.concurrency import save_with_version
 from apps.core.api.errors import DomainError, NotFoundError
 from apps.core.api.idempotency import idempotent
 from apps.core.images import normalise_photo
+from apps.devices.services import validate_active_category
 from apps.tenancy import invites as invite_service
 from apps.tenancy import join_code as join_code_service
 from apps.tenancy import staff as staff_service
@@ -175,6 +176,8 @@ class ShopBrandViewSet(ShopScopedViewSet):
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def perform_create(self, serializer):
+        device_category = serializer.validated_data.get("device_category")
+        validate_active_category(self.request.shop, device_category, field="device_category")
         try:
             with transaction.atomic():
                 super().perform_create(serializer)
@@ -182,6 +185,10 @@ class ShopBrandViewSet(ShopScopedViewSet):
             raise serializers.ValidationError({"name": ["Already exists"]}) from err
 
     def perform_update(self, serializer):
+        if "device_category" in serializer.validated_data:
+            new_cat = serializer.validated_data["device_category"]
+            if new_cat != serializer.instance.device_category:
+                validate_active_category(self.request.shop, new_cat, field="device_category")
         try:
             with transaction.atomic():
                 super().perform_update(serializer)

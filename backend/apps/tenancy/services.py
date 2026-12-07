@@ -5,6 +5,7 @@ Handles organization provisioning, default role seeding, and staff invitation.
 
 from django.db import transaction
 
+from apps.devices.seeds import seed_device_categories
 from apps.tenancy.models import AccessoryOption, Membership, Organization, Role, Shop, ShopBrand
 from apps.tenancy.permissions import SYSTEM_ROLES
 from apps.tenancy.seeds import DEFAULT_ACCESSORIES, DEFAULT_BRANDS
@@ -29,6 +30,8 @@ def seed_system_roles() -> dict[str, Role]:
 
 
 def seed_shop_catalogs(shop: Shop) -> None:
+    seed_device_categories(shop)
+
     brands = []
     for category, brand_names in DEFAULT_BRANDS.items():
         for idx, name in enumerate(brand_names):

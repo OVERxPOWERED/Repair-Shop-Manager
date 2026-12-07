@@ -21,6 +21,20 @@ DEFAULT_BRANDS = {
     "laptop": ["HP", "Dell", "Lenovo", "Asus", "Acer", "Apple", "MSI"],
     "tv": ["Samsung", "LG", "Sony", "Mi", "TCL", "OnePlus", "Panasonic"],
     "appliance": ["LG", "Samsung", "Whirlpool", "Godrej", "Voltas", "Bajaj"],
+    "tablet": ["Apple", "Samsung", "Lenovo", "Xiaomi", "Realme", "OnePlus", "Huawei"],
+    "desktop": ["HP", "Dell", "Lenovo", "Asus", "Acer", "Apple", "Custom"],
+    "ac": ["Voltas", "LG", "Daikin", "Blue Star", "Samsung", "Hitachi", "Lloyd", "Carrier", "Panasonic", "Whirlpool"],
+    "refrigerator": ["LG", "Samsung", "Whirlpool", "Godrej", "Haier", "Bosch", "Voltas Beko"],
+    "washing_machine": ["LG", "Samsung", "Whirlpool", "IFB", "Bosch", "Godrej", "Haier"],
+    "microwave": ["LG", "Samsung", "IFB", "Whirlpool", "Panasonic", "Bajaj", "Morphy Richards"],
+    "water_purifier": ["Kent", "Aquaguard", "Pureit", "Livpure", "AO Smith", "LG", "Havells"],
+    "cctv": ["Hikvision", "CP Plus", "Dahua", "TP-Link", "Godrej", "EZVIZ"],
+    "printer": ["HP", "Canon", "Epson", "Brother", "Samsung", "Ricoh"],
+    "inverter_ups": ["Luminous", "Microtek", "Exide", "V-Guard", "Su-Kam", "APC", "Amaron"],
+    "audio": ["JBL", "Sony", "boAt", "Bose", "Marshall", "Zebronics", "Philips"],
+    "camera": ["Canon", "Nikon", "Sony", "Fujifilm", "GoPro", "DJI", "Panasonic"],
+    "smartwatch": ["Apple", "Samsung", "Noise", "boAt", "Fire-Boltt", "Amazfit", "Garmin", "OnePlus"],
+    "console": ["Sony PlayStation", "Microsoft Xbox", "Nintendo"],
 }
 
 DEFAULT_ACCESSORIES = [
