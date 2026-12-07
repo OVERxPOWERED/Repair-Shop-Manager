@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { onboardingSchema } from "./schema";
+import { onboardingSchema, shopTypeEnum } from "./schema";
 
 describe("Onboarding schema", () => {
   it("accepts valid onboarding payload without GST", () => {
@@ -60,5 +60,10 @@ describe("Onboarding schema", () => {
         upi_id: "",
       }).success
     ).toBe(false);
+  });
+
+  it("offers exactly the shop types the backend accepts (Shop.ShopTypeChoices)", () => {
+    // "appliance" was sent before and the server rejected every appliance-shop signup.
+    expect([...shopTypeEnum.options].sort()).toEqual(["computer", "mobile", "other", "tv_appliance"]);
   });
 });

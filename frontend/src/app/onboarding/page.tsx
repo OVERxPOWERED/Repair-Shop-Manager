@@ -282,7 +282,7 @@ export default function OnboardingPage() {
                   {[
                     { type: "mobile" as ShopType, label: t("shopTypeMobile"), icon: Smartphone },
                     { type: "computer" as ShopType, label: t("shopTypeComputer"), icon: Laptop },
-                    { type: "appliance" as ShopType, label: t("shopTypeAppliance"), icon: Tv },
+                    { type: "tv_appliance" as ShopType, label: t("shopTypeAppliance"), icon: Tv },
                     { type: "other" as ShopType, label: t("shopTypeOther"), icon: Store },
                   ].map(({ type, label, icon: Icon }) => (
                     <button

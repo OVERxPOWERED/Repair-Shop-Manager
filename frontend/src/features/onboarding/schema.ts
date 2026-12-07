@@ -3,7 +3,8 @@ import { isValidGstin } from "@/lib/validation/gstin";
 import { isValidUpiId } from "@/lib/validation/upi";
 import { GST_STATE_MAP } from "@/lib/constants/gst-states";
 
-export const shopTypeEnum = z.enum(["mobile", "computer", "appliance", "other"]);
+// Must match backend Shop.ShopTypeChoices (apps/tenancy/models.py).
+export const shopTypeEnum = z.enum(["mobile", "computer", "tv_appliance", "other"]);
 export type ShopType = z.infer<typeof shopTypeEnum>;
 
 export const onboardingSchema = z
