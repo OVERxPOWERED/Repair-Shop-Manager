@@ -8,12 +8,13 @@ from .exports import (
     PaymentExportView,
 )
 from .reports import ReportsSummaryView
-from .views import HealthCheckView
+from .views import HealthCheckView, PingView
 
 app_name = "core"
 
 urlpatterns = [
     path("health/", HealthCheckView.as_view(), name="health-check"),
+    path("ping/", PingView.as_view(), name="ping"),
     path("internal/cron/<slug:job>/", CronView.as_view(), name="cron-job"),
     path("reports/summary/", ReportsSummaryView.as_view(), name="reports-summary"),
     path("exports/customers.xlsx", CustomerExportView.as_view(), name="export-customers"),

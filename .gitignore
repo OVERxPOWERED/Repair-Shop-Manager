@@ -73,3 +73,8 @@ Thumbs.db
 
 # User specific temporary folders
 /Feature/
+# Cloud Run runtime environment (contains secrets)
+cloudrun.env.yaml
+*.keystore
+*.jks
+keystore.properties

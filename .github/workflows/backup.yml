@@ -21,7 +21,28 @@ jobs:
           echo "FILE=fixpro-$STAMP.dump.age" >> "$GITHUB_ENV"
       - name: Upload to private bucket (S3-compatible, e.g. Cloudflare R2)
         env:
+          BACKUP_BUCKET: ${{ secrets.BACKUP_BUCKET }}
           AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET }}
           AWS_DEFAULT_REGION: auto
-        run: aws s3 cp "$FILE" "s3://${{ secrets.BACKUP_BUCKET }}/daily/$FILE" --endpoint-url "${{ secrets.BACKUP_S3_ENDPOINT }}"
+        if: env.BACKUP_BUCKET != ''
+        run: aws s3 cp "$FILE" "s3://$BACKUP_BUCKET/daily/$FILE" --endpoint-url "${{ secrets.BACKUP_S3_ENDPOINT }}"
+      - name: Upload to Google Drive (rclone; uses the owner's Google One storage)
+        env:
+          RCLONE_CONFIG_B64: ${{ secrets.RCLONE_CONFIG_B64 }}
+        if: env.RCLONE_CONFIG_B64 != ''
+        run: |
+          curl -fsSL https://rclone.org/install.sh | sudo bash
+          mkdir -p ~/.config/rclone
+          echo "$RCLONE_CONFIG_B64" | base64 -d > ~/.config/rclone/rclone.conf
+          rclone copy "$FILE" "gdrive:fixpro-backups/daily/"
+          # keep 60 days of dailies
+          rclone delete "gdrive:fixpro-backups/daily/" --min-age 60d
+      - name: Fail if no destination is configured
+        env:
+          BACKUP_BUCKET: ${{ secrets.BACKUP_BUCKET }}
+          RCLONE_CONFIG_B64: ${{ secrets.RCLONE_CONFIG_B64 }}
+        if: env.BACKUP_BUCKET == '' && env.RCLONE_CONFIG_B64 == ''
+        run: |
+          echo "::error::No backup destination configured (set BACKUP_BUCKET or RCLONE_CONFIG_B64)."
+          exit 1

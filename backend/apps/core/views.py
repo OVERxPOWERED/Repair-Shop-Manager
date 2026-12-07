@@ -49,3 +49,22 @@ class HealthCheckView(APIView):
             },
             status=status.HTTP_200_OK if healthy else status.HTTP_503_SERVICE_UNAVAILABLE,
         )
+
+
+class PingView(APIView):
+    """
+    Liveness only: never touches the database (audit M4).
+    Use this for uptime monitors so they do not keep the serverless database awake.
+    Use /health/ for a deep check.
+    """
+
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+    throttle_classes = ()
+
+    @extend_schema(
+        summary="Liveness ping (no database)",
+        responses={200: inline_serializer(name="PingResponse", fields={"data": serializers.DictField()})},
+    )
+    def get(self, request):
+        return Response({"status": "ok", "version": settings.APP_VERSION})

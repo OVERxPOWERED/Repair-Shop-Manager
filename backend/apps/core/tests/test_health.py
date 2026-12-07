@@ -22,3 +22,11 @@ def test_health_check_endpoint():
     assert data["version"] == settings.APP_VERSION
     assert "timestamp" in data
     assert data["database"] == "connected"
+
+
+def test_ping_does_not_touch_the_database():
+    """Uptime monitors hit /ping/; it must not wake the database (audit M4).
+    No django_db mark: pytest-django raises if the request touches the database at all."""
+    response = APIClient().get(reverse("core:ping"))
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json()["data"]["status"] == "ok"
