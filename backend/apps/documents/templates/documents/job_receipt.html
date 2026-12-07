@@ -84,6 +84,36 @@
   </table>
 
   <!-- 3. Fault & Physical Condition -->
+  {% if job.service_mode != "walk_in" %}
+  <table style="width: 100%; border-collapse: collapse; background-color: #f9fafb; border: 1px solid #e5e7eb; margin-bottom: 12px;">
+    <tr>
+      <td style="padding: 8px 10px;">
+        <div style="font-size: 8pt; font-weight: 700; text-transform: uppercase; color: #6b7280; letter-spacing: 0.5px; margin-bottom: 3px;">
+          SERVICE &amp; VISIT DETAILS
+        </div>
+        <div class="small" style="color: #111827;">
+          <strong>Service Mode:</strong> {{ job.service_mode_label }}
+          {% if job.visit_date_formatted %}
+            &nbsp;|&nbsp; <strong>Visit Date:</strong> {{ job.visit_date_formatted }}
+          {% endif %}
+          {% if job.visit_slot_label %}
+            &nbsp;|&nbsp; <strong>Slot:</strong> {{ job.visit_slot_label }}
+          {% endif %}
+        </div>
+        {% if job.visit_address %}
+          <div class="small muted" style="margin-top: 2px;">
+            <strong>Visit Address:</strong> {{ job.visit_address }}
+          </div>
+        {% endif %}
+        {% if job.visit_notes %}
+          <div class="small muted" style="margin-top: 2px;">
+            <strong>Visit Notes:</strong> {{ job.visit_notes }}
+          </div>
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+  {% endif %}
   <table style="width: 100%; border-collapse: collapse; border: 1px solid #e5e7eb; margin-bottom: 12px;">
     <tr>
       <td style="width: 60%; vertical-align: top; padding: 8px 10px; border-right: 1px solid #e5e7eb;">

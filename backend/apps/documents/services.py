@@ -323,6 +323,19 @@ def job_receipt_pdf(job: Job, size: str = "a4") -> bytes:
     rec_at = job.received_at.astimezone(IST) if job.received_at else timezone.now().astimezone(IST)
     received_at_formatted = rec_at.strftime("%d-%b-%Y, %I:%M %p")
     expected_date_formatted = job.expected_date.strftime("%d-%b-%Y") if job.expected_date else ""
+    visit_date_formatted = job.visit_date.strftime("%d-%b-%Y") if job.visit_date else ""
+
+    service_mode_labels = {
+        Job.ServiceMode.WALK_IN: "Walk-in",
+        Job.ServiceMode.ON_SITE: "On-site visit",
+        Job.ServiceMode.PICKUP_DROP: "Pickup & drop",
+    }
+    visit_slot_labels = {
+        Job.VisitSlot.MORNING: "Morning",
+        Job.VisitSlot.AFTERNOON: "Afternoon",
+        Job.VisitSlot.EVENING: "Evening",
+        Job.VisitSlot.ANYTIME: "Anytime",
+    }
 
     # Financials
     paid_paise = job_paid_paise(job)
@@ -339,7 +352,15 @@ def job_receipt_pdf(job: Job, size: str = "a4") -> bytes:
     job_data = {
         "job_no": job.job_no,
         "received_at_formatted": received_at_formatted,
+        "expected_date": job.expected_date,
         "expected_date_formatted": expected_date_formatted,
+        "service_mode": job.service_mode,
+        "service_mode_label": service_mode_labels.get(job.service_mode, job.service_mode),
+        "visit_address": job.visit_address,
+        "visit_date_formatted": visit_date_formatted,
+        "visit_slot": job.visit_slot,
+        "visit_slot_label": visit_slot_labels.get(job.visit_slot, job.visit_slot) if job.visit_slot else "",
+        "visit_notes": job.visit_notes,
         "fault_description": job.fault_description,
         "device_condition": job.device_condition,
         "condition_tags": job.condition_tags or [],

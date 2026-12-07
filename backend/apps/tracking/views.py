@@ -120,10 +120,16 @@ def tracking_page(request, token: str):
             }
         )
 
-    # 9. Expected Date
+    # 9. Expected Date & Visit Schedule (strictly NO visit_address or visit_notes)
     expected_date_str = None
     if job.expected_date:
         expected_date_str = job.expected_date.strftime("%d %b %Y")
+
+    visit_date_str = None
+    if job.visit_date:
+        visit_date_str = job.visit_date.strftime("%d %b %Y")
+    service_mode_label = s["service_modes"].get(job.service_mode, job.service_mode)
+    visit_slot_label = s["visit_slots"].get(job.visit_slot, job.visit_slot) if job.visit_slot else ""
 
     # 10. Customer-visible notes only (strictly NO internal notes)
     customer_notes = list(
@@ -196,6 +202,11 @@ def tracking_page(request, token: str):
         "status_label": status_label,
         "milestones": milestone_items,
         "is_closed": status_key == "closed",
+        "service_mode": job.service_mode,
+        "service_mode_label": service_mode_label,
+        "visit_date": visit_date_str,
+        "visit_slot": job.visit_slot,
+        "visit_slot_label": visit_slot_label,
         "expected_date": expected_date_str,
         "notes": customer_notes,
         "balance_paise": balance_paise,

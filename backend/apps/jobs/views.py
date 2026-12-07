@@ -1,10 +1,13 @@
 import datetime
 
-from django.db.models import Count, Q, Sum
+from django.db.models import Case, Count, IntegerField, OuterRef, Q, Subquery, Sum, Value, When
+from django.db.models.functions import Coalesce
+from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers as drf_serializers
 from rest_framework import status
 from rest_framework.decorators import action
+from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -47,11 +50,28 @@ from apps.tenancy.permissions import IsShopMember
 from apps.tenancy.viewsets import ShopScopedViewSet
 
 
+class JobOrderingFilter(OrderingFilter):
+    """Maps visit_slot ordering to chronological slot rank and defaults visits_today=true to visit order."""
+
+    def get_ordering(self, request, queryset, view):
+        params = request.query_params.get(self.ordering_param)
+        if not params and request.query_params.get("visits_today", "").lower() in ("true", "1"):
+            return ["visit_date", "visit_slot_order"]
+        ordering = super().get_ordering(request, queryset, view)
+        if ordering:
+            return [
+                "-visit_slot_order" if f == "-visit_slot" else "visit_slot_order" if f == "visit_slot" else f
+                for f in ordering
+            ]
+        return ordering
+
+
 class JobViewSet(ShopScopedViewSet):
     queryset = Job.objects.all()
     serializer_class = JobSerializer
+    filter_backends = [DjangoFilterBackend, JobOrderingFilter]
     filterset_class = JobFilter
-    ordering_fields = ["updated_at", "created_at", "expected_date"]
+    ordering_fields = ["updated_at", "created_at", "expected_date", "visit_date", "visit_slot"]
     ordering = ["-updated_at"]
 
     permission_map = {
@@ -127,9 +147,6 @@ class JobViewSet(ShopScopedViewSet):
         if m and not (m.has_perm("jobs.view_all") or not m.shop.engineers_see_assigned_only):
             qs = qs.filter(assigned_to=m)
 
-        from django.db.models import IntegerField, OuterRef, Subquery, Sum
-        from django.db.models.functions import Coalesce
-
         from apps.billing.models import Payment
 
         in_sub = (
@@ -158,7 +175,15 @@ class JobViewSet(ShopScopedViewSet):
 
         qs = qs.annotate(
             annotated_paid_paise=Coalesce(Subquery(in_sub, output_field=IntegerField()), 0)
-            - Coalesce(Subquery(out_sub, output_field=IntegerField()), 0)
+            - Coalesce(Subquery(out_sub, output_field=IntegerField()), 0),
+            visit_slot_order=Case(
+                When(visit_slot=Job.VisitSlot.MORNING, then=Value(1)),
+                When(visit_slot=Job.VisitSlot.AFTERNOON, then=Value(2)),
+                When(visit_slot=Job.VisitSlot.EVENING, then=Value(3)),
+                When(visit_slot=Job.VisitSlot.ANYTIME, then=Value(4)),
+                default=Value(5),
+                output_field=IntegerField(),
+            ),
         )
 
         return qs.select_related(

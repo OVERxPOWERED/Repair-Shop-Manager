@@ -54,6 +54,17 @@ class Job(ShopScopedModel):
         PATTERN = "pattern"
         PASSWORD = "password"
 
+    class ServiceMode(models.TextChoices):
+        WALK_IN = "walk_in"
+        ON_SITE = "on_site"
+        PICKUP_DROP = "pickup_drop"
+
+    class VisitSlot(models.TextChoices):
+        MORNING = "morning"
+        AFTERNOON = "afternoon"
+        EVENING = "evening"
+        ANYTIME = "anytime"
+
     job_no = models.PositiveIntegerField()
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.FULL)
     customer = models.ForeignKey("customers.Customer", on_delete=models.PROTECT, related_name="jobs")
@@ -64,6 +75,11 @@ class Job(ShopScopedModel):
     status = models.CharField(max_length=24, choices=JobStatus.choices, default=JobStatus.RECEIVED)
     priority = models.CharField(max_length=10, choices=Priority.choices, default=Priority.NORMAL)
     source = models.CharField(max_length=12, choices=Source.choices, default=Source.WALK_IN)
+    service_mode = models.CharField(max_length=16, choices=ServiceMode.choices, default=ServiceMode.WALK_IN)
+    visit_address = models.TextField(blank=True, default="")
+    visit_date = models.DateField(null=True, blank=True)
+    visit_slot = models.CharField(max_length=12, choices=VisitSlot.choices, blank=True, default="")
+    visit_notes = models.CharField(max_length=300, blank=True, default="")
     fault_description = models.TextField()
     device_condition = models.TextField(blank=True, default="")
     condition_tags = models.JSONField(default=list, blank=True)  # e.g. ["screen_cracked", "water_damage"]
@@ -92,6 +108,7 @@ class Job(ShopScopedModel):
             models.Index(fields=["shop", "assigned_to", "status"], name="job_shop_assignee_idx"),
             models.Index(fields=["shop", "customer"], name="job_shop_customer_idx"),
             models.Index(fields=["shop", "-created_at"], name="job_shop_created_idx"),
+            models.Index(fields=["shop", "visit_date", "visit_slot"], name="job_shop_visit_idx"),
         ]
 
     def __str__(self):

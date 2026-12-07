@@ -178,6 +178,11 @@ Unique `(shop_id, phone)` where `deleted_at is null and phone is not null`. Trig
 | status | varchar(24) | see transitions in section 7 |
 | priority | varchar(10) | `low`, `normal`, `urgent` |
 | source | varchar(12) | `walk_in`, `site_lead`, `phone` |
+| service_mode | varchar(16) | `walk_in` (default), `on_site`, `pickup_drop` |
+| visit_address | text | empty for `walk_in` |
+| visit_date | date null | |
+| visit_slot | varchar(12) | `morning`, `afternoon`, `evening`, `anytime`, or empty |
+| visit_notes | varchar(300) | landmark, gate code, instructions |
 | fault_description | text | |
 | device_condition | text | scratches, dents, water damage etc. |
 | lock_type | varchar(10) | `none`, `pin`, `pattern`, `password` |
@@ -193,7 +198,7 @@ Unique `(shop_id, phone)` where `deleted_at is null and phone is not null`. Trig
 | is_locked | bool | true after delivery if shop setting on |
 | cancel_reason | text null | |
 | total_paise, cost_paise | bigint | cached from line items |
-Indexes: `(shop_id, status, updated_at desc)`, `(shop_id, assigned_to_id, status)`, `(shop_id, customer_id)`, `(shop_id, created_at desc)`.
+Indexes: `(shop_id, status, updated_at desc)`, `(shop_id, assigned_to_id, status)`, `(shop_id, customer_id)`, `(shop_id, created_at desc)`, `(shop_id, visit_date, visit_slot)`.
 
 **job_accessory**: `id`, `job_id`, `shop_id`, `name`.
 **job_photo**: std + `job_id`, `file_key`, `kind` (`before`/`after`/`damage`/`other`), `caption`, `size_bytes`, `taken_by_id`.

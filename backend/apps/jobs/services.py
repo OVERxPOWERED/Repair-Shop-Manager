@@ -1,6 +1,7 @@
 import contextlib
 import datetime
 import uuid
+from decimal import Decimal
 
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
@@ -20,6 +21,7 @@ from apps.jobs.models import (
     Job,
     JobAccessory,
     JobCounter,
+    JobLineItem,
     JobNote,
     JobPhoto,
     JobStatus,
@@ -89,6 +91,69 @@ def can_edit_job(membership, job: Job) -> bool:
     return membership.has_perm("jobs.edit") and (
         membership.has_perm("jobs.view_all") or job.assigned_to_id == membership.id
     )
+
+
+def _resolve_visit_fields(
+    *,
+    service_mode: str,
+    visit_address: str,
+    visit_date: datetime.date | None,
+    visit_slot: str,
+    visit_notes: str,
+    customer_address: str = "",
+    is_create: bool = False,
+) -> tuple[str, str, datetime.date | None, str, str]:
+    """Validate and normalise service_mode and visit fields."""
+    mode = service_mode or Job.ServiceMode.WALK_IN
+    if mode not in Job.ServiceMode.values:
+        raise DomainError(
+            "Invalid service mode.",
+            code="validation.failed",
+            status=400,
+            fields={"service_mode": ["Invalid service mode."]},
+        )
+
+    if mode == Job.ServiceMode.WALK_IN:
+        return Job.ServiceMode.WALK_IN, "", None, "", ""
+
+    addr = (visit_address or "").strip()
+    if is_create and not addr:
+        addr = (customer_address or "").strip()
+    if not addr:
+        raise DomainError(
+            "Visit address is required for on-site and pickup/drop jobs.",
+            code="job.visit_address_required",
+            status=400,
+            fields={"visit_address": ["Visit address is required."]},
+        )
+
+    if not visit_date:
+        raise DomainError(
+            "Visit date is required for on-site and pickup/drop jobs.",
+            code="job.visit_date_required",
+            status=400,
+            fields={"visit_date": ["Visit date is required."]},
+        )
+
+    if is_create and visit_date < today_ist():
+        raise DomainError(
+            "Visit date cannot be in the past.",
+            code="job.visit_date_past",
+            status=400,
+            fields={"visit_date": ["Visit date cannot be in the past."]},
+        )
+
+    slot = (visit_slot or "").strip()
+    if slot and slot not in Job.VisitSlot.values:
+        raise DomainError(
+            "Invalid visit slot.",
+            code="validation.failed",
+            status=400,
+            fields={"visit_slot": ["Invalid visit slot."]},
+        )
+
+    notes = (visit_notes or "").strip()[:300]
+    return mode, addr, visit_date, slot, notes
 
 
 @transaction.atomic
@@ -166,17 +231,37 @@ def create_job(*, shop, actor, membership, data: dict, request=None) -> Job:
             data=new_device_data,
         )
 
-    # 3. Allocate sequential job number
+    # 3. Validate service mode / visit fields & visit fee
+    service_mode, visit_address, visit_date, visit_slot, visit_notes = _resolve_visit_fields(
+        service_mode=data.get("service_mode", Job.ServiceMode.WALK_IN),
+        visit_address=data.get("visit_address", ""),
+        visit_date=data.get("visit_date"),
+        visit_slot=data.get("visit_slot", ""),
+        visit_notes=data.get("visit_notes", ""),
+        customer_address=customer.address,
+        is_create=True,
+    )
+    visit_fee_paise = data.get("visit_fee_paise") or 0
+    if visit_fee_paise < 0 or visit_fee_paise > 1_000_000:
+        raise DomainError(
+            "Visit fee must be between 0 and 10,00,000 paise.",
+            code="validation.failed",
+            status=400,
+            fields={"visit_fee_paise": ["Visit fee must be between 0 and 10,00,000 paise."]},
+        )
+    visit_fee_label = (data.get("visit_fee_label") or "").strip()[:60] or "Visit charge"
+
+    # 4. Allocate sequential job number
     job_no = allocate_job_no(shop)
 
-    # 4. Lock encryption
+    # 5. Lock encryption
     lock_type = data.get("lock_type", Job.LockType.NONE)
     lock_value = data.get("lock_value")
     lock_value_enc = None
     if lock_type != Job.LockType.NONE and lock_value:
         lock_value_enc = encrypt_str(lock_value)
 
-    # 5. Create Job
+    # 6. Create Job
     now = timezone.now()
     default_warranty = getattr(shop, "default_warranty_days", 0)
     job = Job.objects.create(
@@ -189,6 +274,11 @@ def create_job(*, shop, actor, membership, data: dict, request=None) -> Job:
         status=JobStatus.RECEIVED,
         priority=data.get("priority", Job.Priority.NORMAL),
         source=data.get("source", Job.Source.WALK_IN),
+        service_mode=service_mode,
+        visit_address=visit_address,
+        visit_date=visit_date,
+        visit_slot=visit_slot,
+        visit_notes=visit_notes,
         fault_description=data["fault_description"],
         device_condition=data.get("device_condition", ""),
         condition_tags=data.get("condition_tags", []),
@@ -200,6 +290,19 @@ def create_job(*, shop, actor, membership, data: dict, request=None) -> Job:
         warranty_days=default_warranty,
         created_by=actor,
     )
+
+    # 6b. Optional visit fee line item
+    if visit_fee_paise > 0 and service_mode != Job.ServiceMode.WALK_IN:
+        JobLineItem.objects.create(
+            shop=shop,
+            job=job,
+            kind=JobLineItem.Kind.LABOUR,
+            description=visit_fee_label,
+            quantity=Decimal("1"),
+            unit_price_paise=visit_fee_paise,
+            created_by=actor,
+        )
+        recalculate_job_totals(job)
 
     # 6. Accessories
     accessories = data.get("accessories", [])
@@ -246,6 +349,9 @@ def create_job(*, shop, actor, membership, data: dict, request=None) -> Job:
             "status": job.status,
             "priority": job.priority,
             "estimate_paise": job.estimate_paise,
+            "service_mode": job.service_mode,
+            "visit_date": str(job.visit_date) if job.visit_date else None,
+            "visit_slot": job.visit_slot,
         },
     )
 
@@ -302,6 +408,11 @@ def update_job(*, job: Job, actor, membership, data: dict, expected_version: int
         "expected_date": str(job.expected_date) if job.expected_date else None,
         "lock_type": job.lock_type,
         "lock_value": "***" if job.lock_value_enc else None,
+        "service_mode": job.service_mode,
+        "visit_address": job.visit_address,
+        "visit_date": str(job.visit_date) if job.visit_date else None,
+        "visit_slot": job.visit_slot,
+        "visit_notes": job.visit_notes,
     }
 
     update_fields = ["updated_at", "version"]
@@ -349,6 +460,23 @@ def update_job(*, job: Job, actor, membership, data: dict, expected_version: int
         job.lock_value_enc = encrypt_str(lock_value)
         update_fields.append("lock_value_enc")
 
+    # Service mode & visit fields
+    if any(k in data for k in ("service_mode", "visit_address", "visit_date", "visit_slot", "visit_notes")):
+        mode, addr, v_date, v_slot, v_notes = _resolve_visit_fields(
+            service_mode=data.get("service_mode", job.service_mode),
+            visit_address=data.get("visit_address", job.visit_address),
+            visit_date=data.get("visit_date", job.visit_date),
+            visit_slot=data.get("visit_slot", job.visit_slot),
+            visit_notes=data.get("visit_notes", job.visit_notes),
+            is_create=False,
+        )
+        job.service_mode = mode
+        job.visit_address = addr
+        job.visit_date = v_date
+        job.visit_slot = v_slot
+        job.visit_notes = v_notes
+        update_fields.extend(["service_mode", "visit_address", "visit_date", "visit_slot", "visit_notes"])
+
     # Accessories update
     if "accessories" in data:
         job.accessories.all().delete()
@@ -368,6 +496,11 @@ def update_job(*, job: Job, actor, membership, data: dict, expected_version: int
         "expected_date": str(job.expected_date) if job.expected_date else None,
         "lock_type": job.lock_type,
         "lock_value": "***" if job.lock_value_enc else None,
+        "service_mode": job.service_mode,
+        "visit_address": job.visit_address,
+        "visit_date": str(job.visit_date) if job.visit_date else None,
+        "visit_slot": job.visit_slot,
+        "visit_notes": job.visit_notes,
     }
 
     record_audit(

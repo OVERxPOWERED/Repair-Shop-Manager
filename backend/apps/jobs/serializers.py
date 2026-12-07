@@ -87,6 +87,21 @@ class JobCreateSerializer(serializers.Serializer):
     kind = serializers.ChoiceField(choices=Job.Kind.choices, default=Job.Kind.FULL)
     priority = serializers.ChoiceField(choices=Job.Priority.choices, default=Job.Priority.NORMAL)
     source = serializers.ChoiceField(choices=Job.Source.choices, default=Job.Source.WALK_IN)
+    service_mode = serializers.ChoiceField(
+        choices=Job.ServiceMode.choices, required=False, default=Job.ServiceMode.WALK_IN
+    )
+    visit_address = serializers.CharField(required=False, allow_blank=True, allow_null=True, default="")
+    visit_date = serializers.DateField(required=False, allow_null=True, default=None)
+    visit_slot = serializers.ChoiceField(
+        choices=Job.VisitSlot.choices, required=False, allow_blank=True, allow_null=True, default=""
+    )
+    visit_notes = serializers.CharField(max_length=300, required=False, allow_blank=True, allow_null=True, default="")
+    visit_fee_paise = serializers.IntegerField(
+        min_value=0, max_value=1_000_000, required=False, allow_null=True, default=0, write_only=True
+    )
+    visit_fee_label = serializers.CharField(
+        max_length=60, required=False, allow_blank=True, allow_null=True, default="Visit charge", write_only=True
+    )
     fault_description = serializers.CharField(trim_whitespace=True)
     device_condition = serializers.CharField(required=False, allow_blank=True, default="")
     condition_tags = serializers.ListField(child=serializers.CharField(), required=False, default=list)
@@ -165,6 +180,13 @@ class JobCreateSerializer(serializers.Serializer):
 
 
 class JobUpdateSerializer(serializers.Serializer):
+    service_mode = serializers.ChoiceField(choices=Job.ServiceMode.choices, required=False)
+    visit_address = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    visit_date = serializers.DateField(required=False, allow_null=True)
+    visit_slot = serializers.ChoiceField(
+        choices=Job.VisitSlot.choices, required=False, allow_blank=True, allow_null=True
+    )
+    visit_notes = serializers.CharField(max_length=300, required=False, allow_blank=True, allow_null=True)
     fault_description = serializers.CharField(required=False, trim_whitespace=True)
     device_condition = serializers.CharField(required=False, allow_blank=True)
     condition_tags = serializers.ListField(child=serializers.CharField(), required=False)
@@ -282,6 +304,11 @@ class JobSerializer(serializers.ModelSerializer):
             "status",
             "priority",
             "source",
+            "service_mode",
+            "visit_address",
+            "visit_date",
+            "visit_slot",
+            "visit_notes",
             "fault_description",
             "device_condition",
             "condition_tags",
