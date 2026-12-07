@@ -54,7 +54,7 @@ Production now **refuses to start without a bucket** (audit H3). `ALLOW_LOCAL_ME
 cp backend/cloudrun.env.example.yaml backend/cloudrun.env.yaml   # git-ignored
 # fill every <...> value; generate secrets with the commands shown in the file
 ```
-On the first deploy you don't know the `*.run.app` URL yet. Put `ALLOWED_HOSTS: "*.run.app"` for that first deploy, then replace it with the exact host from step 5 and redeploy.
+On the first deploy you don't know the `run.app` URL yet. Put `ALLOWED_HOSTS: ".run.app"` (Django's subdomain wildcard is a **leading dot**; `*.run.app` is not valid) and `CSRF_TRUSTED_ORIGINS: "https://*.run.app"` for that first deploy. Then replace both with the exact host from step 5 and redeploy.
 
 Production refuses to start if:
 - `FIELD_ENCRYPTION_KEYS` is a key that appears in this repo (M2)

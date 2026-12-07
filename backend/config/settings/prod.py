@@ -1,5 +1,6 @@
 """Production settings. Every secret comes from the environment."""
 
+import hashlib
 import os
 
 import dj_database_url
@@ -84,12 +85,16 @@ if not FIELD_ENCRYPTION_KEYS:  # noqa: F405
 
 # --- Startup guards: refuse unsafe production configuration (audit M2, H2, H3, H1) ---
 
-# M2: keys that appear in this repository (dev/test settings, old .env.example) are public.
-PUBLIC_SAMPLE_FERNET_KEYS = {
-    "z0Tw0E-Yel8Nh9WgdNz1bs-5N5XAo9dQWVi8VeeYZ-U=",
-    "E_lBh8R2Ng4NQ54ShWa8rjAInVoWMrnBfWOoJZIYGW0=",
+# M2: keys that appear in this repository (dev/test settings, old .env.example, CI) are public.
+# Stored as SHA-256 so the keys themselves are not repeated here.
+PUBLIC_SAMPLE_FERNET_KEY_SHA256 = {
+    "45f6158fdad9490e3d0a040593e06a139706429da9167e09dab6b17fce225a91",  # dev.py / test.py / old .env.example
+    "72ad185b91a49caf21934eaf525525c4db55fa75cbd495c5d34c29d5f7cd8c67",  # old CI deploy check
 }
-if PUBLIC_SAMPLE_FERNET_KEYS.intersection(FIELD_ENCRYPTION_KEYS):  # noqa: F405
+if any(
+    hashlib.sha256(k.encode()).hexdigest() in PUBLIC_SAMPLE_FERNET_KEY_SHA256
+    for k in FIELD_ENCRYPTION_KEYS  # noqa: F405
+):
     raise ImproperlyConfigured(
         "FIELD_ENCRYPTION_KEYS contains a sample key published in the repository. Generate a new one with: "
         'python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"'

@@ -21,7 +21,9 @@
 - [x] Security: H1, H2, H3, M1, M2, L8 (L2 was already gated by `NEXT_PUBLIC_ENABLE_DEV_PAGES`)
 - [x] Cloud Run readiness plus deploy and backup runbook
 - [x] Demo polish: "Soon" tiles and rows removed (M6), header label (G5), main-screen strings (M5)
-- [x] Android release build works; signing config; Play runbook
+- [x] Android release build **compiles and signs** (never launched on a device yet); signing config; Play runbook
+- [ ] **BLOCKER: Google Sign-In has no native Android path.** `src/native/google-auth.ts` only loads Google's web script, and Google blocks OAuth inside WebViews, so the Android app likely has no working login (phone OTP is off in prod). Fix: native Credential Manager sign-in through a maintained Capacitor plugin (needs owner approval for the dependency), then test on a real phone. Until then, demo in Chrome on the phone.
+- [ ] Privacy/terms copy mentions push alerts and inventory, which are not built; rewrite together with the MAGNM details
 - [ ] Remaining hardcoded strings (M5): `more/settings/*` (profile, billing, jobs, brands, accessories, messaging, trash, export), `privacy`, `terms`, `features/home/HomeMock.tsx`, the customer form language names, plus an ESLint guard
 - [ ] Privacy policy and terms in MAGNM's name (**needs owner's legal name, address, contact email, grievance officer**)
 - [ ] Package name decision (permanent on Play) before the first upload (`docs/runbooks/android-release.md` §0)

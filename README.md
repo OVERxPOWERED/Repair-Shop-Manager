@@ -1,14 +1,12 @@
+<h1 align="center">FixPro <sub>(working name)</sub></h1>
+
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Outfit&weight=700&size=34&duration=2500&pause=1000&color=2563EB&center=true&vCenter=true&width=650&height=80&lines=Repair+Shop+Manager;Smart+%E2%80%A2+Simple+%E2%80%A2+Powerful;Built+for+Mobile+%26+Electronics+Shops;Android+%E2%80%A2+iOS+%E2%80%A2+Web+from+One+Codebase" alt="Repair Shop Manager Header Animation" />
+  <strong>Repair-shop management for Indian mobile, computer and electronics repair shops. Built by MAGNM.</strong><br>
+  Digital job sheets • IMEI capture • GST / non-GST bills • UPI QR • PDF and thermal receipts • Customer tracking link • Staff roles
 </p>
 
 <p align="center">
-  <strong>An all-in-one multi-tenant management platform for electronics and mobile repair businesses.</strong><br>
-  Digital Job Sheets • Thermal & PDF Invoicing • GST Engine • Cash & UPI Khata • POS & Inventory • Role-Based Access
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web-blue?style=for-the-badge&logo=android" alt="Platforms" />
+  <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web-blue?style=for-the-badge&logo=android" alt="Platforms" />
   <img src="https://img.shields.io/badge/Frontend-Next.js%20(Static)-black?style=for-the-badge&logo=next.js" alt="Next.js" />
   <img src="https://img.shields.io/badge/Mobile-Capacitor-53B987?style=for-the-badge&logo=capacitor" alt="Capacitor" />
   <img src="https://img.shields.io/badge/Backend-Django%20%2B%20DRF-092E20?style=for-the-badge&logo=django" alt="Django" />
