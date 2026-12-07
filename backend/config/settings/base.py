@@ -150,6 +150,7 @@ REST_FRAMEWORK = {
         "otp_verify": "30/hour",
         "token_refresh": "120/hour",
         "tracking": "60/min",
+        "join_code": "10/hour",  # per user (audit M1)
     },
     # Number of trusted reverse proxies in front of Django (Render = 1? TODO(verify)). 0 locally.
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "0")) or None,

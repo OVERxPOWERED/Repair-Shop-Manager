@@ -8,18 +8,29 @@ from apps.core.api.errors import ConflictError, DomainError, NotFoundError
 from apps.tenancy.models import Membership, Role, Shop
 
 JOIN_CODE_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
+JOIN_CODE_PREFIX = "FX-"
+JOIN_CODE_LENGTH = 8  # 32**8 ~ 1.1e12 combinations; with the per-user throttle, enumeration is impractical
+
+# One answer for unknown, disabled and expired codes, so the endpoint does not reveal which shops exist.
+INVALID_CODE_MESSAGE = "This code is not valid or has expired. Ask your shop owner for a new code."
 
 
 def generate_unique_join_code() -> str:
-    """Generates an unambiguous 7-char join code formatted as FX-XXXX."""
+    """Generates an unambiguous join code formatted as FX-XXXXXXXX (8 random characters)."""
     for _ in range(50):
-        suffix = "".join(secrets.choice(JOIN_CODE_CHARS) for _ in range(4))
-        code = f"FX-{suffix}"
+        suffix = "".join(secrets.choice(JOIN_CODE_CHARS) for _ in range(JOIN_CODE_LENGTH))
+        code = f"{JOIN_CODE_PREFIX}{suffix}"
         if not Shop.objects.filter(join_code=code).exists():
             return code
-    # Fallback to 6 random chars if collision rate is high
-    suffix = "".join(secrets.choice(JOIN_CODE_CHARS) for _ in range(6))
-    return f"FX-{suffix}"
+    raise RuntimeError("Could not generate a unique join code")  # 50 collisions in 1e12 space: practically impossible
+
+
+def normalize_join_code(raw: str) -> str:
+    """Accepts 'fx-abcd2345', 'FX ABCD 2345' or 'ABCD2345' and returns 'FX-ABCD2345'."""
+    compact = "".join(ch for ch in raw.upper() if ch.isalnum())
+    if compact.startswith("FX"):
+        compact = compact[2:]
+    return f"{JOIN_CODE_PREFIX}{compact}" if compact else ""
 
 
 def calculate_expiration(duration: str, custom_days: int | None = None):
@@ -60,23 +71,17 @@ def configure_join_code(
 
 @transaction.atomic
 def request_join_with_code(user, code: str) -> Membership:
-    clean_code = code.strip().upper()
-    if not clean_code:
-        raise DomainError("Please enter a valid join code.", code="join_code.invalid", status=400)
-
-    shop = Shop.objects.filter(join_code__iexact=clean_code, deleted_at__isnull=True).first()
-    if not shop:
-        raise NotFoundError("Invalid shop join code.", code="join_code.invalid")
-
-    if not shop.join_code_enabled:
-        raise DomainError("This shop is not currently accepting join requests.", code="join_code.disabled", status=400)
-
-    if shop.join_code_expires_at and timezone.now() >= shop.join_code_expires_at:
-        raise DomainError(
-            "This join code has expired. Ask your shop owner for a new code.",
-            code="join_code.expired",
-            status=400,
-        )
+    clean_code = normalize_join_code(code)
+    shop = (
+        Shop.objects.filter(join_code__iexact=clean_code, deleted_at__isnull=True).first() if clean_code else None
+    )
+    is_usable = (
+        shop is not None
+        and shop.join_code_enabled
+        and not (shop.join_code_expires_at and timezone.now() >= shop.join_code_expires_at)
+    )
+    if not is_usable:
+        raise DomainError(INVALID_CODE_MESSAGE, code="join_code.invalid", status=400)
 
     existing = Membership.objects.filter(user=user, shop=shop).first()
     if existing:

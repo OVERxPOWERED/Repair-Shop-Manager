@@ -109,6 +109,9 @@
       "device_customer_mismatch": "Ye device kisi doosre customer ka hai.",
       "locked": "Ye repair job locked hai aur edit nahi ho sakti.",
       "cannot_delete_in_progress": "In-progress repair job delete nahi ki ja sakti."
+    },
+    "join_code": {
+      "invalid": "Yeh code sahi nahi hai ya expire ho gaya hai. Apne shop owner se naya code maangein."
     }
   },
   "auth": {
@@ -218,7 +221,7 @@
     "employeeCardBadge": "Technician / Staff",
     "employeeCardDesc": "Shop owner ke 7-character Master Join Code se shop join karein.",
     "enterCodeLabel": "Master Join Code Enter Karein",
-    "enterCodePlaceholder": "e.g. FX-8942",
+    "enterCodePlaceholder": "e.g. FX-7K2M9QXR",
     "enterCodeHint": "Apne shop owner ya manager se unka Master Join Code maangein.",
     "joinBtn": "Shop Join Request Bhejein",
     "joining": "Join request bheji ja rahi hai...",

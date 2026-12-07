@@ -133,32 +133,70 @@ def test_user_joins_via_code_and_owner_rejects(client_for, world):
     ).exists()
 
 
-def test_invalid_or_expired_code(client_for, world):
+def test_invalid_expired_and_disabled_codes_get_one_generic_error(client_for, world):
+    """Unknown, expired and disabled codes are indistinguishable (audit M1: no shop enumeration)."""
     user = User.objects.create_user(email="test@example.com", name="Tester")
     c = client_for(user)
 
-    # 1. Invalid code -> 404
-    r_inv = c.post("/api/v1/shops/join/", {"code": "INVALID-CODE"}, format="json")
-    assert r_inv.status_code == 404
-    assert r_inv.json()["error"]["code"] == "join_code.invalid"
+    def attempt(code):
+        r = c.post("/api/v1/shops/join/", {"code": code}, format="json")
+        return r.status_code, r.json()["error"]["code"], r.json()["error"]["message"]
 
-    # 2. Expired code -> 400
-    world.shop_a.join_code = "FX-EXPR"
+    unknown = attempt("FX-NOSUCH22")
+
+    world.shop_a.join_code = "FX-EXPRD234"
     world.shop_a.join_code_expires_at = timezone.now() - timedelta(minutes=5)
     world.shop_a.save()
+    expired = attempt("FX-EXPRD234")
 
-    r_exp = c.post("/api/v1/shops/join/", {"code": "FX-EXPR"}, format="json")
-    assert r_exp.status_code == 400
-    assert r_exp.json()["error"]["code"] == "join_code.expired"
-
-    # 3. Disabled code -> 400
     world.shop_a.join_code_expires_at = timezone.now() + timedelta(days=1)
     world.shop_a.join_code_enabled = False
     world.shop_a.save()
+    disabled = attempt("FX-EXPRD234")
 
-    r_dis = c.post("/api/v1/shops/join/", {"code": "FX-EXPR"}, format="json")
-    assert r_dis.status_code == 400
-    assert r_dis.json()["error"]["code"] == "join_code.disabled"
+    empty = attempt("  -- ")
+
+    assert unknown == expired == disabled == empty
+    assert unknown[0] == 400
+    assert unknown[1] == "join_code.invalid"
+
+
+def test_generated_code_has_8_random_chars():
+    from apps.tenancy.join_code import JOIN_CODE_CHARS, generate_unique_join_code
+
+    code = generate_unique_join_code()
+    assert code.startswith("FX-")
+    suffix = code[3:]
+    assert len(suffix) == 8
+    assert all(ch in JOIN_CODE_CHARS for ch in suffix)
+
+
+@pytest.mark.parametrize("typed", ["fx-abcd2345", "FX ABCD 2345", "ABCD2345", " fxabcd2345 "])
+def test_code_entry_is_forgiving_about_case_spaces_and_prefix(client_for, world, typed):
+    world.shop_a.join_code = "FX-ABCD2345"
+    world.shop_a.join_code_enabled = True
+    world.shop_a.join_code_expires_at = None
+    world.shop_a.save()
+    user = User.objects.create_user(email="typer@example.com", name="Typer")
+    r = client_for(user).post("/api/v1/shops/join/", {"code": typed}, format="json")
+    assert r.status_code == 201
+
+
+def test_join_attempts_are_throttled_per_user(client_for, world):
+    user = User.objects.create_user(email="guesser@example.com", name="Guesser")
+    c = client_for(user)
+    codes = [c.post("/api/v1/shops/join/", {"code": f"FX-GUESS{i:03d}"}, format="json").status_code for i in range(12)]
+    assert codes[:10] == [400] * 10
+    assert codes[10] == 429
+
+
+def test_join_audit_does_not_store_the_code(client_for, world):
+    c_owner = client_for(world.owner_a, world.shop_a)
+    join_code = c_owner.get("/api/v1/shops/current/join-code/").json()["data"]["join_code"]
+    user = User.objects.create_user(email="audited@example.com", name="Audited")
+    assert client_for(user).post("/api/v1/shops/join/", {"code": join_code}, format="json").status_code == 201
+    log = AuditLog.objects.get(action="staff.join_requested", actor=user)
+    assert join_code not in str(log.after)
 
 
 def test_cannot_assign_owner_role_via_approval(client_for, world):

@@ -109,6 +109,9 @@
       "device_customer_mismatch": "This device belongs to a different customer.",
       "locked": "This repair job is locked and cannot be edited.",
       "cannot_delete_in_progress": "Cannot delete a repair job that is currently in progress."
+    },
+    "join_code": {
+      "invalid": "This code is not valid or has expired. Ask your shop owner for a new code."
     }
   },
   "auth": {
@@ -218,7 +221,7 @@
     "employeeCardBadge": "Technician / Staff",
     "employeeCardDesc": "Join your repair store using the 7-character Master Join Code from your shop owner.",
     "enterCodeLabel": "Enter Master Join Code",
-    "enterCodePlaceholder": "e.g. FX-8942",
+    "enterCodePlaceholder": "e.g. FX-7K2M9QXR",
     "enterCodeHint": "Ask your shop owner or manager for their shop's Master Join Code.",
     "joinBtn": "Request to Join Shop",
     "joining": "Sending join request...",

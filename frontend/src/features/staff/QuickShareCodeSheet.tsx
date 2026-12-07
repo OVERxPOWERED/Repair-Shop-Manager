@@ -73,7 +73,7 @@ export function QuickShareCodeSheet({ open, onOpenChange }: QuickShareCodeSheetP
                 {t("masterCodeTitle")}
               </span>
               <div className="text-3xl font-mono font-black tracking-widest text-white">
-                {code || "FX-XXXX"}
+                {code || "FX-XXXXXXXX"}
               </div>
               <div className="pt-1">
                 <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">

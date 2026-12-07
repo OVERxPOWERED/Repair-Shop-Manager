@@ -200,7 +200,7 @@ export default function StaffPage() {
     }
   };
 
-  const joinCode = joinCodeData?.join_code || "FX-XXXX";
+  const joinCode = joinCodeData?.join_code || "FX-XXXXXXXX";
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-24">

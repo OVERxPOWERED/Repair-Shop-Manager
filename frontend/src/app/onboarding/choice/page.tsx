@@ -11,12 +11,13 @@ import { useAuthStore, type MyShop } from "@/lib/auth/store";
 import { useJoinShopWithCode } from "@/features/staff/api";
 import { api } from "@/lib/api/client";
 import { toast } from "sonner";
-import { errorMessage } from "@/i18n/errorMessage";
+import { errorMessage } from "@/lib/api/errors";
 
 export default function OnboardingChoicePage() {
   const router = useRouter();
   const t = useTranslations("onboarding");
   const tCommon = useTranslations("common");
+  const tRoot = useTranslations();
   const { user, shops, setSession, selectShop } = useAuthStore();
 
   const [selectedRole, setSelectedRole] = useState<"owner" | "employee" | null>(null);
@@ -83,7 +84,7 @@ export default function OnboardingChoicePage() {
 
       router.replace("/home/");
     } catch (err) {
-      setFormError(errorMessage(err));
+      setFormError(errorMessage(tRoot, err));
     }
   };
 
@@ -208,7 +209,7 @@ export default function OnboardingChoicePage() {
                 <Input
                   id="master-join-code"
                   type="text"
-                  maxLength={10}
+                  maxLength={14}
                   placeholder={t("enterCodePlaceholder")}
                   value={joinCode}
                   onChange={(e) => {

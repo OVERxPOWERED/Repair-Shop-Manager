@@ -9,6 +9,7 @@ from rest_framework import mixins, permissions, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts.serializers import my_shops
@@ -422,6 +423,8 @@ class ShopJoinCodeView(ShopScopedAPIView):
 
 class JoinShopView(APIView):
     permission_classes = (permissions.IsAuthenticated,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "join_code"  # per user; stops code enumeration (audit M1)
 
     @extend_schema(
         request=JoinShopRequestSerializer,
@@ -438,7 +441,7 @@ class JoinShopView(APIView):
             request=request,
             actor=request.user,
             shop=membership.shop,
-            after={"code": s.validated_data["code"].upper()},
+            after={"via": "join_code"},  # never store the code itself (audit M1)
         )
         return Response(JoinShopResponseSerializer(membership).data, status=status.HTTP_201_CREATED)
 
