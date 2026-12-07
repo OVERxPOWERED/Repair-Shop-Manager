@@ -22,7 +22,8 @@
 - [x] Cloud Run readiness plus deploy and backup runbook
 - [x] Demo polish: "Soon" tiles and rows removed (M6), header label (G5), main-screen strings (M5)
 - [x] Android release build **compiles and signs** (never launched on a device yet); signing config; Play runbook
-- [x] Native Google sign-in on Android (`@capgo/capacitor-social-login` 8.7.x, Credential Manager); app ID now `com.magnm.repairshop`. Builds; **not yet tested on a phone**
+- [x] Code: native Google sign-in on Android (`@capgo/capacitor-social-login` 8.7.x, Credential Manager); app ID now `com.magnm.repairshop`. Builds.
+- [ ] **BLOCKER until proven: sign-in on a real phone.** Login inside the Android app has never succeeded. Demo gate not met until it does.
 - [ ] 🧑‍🔧 Owner: publish the OAuth consent screen, create the Android OAuth clients (debug now, upload and Play later), then test sign-in on a phone (`docs/runbooks/android-release.md` §3)
 - [ ] Privacy/terms copy mentions push alerts and inventory, which are not built; rewrite together with the MAGNM details
 - [ ] Remaining hardcoded strings (M5): `more/settings/*` (profile, billing, jobs, brands, accessories, messaging, trash, export), `privacy`, `terms`, the customer form language names, plus an ESLint guard
