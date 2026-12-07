@@ -344,6 +344,14 @@
     "title": "Settings",
     "language": "App Language",
     "theme": "Theme",
+    "noEditPermission": "You do not have permission to modify shop settings. Changes cannot be saved.",
+    "conflictToast": "Settings were modified by another user. Please reload.",
+    "conflictBanner": "Another user updated these settings. Please reload to see the latest version.",
+    "fixValidationErrors": "Please fix the validation errors.",
+    "saveChanges": "Save Changes",
+    "savingChanges": "Saving Changes...",
+    "saving": "Saving...",
+    "deleting": "Deleting...",
     "profile": {
       "title": "Shop Profile",
       "subtitle": "Contact details, address and branding",
@@ -358,7 +366,34 @@
       "logo": "Shop Logo",
       "uploadLogo": "Upload Logo",
       "changeLogo": "Change Logo",
-      "saved": "Shop profile updated successfully!"
+      "saved": "Shop profile updated successfully!",
+      "shopTypes": {
+        "mobile": "Mobile Repair",
+        "computer": "Computer / Laptop / IT",
+        "appliance": "Home Appliances",
+        "multi": "Multi-Service / Electronics"
+      },
+      "invalidLogoFile": "Please select a valid image file (PNG or JPEG).",
+      "logoUpdated": "Shop logo updated successfully!",
+      "logoUploadFailed": "Failed to upload logo.",
+      "nameRequired": "Shop name is required.",
+      "invalidPhone": "Enter a valid 10-digit phone number.",
+      "invalidPincode": "Enter a valid 6-digit pincode.",
+      "updateFailed": "Failed to update profile. Please try again.",
+      "loadFailed": "Failed to load shop profile",
+      "logoHint": "Appears on thermal and A4 PDF invoices",
+      "uploadingLogo": "Uploading...",
+      "logoRecommended": "Recommended: Square PNG (transparent) or JPG, max 512×512 px.",
+      "infoSectionTitle": "Shop Information",
+      "namePlaceholder": "e.g. Star Mobile Care",
+      "selectShopType": "Select type",
+      "phonePlaceholder": "10-digit mobile number",
+      "addressSectionTitle": "Shop Address",
+      "address1Placeholder": "Shop No, Building, Street",
+      "address2Placeholder": "Area, Landmark",
+      "cityPlaceholder": "e.g. Mumbai",
+      "pincodePlaceholder": "6 digits",
+      "selectState": "Select state"
     },
     "billing": {
       "title": "Billing & GST",
@@ -370,7 +405,27 @@
       "roundOff": "Round Off Cash Invoices",
       "upiId": "Shop UPI VPA ID",
       "terms": "Invoice Terms & Conditions",
-      "saved": "Billing settings updated successfully!"
+      "saved": "Billing settings updated successfully!",
+      "gstinRequired": "GSTIN is required when GST is enabled.",
+      "invalidGstin": "Invalid 15-digit GSTIN format.",
+      "prefixRequired": "Invoice prefix is required.",
+      "prefixMaxLen": "Max 8 characters.",
+      "updateFailed": "Failed to update billing settings.",
+      "loadFailed": "Failed to load billing settings",
+      "gstEnabledDesc": "Enable if your shop has an active GSTIN",
+      "gstinPlaceholder": "e.g. 27AAAAA0000A1Z5",
+      "selectScheme": "Select scheme",
+      "schemeRegular": "Regular Scheme (Tax Invoices)",
+      "schemeComposition": "Composition Scheme (Bill of Supply)",
+      "invoiceSectionTitle": "Invoice Settings",
+      "invoicePrefixPlaceholder": "e.g. INV or FIX",
+      "invoicePrefixPreview": "Invoices will be numbered like {prefix}-2627-0001",
+      "roundOffDesc": "Rounds net total to the nearest whole rupee for cash settlements",
+      "upiSectionTitle": "UPI Payments",
+      "upiIdPlaceholder": "e.g. mobilehub@okaxis or shopname@upi",
+      "upiIdHint": "Used to generate BharatPe/UPI dynamic QR codes on thermal and PDF bills.",
+      "defaultTermsLabel": "Default Terms (printed at the bottom of bills)",
+      "defaultTermsPlaceholder": "1. Goods once sold will not be taken back.\n2. Warranty covers manufacturing defects only.\n3. Physical / water damage voids warranty."
     },
     "jobs": {
       "title": "Jobs & Workflow",
@@ -381,7 +436,20 @@
       "warranty": "Default Repair Warranty (Days)",
       "publicTracking": "Public Status Tracking Links",
       "linkExpiry": "Link Expiry After Delivery (Days)",
-      "saved": "Job policies updated successfully!"
+      "saved": "Job policies updated successfully!",
+      "warrantyNegative": "Warranty days cannot be negative.",
+      "expiryMinOne": "Tracking expiry must be at least 1 day.",
+      "updateFailed": "Failed to update job settings.",
+      "loadFailed": "Failed to load job settings",
+      "policiesSectionTitle": "Job Sheet Policies",
+      "lockAfterDeliveryDesc": "Prevents edits to job line items and costs once the device is marked Delivered",
+      "warrantyDesc": "Automatically pre-fills the warranty period on new repair jobs",
+      "privacySectionTitle": "Technician Privacy & Access",
+      "engineersAssignedOnlyDesc": "Technicians only see jobs assigned to them, hiding other shop repair sheets",
+      "maskPhoneDesc": "Hides full customer phone numbers (e.g. 98••••1234) to protect customer privacy",
+      "trackingSectionTitle": "Customer Public Tracking Link",
+      "publicTrackingDesc": "Allow customers to check repair progress without login via secure SMS/WhatsApp link",
+      "linkExpiryDesc": "Number of days the customer tracking link remains accessible after delivery"
     },
     "brands": {
       "title": "Brand Catalog",
@@ -389,7 +457,41 @@
       "addBrand": "Add Brand",
       "editBrand": "Edit Brand",
       "saved": "Brand updated successfully!",
-      "deleted": "Brand deleted successfully."
+      "deleted": "Brand deleted successfully.",
+      "categories": {
+        "all": "All Categories",
+        "mobile": "Mobile",
+        "laptop": "Laptop",
+        "tablet": "Tablet",
+        "watch": "Watch",
+        "television": "Television",
+        "appliance": "Appliance",
+        "other": "Other"
+      },
+      "nameRequired": "Brand name is required.",
+      "added": "Brand added successfully!",
+      "addFailed": "Failed to add brand.",
+      "updateFailed": "Failed to update brand.",
+      "deleteFailed": "Failed to delete brand.",
+      "noEditPermission": "You do not have permission to modify brand catalog.",
+      "loadFailed": "Failed to load brands",
+      "emptyTitle": "No brands found",
+      "emptyAllDesc": "Add brands to help technicians quickly select device models.",
+      "emptyCategoryDesc": "No brands defined for category \"{category}\".",
+      "addFirstBrand": "Add First Brand",
+      "active": "Active",
+      "inactive": "Inactive",
+      "sortLabel": "Sort: {order}",
+      "addDialogTitle": "Add Device Brand",
+      "addDialogDesc": "Enter manufacturer name and select device category.",
+      "editDialogDesc": "Update brand details or change category.",
+      "categoryLabel": "Device Category",
+      "nameLabel": "Brand Name",
+      "namePlaceholder": "e.g. Apple, Samsung, Xiaomi",
+      "adding": "Adding...",
+      "deleteDialogTitle": "Delete Brand",
+      "deleteDialogDesc": "Are you sure you want to remove \"{name}\"? Existing devices using this brand will not be affected.",
+      "deleteConfirmBtn": "Delete Brand"
     },
     "accessories": {
       "title": "Accessories Checklist",
@@ -397,14 +499,101 @@
       "addItem": "Add Item",
       "editItem": "Edit Accessory",
       "saved": "Accessory updated successfully!",
-      "deleted": "Accessory removed."
+      "deleted": "Accessory removed.",
+      "nameRequired": "Accessory name is required.",
+      "added": "Accessory added successfully!",
+      "addFailed": "Failed to add accessory.",
+      "updateFailed": "Failed to update accessory.",
+      "deleteFailed": "Failed to delete accessory.",
+      "noEditPermission": "You do not have permission to modify accessory options.",
+      "loadFailed": "Failed to load accessories",
+      "emptyTitle": "No accessory items defined",
+      "emptyDesc": "Add accessories like SIM Card, Charger, Back Cover, Memory Card to checklist upon intake.",
+      "addFirstItem": "Add First Item",
+      "defaultBadge": "Default",
+      "sortOrder": "Sort Order: {order}",
+      "addDialogTitle": "Add Accessory Item",
+      "addDialogDesc": "Checklist items when receiving customer devices.",
+      "editDialogDesc": "Update accessory name or default selection.",
+      "itemNameLabel": "Item Name",
+      "itemNamePlaceholder": "e.g. SIM Card, Charger, Back Cover",
+      "preselectLabel": "Pre-select by Default",
+      "preselectDesc": "Automatically checked on intake",
+      "adding": "Adding...",
+      "deleteDialogTitle": "Delete Accessory",
+      "deleteDialogDesc": "Are you sure you want to remove \"{name}\" from intake options? Existing jobs will retain their history.",
+      "deleteConfirmBtn": "Delete Item"
     },
     "messaging": {
       "title": "Messaging & Templates",
       "subtitle": "Automated SMS alerts and WhatsApp copy",
       "autoSms": "Automatic SMS Alerts",
       "templates": "Customer Message Templates",
-      "saved": "Settings updated successfully!"
+      "saved": "Settings updated successfully!",
+      "events": {
+        "job_created": {
+          "label": "Job Created / Intake",
+          "desc": "SMS customer right after job sheet registration with job number"
+        },
+        "status_update": {
+          "label": "Status Changed",
+          "desc": "SMS customer whenever technician updates diagnosis or progress"
+        },
+        "estimate_ready": {
+          "label": "Estimate Ready",
+          "desc": "SMS customer when repair quotation requires customer approval"
+        },
+        "ready_for_pickup": {
+          "label": "Repair Completed / Ready",
+          "desc": "SMS customer that device is tested and ready to pick up"
+        },
+        "delivered": {
+          "label": "Device Delivered",
+          "desc": "Thank-you SMS sent upon delivery with warranty info"
+        },
+        "invoice_issued": {
+          "label": "Invoice Generated",
+          "desc": "SMS bill link and summary amount upon invoice issue"
+        },
+        "payment_received": {
+          "label": "Payment Receipt",
+          "desc": "SMS customer receipt acknowledging cash or UPI payment"
+        }
+      },
+      "templateKeys": {
+        "job_received": "Job Received",
+        "job_created": "Job Created",
+        "status_update": "Status Update",
+        "estimate_ready": "Estimate Ready",
+        "ready_for_pickup": "Ready for Pickup",
+        "delivered": "Delivered",
+        "invoice": "Invoice",
+        "invoice_issued": "Invoice Issued",
+        "payment_received": "Payment Received",
+        "otp": "OTP"
+      },
+      "sampleStatus": "Ready for Pickup",
+      "triggersUpdated": "SMS notification triggers updated.",
+      "triggersUpdateFailed": "Failed to update SMS triggers.",
+      "templateUpdated": "WhatsApp template updated successfully!",
+      "templateSaveFailed": "Failed to save template.",
+      "noEditPermission": "You do not have permission to modify messaging templates.",
+      "activeCount": "{count} Active",
+      "autoSmsDesc": "FixPro automatically dispatches verified SMS updates to customer mobile numbers when these events occur:",
+      "tabWhatsapp": "WhatsApp",
+      "tabSms": "SMS (TRAI DLT)",
+      "traiTitle": "TRAI DLT Compliance:",
+      "traiDesc": "SMS templates are pre-approved by telecom operators. Content and variables cannot be modified directly.",
+      "whatsappHint": "Customize WhatsApp share templates for your shop. Click on variables to insert dynamic customer details.",
+      "noTemplates": "No templates found for this channel.",
+      "customBadge": "Custom",
+      "editDialogTitle": "Edit WhatsApp Template: {name}",
+      "editDialogDesc": "Click chips below to insert customer and job variables.",
+      "availableVariables": "Available Variables",
+      "templateTextLabel": "Template Text",
+      "previewLabel": "Preview with Sample Data",
+      "templateActiveLabel": "Template Active",
+      "saveTemplateBtn": "Save Template"
     }
   },
   "staff": {
@@ -606,6 +795,11 @@
     "notesLabel": "Notes / Remarks",
     "notesPlaceholder": "Any shop-specific notes about this customer",
     "languageLabel": "Preferred Language",
+    "languageOptions": {
+      "en": "English",
+      "hi": "हिन्दी (Hindi)",
+      "hiLatn": "Hinglish"
+    },
     "whatsappOptIn": "WhatsApp Updates",
     "whatsappOptInBody": "Send repair status and invoices via WhatsApp",
     "smsOptIn": "SMS Updates",
@@ -1301,7 +1495,17 @@
     "deleteSuccess": "Deleted permanently",
     "financialConflict": "Cannot delete record with financial history (invoices or payments).",
     "phoneConflict": "Cannot restore customer: Another active customer already has this phone number.",
-    "deletedOn": "Deleted on {date}"
+    "deletedOn": "Deleted on {date}",
+    "restoreFailed": "Failed to restore item",
+    "deleteFailed": "Failed to permanently delete",
+    "searchPlaceholder": "Search deleted items...",
+    "loadingJobs": "Loading deleted jobs…",
+    "loadJobsFailed": "Failed to load deleted jobs",
+    "jobLabel": "Job #{jobNo}",
+    "loadingCustomers": "Loading deleted customers…",
+    "loadCustomersFailed": "Failed to load deleted customers",
+    "noPhone": "No phone number",
+    "altPhone": "Alt: {phone}"
   },
   "export": {
     "title": "Export Data",
@@ -1327,7 +1531,12 @@
     "exporting": "Generating Export...",
     "rangeExceeded": "Date range cannot exceed 366 days (1 year)",
     "exportSuccess": "Export completed successfully",
-    "exportFailed": "Failed to export data. Please try again."
+    "exportFailed": "Failed to export data. Please try again.",
+    "datesRequired": "Please select both 'from' and 'to' dates.",
+    "invalidDateOrder": "'To' date cannot be earlier than 'From' date.",
+    "shareDialogTitle": "Export {type}",
+    "noPermission": "Exporting shop data requires the <code>data.export</code> permission (Owner or Manager role).",
+    "maxDaysHint": "Max 366 days"
   },
   "reports": {
     "title": "Reports & Analytics",

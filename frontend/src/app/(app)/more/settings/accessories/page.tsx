@@ -42,6 +42,8 @@ import {
 export default function AccessoriesSettingsPage() {
   const router = useRouter();
   const t = useTranslations("settings");
+  const tCommon = useTranslations("common");
+  const tErrors = useTranslations("errors");
   const canEdit = usePermission("shop.settings");
 
   const { data: accessories = [], isLoading, error, refetch } = useAccessories();
@@ -74,7 +76,7 @@ export default function AccessoriesSettingsPage() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim()) {
-      toast.error("Accessory name is required.");
+      toast.error(t("accessories.nameRequired"));
       return;
     }
     try {
@@ -83,10 +85,10 @@ export default function AccessoriesSettingsPage() {
         is_default: formDefault,
         sort_order: formSortOrder,
       });
-      toast.success("Accessory added successfully!");
+      toast.success(t("accessories.added"));
       setAddDialogOpen(false);
     } catch (err: unknown) {
-      const msg = err instanceof ApiError ? err.message : "Failed to add accessory.";
+      const msg = err instanceof ApiError ? err.message : t("accessories.addFailed");
       toast.error(msg);
     }
   };
@@ -104,10 +106,10 @@ export default function AccessoriesSettingsPage() {
           sort_order: formSortOrder,
         },
       });
-      toast.success("Accessory updated successfully!");
+      toast.success(t("accessories.saved"));
       setEditingAccessory(null);
     } catch (err: unknown) {
-      const msg = err instanceof ApiError ? err.message : "Failed to update accessory.";
+      const msg = err instanceof ApiError ? err.message : t("accessories.updateFailed");
       toast.error(msg);
     }
   };
@@ -116,10 +118,10 @@ export default function AccessoriesSettingsPage() {
     if (!deletingAccessory) return;
     try {
       await deleteMutation.mutateAsync(deletingAccessory.id);
-      toast.success("Accessory removed.");
+      toast.success(t("accessories.deleted"));
       setDeletingAccessory(null);
     } catch (err: unknown) {
-      const msg = err instanceof ApiError ? err.message : "Failed to delete accessory.";
+      const msg = err instanceof ApiError ? err.message : t("accessories.deleteFailed");
       toast.error(msg);
     }
   };
@@ -142,8 +144,8 @@ export default function AccessoriesSettingsPage() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <h1 className="text-base font-bold text-neutral-900">Accessories Checklist</h1>
-              <p className="text-xs text-neutral-500">Items received with customer devices</p>
+              <h1 className="text-base font-bold text-neutral-900">{t("accessories.title")}</h1>
+              <p className="text-xs text-neutral-500">{t("accessories.subtitle")}</p>
             </div>
           </div>
           {canEdit && (
@@ -153,7 +155,7 @@ export default function AccessoriesSettingsPage() {
               className="rounded-xl text-xs font-semibold bg-neutral-900 text-white hover:bg-neutral-800"
             >
               <Plus className="w-3.5 h-3.5 mr-1" />
-              Add Item
+              {t("accessories.addItem")}
             </Button>
           )}
         </div>
@@ -164,7 +166,7 @@ export default function AccessoriesSettingsPage() {
         {!canEdit && (
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-800 flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
-            <span>You do not have permission to modify accessory options.</span>
+            <span>{t("accessories.noEditPermission")}</span>
           </div>
         )}
 
@@ -176,22 +178,22 @@ export default function AccessoriesSettingsPage() {
         ) : error ? (
           <div className="bg-white rounded-2xl p-6 text-center border border-neutral-200 space-y-3">
             <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
-            <p className="text-sm font-semibold text-neutral-800">Failed to load accessories</p>
+            <p className="text-sm font-semibold text-neutral-800">{t("accessories.loadFailed")}</p>
             <Button variant="outline" size="sm" onClick={() => refetch()}>
-              Retry
+              {tErrors("retry")}
             </Button>
           </div>
         ) : sortedAccessories.length === 0 ? (
           <div className="bg-white rounded-2xl p-8 text-center border border-neutral-200 space-y-3">
             <PackageCheck className="w-10 h-10 text-neutral-300 mx-auto" />
-            <p className="text-sm font-semibold text-neutral-800">No accessory items defined</p>
+            <p className="text-sm font-semibold text-neutral-800">{t("accessories.emptyTitle")}</p>
             <p className="text-xs text-neutral-500">
-              Add accessories like SIM Card, Charger, Back Cover, Memory Card to checklist upon intake.
+              {t("accessories.emptyDesc")}
             </p>
             {canEdit && (
               <Button size="sm" onClick={openAddDialog} className="rounded-xl mt-2">
                 <Plus className="w-3.5 h-3.5 mr-1" />
-                Add First Item
+                {t("accessories.addFirstItem")}
               </Button>
             )}
           </div>
@@ -211,11 +213,11 @@ export default function AccessoriesSettingsPage() {
                         className="text-[10px] font-semibold bg-amber-50 text-amber-700 border-amber-200 flex items-center gap-1"
                       >
                         <Star className="w-2.5 h-2.5 fill-amber-500 text-amber-500" />
-                        Default
+                        {t("accessories.defaultBadge")}
                       </Badge>
                     )}
                   </div>
-                  <p className="text-[11px] text-neutral-400">Sort Order: {item.sort_order}</p>
+                  <p className="text-[11px] text-neutral-400">{t("accessories.sortOrder", { order: item.sort_order })}</p>
                 </div>
 
                 {canEdit && (
@@ -249,19 +251,19 @@ export default function AccessoriesSettingsPage() {
         <DialogContent className="sm:max-w-md rounded-2xl">
           <form onSubmit={handleCreate}>
             <DialogHeader>
-              <DialogTitle className="text-base font-bold">Add Accessory Item</DialogTitle>
+              <DialogTitle className="text-base font-bold">{t("accessories.addDialogTitle")}</DialogTitle>
               <DialogDescription className="text-xs">
-                Checklist items when receiving customer devices.
+                {t("accessories.addDialogDesc")}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-neutral-700">Item Name</Label>
+                <Label className="text-xs font-semibold text-neutral-700">{t("accessories.itemNameLabel")}</Label>
                 <Input
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  placeholder="e.g. SIM Card, Charger, Back Cover"
+                  placeholder={t("accessories.itemNamePlaceholder")}
                   className="h-11 rounded-xl"
                   autoFocus
                 />
@@ -269,8 +271,8 @@ export default function AccessoriesSettingsPage() {
 
               <div className="flex items-center justify-between pt-2">
                 <div className="space-y-0.5">
-                  <Label className="text-xs font-semibold text-neutral-700">Pre-select by Default</Label>
-                  <p className="text-[11px] text-neutral-400">Automatically checked on intake</p>
+                  <Label className="text-xs font-semibold text-neutral-700">{t("accessories.preselectLabel")}</Label>
+                  <p className="text-[11px] text-neutral-400">{t("accessories.preselectDesc")}</p>
                 </div>
                 <Switch checked={formDefault} onCheckedChange={setFormDefault} />
               </div>
@@ -283,14 +285,14 @@ export default function AccessoriesSettingsPage() {
                 onClick={() => setAddDialogOpen(false)}
                 className="rounded-xl"
               >
-                Cancel
+                {tCommon("cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={createMutation.isPending}
                 className="rounded-xl bg-neutral-900 text-white"
               >
-                {createMutation.isPending ? "Adding..." : "Add Item"}
+                {createMutation.isPending ? t("accessories.adding") : t("accessories.addItem")}
               </Button>
             </DialogFooter>
           </form>
@@ -305,15 +307,15 @@ export default function AccessoriesSettingsPage() {
         <DialogContent className="sm:max-w-md rounded-2xl">
           <form onSubmit={handleUpdate}>
             <DialogHeader>
-              <DialogTitle className="text-base font-bold">Edit Accessory</DialogTitle>
+              <DialogTitle className="text-base font-bold">{t("accessories.editItem")}</DialogTitle>
               <DialogDescription className="text-xs">
-                Update accessory name or default selection.
+                {t("accessories.editDialogDesc")}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-neutral-700">Item Name</Label>
+                <Label className="text-xs font-semibold text-neutral-700">{t("accessories.itemNameLabel")}</Label>
                 <Input
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
@@ -323,8 +325,8 @@ export default function AccessoriesSettingsPage() {
 
               <div className="flex items-center justify-between pt-2">
                 <div className="space-y-0.5">
-                  <Label className="text-xs font-semibold text-neutral-700">Pre-select by Default</Label>
-                  <p className="text-[11px] text-neutral-400">Automatically checked on intake</p>
+                  <Label className="text-xs font-semibold text-neutral-700">{t("accessories.preselectLabel")}</Label>
+                  <p className="text-[11px] text-neutral-400">{t("accessories.preselectDesc")}</p>
                 </div>
                 <Switch checked={formDefault} onCheckedChange={setFormDefault} />
               </div>
@@ -337,14 +339,14 @@ export default function AccessoriesSettingsPage() {
                 onClick={() => setEditingAccessory(null)}
                 className="rounded-xl"
               >
-                Cancel
+                {tCommon("cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={updateMutation.isPending}
                 className="rounded-xl bg-neutral-900 text-white"
               >
-                {updateMutation.isPending ? "Saving..." : "Save Changes"}
+                {updateMutation.isPending ? t("saving") : t("saveChanges")}
               </Button>
             </DialogFooter>
           </form>
@@ -358,9 +360,9 @@ export default function AccessoriesSettingsPage() {
       >
         <DialogContent className="sm:max-w-md rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold text-rose-600">Delete Accessory</DialogTitle>
+            <DialogTitle className="text-base font-bold text-rose-600">{t("accessories.deleteDialogTitle")}</DialogTitle>
             <DialogDescription className="text-xs">
-              Are you sure you want to remove &quot;{deletingAccessory?.name}&quot; from intake options? Existing jobs will retain their history.
+              {t("accessories.deleteDialogDesc", { name: deletingAccessory?.name ?? "" })}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-0">
@@ -370,7 +372,7 @@ export default function AccessoriesSettingsPage() {
               onClick={() => setDeletingAccessory(null)}
               className="rounded-xl"
             >
-              Cancel
+              {tCommon("cancel")}
             </Button>
             <Button
               type="button"
@@ -378,7 +380,7 @@ export default function AccessoriesSettingsPage() {
               disabled={deleteMutation.isPending}
               className="rounded-xl bg-rose-600 text-white hover:bg-rose-700"
             >
-              {deleteMutation.isPending ? "Deleting..." : "Delete Item"}
+              {deleteMutation.isPending ? t("deleting") : t("accessories.deleteConfirmBtn")}
             </Button>
           </DialogFooter>
         </DialogContent>

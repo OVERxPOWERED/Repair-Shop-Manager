@@ -46,20 +46,22 @@ import {
   type ShopBrand,
 } from "@/features/settings/api";
 
-const CATEGORIES = [
-  { value: "all", label: "All Categories" },
-  { value: "mobile", label: "Mobile" },
-  { value: "laptop", label: "Laptop" },
-  { value: "tablet", label: "Tablet" },
-  { value: "watch", label: "Watch" },
-  { value: "television", label: "Television" },
-  { value: "appliance", label: "Appliance" },
-  { value: "other", label: "Other" },
-];
+const CATEGORY_KEYS = [
+  "all",
+  "mobile",
+  "laptop",
+  "tablet",
+  "watch",
+  "television",
+  "appliance",
+  "other",
+] as const;
 
 export default function BrandsSettingsPage() {
   const router = useRouter();
   const t = useTranslations("settings");
+  const tCommon = useTranslations("common");
+  const tErrors = useTranslations("errors");
   const canEdit = usePermission("shop.settings");
 
   const [activeCategory, setActiveCategory] = useState("all");
@@ -99,7 +101,7 @@ export default function BrandsSettingsPage() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim()) {
-      toast.error("Brand name is required.");
+      toast.error(t("brands.nameRequired"));
       return;
     }
     try {
@@ -109,10 +111,10 @@ export default function BrandsSettingsPage() {
         is_active: formActive,
         sort_order: formSortOrder,
       });
-      toast.success("Brand added successfully!");
+      toast.success(t("brands.added"));
       setAddDialogOpen(false);
     } catch (err: unknown) {
-      const msg = err instanceof ApiError ? err.message : "Failed to add brand.";
+      const msg = err instanceof ApiError ? err.message : t("brands.addFailed");
       toast.error(msg);
     }
   };
@@ -131,10 +133,10 @@ export default function BrandsSettingsPage() {
           sort_order: formSortOrder,
         },
       });
-      toast.success("Brand updated successfully!");
+      toast.success(t("brands.saved"));
       setEditingBrand(null);
     } catch (err: unknown) {
-      const msg = err instanceof ApiError ? err.message : "Failed to update brand.";
+      const msg = err instanceof ApiError ? err.message : t("brands.updateFailed");
       toast.error(msg);
     }
   };
@@ -143,13 +145,18 @@ export default function BrandsSettingsPage() {
     if (!deletingBrand) return;
     try {
       await deleteMutation.mutateAsync(deletingBrand.id);
-      toast.success("Brand deleted successfully.");
+      toast.success(t("brands.deleted"));
       setDeletingBrand(null);
     } catch (err: unknown) {
-      const msg = err instanceof ApiError ? err.message : "Failed to delete brand.";
+      const msg = err instanceof ApiError ? err.message : t("brands.deleteFailed");
       toast.error(msg);
     }
   };
+
+  const getCategoryLabel = (cat: string) =>
+    CATEGORY_KEYS.includes(cat as (typeof CATEGORY_KEYS)[number])
+      ? t(`brands.categories.${cat}`)
+      : cat;
 
   const sortedBrands = [...brands].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name));
 
@@ -167,8 +174,8 @@ export default function BrandsSettingsPage() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <h1 className="text-base font-bold text-neutral-900">Brand Catalog</h1>
-              <p className="text-xs text-neutral-500">Device manufacturers and brands</p>
+              <h1 className="text-base font-bold text-neutral-900">{t("brands.title")}</h1>
+              <p className="text-xs text-neutral-500">{t("brands.subtitle")}</p>
             </div>
           </div>
           {canEdit && (
@@ -178,7 +185,7 @@ export default function BrandsSettingsPage() {
               className="rounded-xl text-xs font-semibold bg-neutral-900 text-white hover:bg-neutral-800"
             >
               <Plus className="w-3.5 h-3.5 mr-1" />
-              Add Brand
+              {t("brands.addBrand")}
             </Button>
           )}
         </div>
@@ -189,25 +196,25 @@ export default function BrandsSettingsPage() {
         {!canEdit && (
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-800 flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
-            <span>You do not have permission to modify brand catalog.</span>
+            <span>{t("brands.noEditPermission")}</span>
           </div>
         )}
 
         {/* Category Filter Chips */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-          {CATEGORIES.map((cat) => {
-            const isSelected = activeCategory === cat.value;
+          {CATEGORY_KEYS.map((cat) => {
+            const isSelected = activeCategory === cat;
             return (
               <button
-                key={cat.value}
-                onClick={() => setActiveCategory(cat.value)}
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
                   isSelected
                     ? "bg-neutral-900 text-white shadow-sm"
                     : "bg-white text-neutral-600 border border-neutral-200 hover:bg-neutral-100"
                 }`}
               >
-                {cat.label}
+                {t(`brands.categories.${cat}`)}
               </button>
             );
           })}
@@ -221,24 +228,24 @@ export default function BrandsSettingsPage() {
         ) : error ? (
           <div className="bg-white rounded-2xl p-6 text-center border border-neutral-200 space-y-3">
             <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
-            <p className="text-sm font-semibold text-neutral-800">Failed to load brands</p>
+            <p className="text-sm font-semibold text-neutral-800">{t("brands.loadFailed")}</p>
             <Button variant="outline" size="sm" onClick={() => refetch()}>
-              Retry
+              {tErrors("retry")}
             </Button>
           </div>
         ) : sortedBrands.length === 0 ? (
           <div className="bg-white rounded-2xl p-8 text-center border border-neutral-200 space-y-3">
             <Tag className="w-10 h-10 text-neutral-300 mx-auto" />
-            <p className="text-sm font-semibold text-neutral-800">No brands found</p>
+            <p className="text-sm font-semibold text-neutral-800">{t("brands.emptyTitle")}</p>
             <p className="text-xs text-neutral-500">
               {activeCategory === "all"
-                ? "Add brands to help technicians quickly select device models."
-                : `No brands defined for category "${activeCategory}".`}
+                ? t("brands.emptyAllDesc")
+                : t("brands.emptyCategoryDesc", { category: getCategoryLabel(activeCategory) })}
             </p>
             {canEdit && (
               <Button size="sm" onClick={openAddDialog} className="rounded-xl mt-2">
                 <Plus className="w-3.5 h-3.5 mr-1" />
-                Add First Brand
+                {t("brands.addFirstBrand")}
               </Button>
             )}
           </div>
@@ -260,11 +267,11 @@ export default function BrandsSettingsPage() {
                           : "bg-neutral-100 text-neutral-500 border-neutral-200"
                       }`}
                     >
-                      {brand.is_active ? "Active" : "Inactive"}
+                      {brand.is_active ? t("brands.active") : t("brands.inactive")}
                     </Badge>
                   </div>
                   <p className="text-[11px] text-neutral-400 capitalize">
-                    {brand.device_category} • Sort: {brand.sort_order}
+                    {getCategoryLabel(brand.device_category)} • {t("brands.sortLabel", { order: brand.sort_order })}
                   </p>
                 </div>
 
@@ -299,23 +306,23 @@ export default function BrandsSettingsPage() {
         <DialogContent className="sm:max-w-md rounded-2xl">
           <form onSubmit={handleCreate}>
             <DialogHeader>
-              <DialogTitle className="text-base font-bold">Add Device Brand</DialogTitle>
+              <DialogTitle className="text-base font-bold">{t("brands.addDialogTitle")}</DialogTitle>
               <DialogDescription className="text-xs">
-                Enter manufacturer name and select device category.
+                {t("brands.addDialogDesc")}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-neutral-700">Device Category</Label>
+                <Label className="text-xs font-semibold text-neutral-700">{t("brands.categoryLabel")}</Label>
                 <Select value={formCategory} onValueChange={setFormCategory}>
                   <SelectTrigger className="h-11 rounded-xl">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {CATEGORIES.filter((c) => c.value !== "all").map((cat) => (
-                      <SelectItem key={cat.value} value={cat.value}>
-                        {cat.label}
+                    {CATEGORY_KEYS.filter((c) => c !== "all").map((cat) => (
+                      <SelectItem key={cat} value={cat}>
+                        {t(`brands.categories.${cat}`)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -323,18 +330,18 @@ export default function BrandsSettingsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-neutral-700">Brand Name</Label>
+                <Label className="text-xs font-semibold text-neutral-700">{t("brands.nameLabel")}</Label>
                 <Input
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  placeholder="e.g. Apple, Samsung, Xiaomi"
+                  placeholder={t("brands.namePlaceholder")}
                   className="h-11 rounded-xl"
                   autoFocus
                 />
               </div>
 
               <div className="flex items-center justify-between pt-2">
-                <Label className="text-xs font-semibold text-neutral-700">Active</Label>
+                <Label className="text-xs font-semibold text-neutral-700">{t("brands.active")}</Label>
                 <Switch checked={formActive} onCheckedChange={setFormActive} />
               </div>
             </div>
@@ -346,14 +353,14 @@ export default function BrandsSettingsPage() {
                 onClick={() => setAddDialogOpen(false)}
                 className="rounded-xl"
               >
-                Cancel
+                {tCommon("cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={createMutation.isPending}
                 className="rounded-xl bg-neutral-900 text-white"
               >
-                {createMutation.isPending ? "Adding..." : "Add Brand"}
+                {createMutation.isPending ? t("brands.adding") : t("brands.addBrand")}
               </Button>
             </DialogFooter>
           </form>
@@ -365,23 +372,23 @@ export default function BrandsSettingsPage() {
         <DialogContent className="sm:max-w-md rounded-2xl">
           <form onSubmit={handleUpdate}>
             <DialogHeader>
-              <DialogTitle className="text-base font-bold">Edit Brand</DialogTitle>
+              <DialogTitle className="text-base font-bold">{t("brands.editBrand")}</DialogTitle>
               <DialogDescription className="text-xs">
-                Update brand details or change category.
+                {t("brands.editDialogDesc")}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-neutral-700">Device Category</Label>
+                <Label className="text-xs font-semibold text-neutral-700">{t("brands.categoryLabel")}</Label>
                 <Select value={formCategory} onValueChange={setFormCategory}>
                   <SelectTrigger className="h-11 rounded-xl">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {CATEGORIES.filter((c) => c.value !== "all").map((cat) => (
-                      <SelectItem key={cat.value} value={cat.value}>
-                        {cat.label}
+                    {CATEGORY_KEYS.filter((c) => c !== "all").map((cat) => (
+                      <SelectItem key={cat} value={cat}>
+                        {t(`brands.categories.${cat}`)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -389,7 +396,7 @@ export default function BrandsSettingsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-neutral-700">Brand Name</Label>
+                <Label className="text-xs font-semibold text-neutral-700">{t("brands.nameLabel")}</Label>
                 <Input
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
@@ -398,7 +405,7 @@ export default function BrandsSettingsPage() {
               </div>
 
               <div className="flex items-center justify-between pt-2">
-                <Label className="text-xs font-semibold text-neutral-700">Active</Label>
+                <Label className="text-xs font-semibold text-neutral-700">{t("brands.active")}</Label>
                 <Switch checked={formActive} onCheckedChange={setFormActive} />
               </div>
             </div>
@@ -410,14 +417,14 @@ export default function BrandsSettingsPage() {
                 onClick={() => setEditingBrand(null)}
                 className="rounded-xl"
               >
-                Cancel
+                {tCommon("cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={updateMutation.isPending}
                 className="rounded-xl bg-neutral-900 text-white"
               >
-                {updateMutation.isPending ? "Saving..." : "Save Changes"}
+                {updateMutation.isPending ? t("saving") : t("saveChanges")}
               </Button>
             </DialogFooter>
           </form>
@@ -428,9 +435,9 @@ export default function BrandsSettingsPage() {
       <Dialog open={Boolean(deletingBrand)} onOpenChange={(open) => !open && setDeletingBrand(null)}>
         <DialogContent className="sm:max-w-md rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold text-rose-600">Delete Brand</DialogTitle>
+            <DialogTitle className="text-base font-bold text-rose-600">{t("brands.deleteDialogTitle")}</DialogTitle>
             <DialogDescription className="text-xs">
-              Are you sure you want to remove &quot;{deletingBrand?.name}&quot;? Existing devices using this brand will not be affected.
+              {t("brands.deleteDialogDesc", { name: deletingBrand?.name ?? "" })}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-0">
@@ -440,7 +447,7 @@ export default function BrandsSettingsPage() {
               onClick={() => setDeletingBrand(null)}
               className="rounded-xl"
             >
-              Cancel
+              {tCommon("cancel")}
             </Button>
             <Button
               type="button"
@@ -448,7 +455,7 @@ export default function BrandsSettingsPage() {
               disabled={deleteMutation.isPending}
               className="rounded-xl bg-rose-600 text-white hover:bg-rose-700"
             >
-              {deleteMutation.isPending ? "Deleting..." : "Delete Brand"}
+              {deleteMutation.isPending ? t("deleting") : t("brands.deleteConfirmBtn")}
             </Button>
           </DialogFooter>
         </DialogContent>

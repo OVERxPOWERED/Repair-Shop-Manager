@@ -40,6 +40,8 @@ export default function BillingSettingsPage() {
   const router = useRouter();
   const t = useTranslations("settings");
   const tBilling = useTranslations("billing");
+  const tErrors = useTranslations("errors");
+  const tCustomers = useTranslations("customers");
   const canEdit = usePermission("shop.settings");
 
   const { data: shop, isLoading, error, refetch } = useShopSettings();
@@ -85,15 +87,15 @@ export default function BillingSettingsPage() {
     if (formData.gst_enabled) {
       const g = formData.gstin.trim().toUpperCase();
       if (!g) {
-        errs.gstin = "GSTIN is required when GST is enabled.";
+        errs.gstin = t("billing.gstinRequired");
       } else if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(g)) {
-        errs.gstin = "Invalid 15-digit GSTIN format.";
+        errs.gstin = t("billing.invalidGstin");
       }
     }
     if (!formData.invoice_prefix.trim()) {
-      errs.invoice_prefix = "Invoice prefix is required.";
+      errs.invoice_prefix = t("billing.prefixRequired");
     } else if (formData.invoice_prefix.trim().length > 8) {
-      errs.invoice_prefix = "Max 8 characters.";
+      errs.invoice_prefix = t("billing.prefixMaxLen");
     }
 
     if (Object.keys(errs).length > 0) {
@@ -114,20 +116,20 @@ export default function BillingSettingsPage() {
         },
         version: shop.version,
       });
-      toast.success("Billing settings updated successfully!");
+      toast.success(t("billing.saved"));
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 409) {
         setConflictError(true);
-        toast.error("Settings were modified by another user. Please reload.");
+        toast.error(t("conflictToast"));
       } else if (err instanceof ApiError && err.fields) {
         const mapped: Record<string, string> = {};
         for (const [k, v] of Object.entries(err.fields)) {
           mapped[k] = Array.isArray(v) ? v[0] : String(v);
         }
         setFieldErrors(mapped);
-        toast.error("Please fix validation errors.");
+        toast.error(t("fixValidationErrors"));
       } else {
-        toast.error("Failed to update billing settings.");
+        toast.error(t("billing.updateFailed"));
       }
     }
   };
@@ -145,9 +147,9 @@ export default function BillingSettingsPage() {
       <div className="min-h-screen bg-neutral-50 p-4 max-w-xl mx-auto">
         <div className="bg-white rounded-3xl p-6 border border-neutral-200 text-center space-y-4">
           <AlertCircle className="w-10 h-10 text-rose-500 mx-auto" />
-          <h2 className="text-base font-bold text-neutral-900">Failed to load billing settings</h2>
+          <h2 className="text-base font-bold text-neutral-900">{t("billing.loadFailed")}</h2>
           <Button onClick={() => refetch()} variant="outline" className="rounded-xl">
-            Retry
+            {tErrors("retry")}
           </Button>
         </div>
       </div>
@@ -168,8 +170,8 @@ export default function BillingSettingsPage() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <h1 className="text-base font-bold text-neutral-900">Billing & GST</h1>
-              <p className="text-xs text-neutral-500">Invoices, tax registration, terms & UPI</p>
+              <h1 className="text-base font-bold text-neutral-900">{t("billing.title")}</h1>
+              <p className="text-xs text-neutral-500">{t("billing.subtitle")}</p>
             </div>
           </div>
         </div>
@@ -180,7 +182,7 @@ export default function BillingSettingsPage() {
         {!canEdit && (
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-800 flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
-            <span>You do not have permission to modify shop settings. Changes cannot be saved.</span>
+            <span>{t("noEditPermission")}</span>
           </div>
         )}
 
@@ -189,7 +191,7 @@ export default function BillingSettingsPage() {
           <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-800 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-              <span>Another user updated these settings. Please reload to see the latest version.</span>
+              <span>{t("conflictBanner")}</span>
             </div>
             <Button
               size="sm"
@@ -198,7 +200,7 @@ export default function BillingSettingsPage() {
               className="shrink-0 rounded-xl bg-white border-rose-300 text-rose-700 hover:bg-rose-100"
             >
               <RefreshCw className="w-3.5 h-3.5 mr-1" />
-              Reload
+              {tCustomers("reloadBtn")}
             </Button>
           </div>
         )}
@@ -208,8 +210,8 @@ export default function BillingSettingsPage() {
           <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
               <div>
-                <h2 className="text-sm font-bold text-neutral-900">GST Registration</h2>
-                <p className="text-xs text-neutral-500">Enable if your shop has an active GSTIN</p>
+                <h2 className="text-sm font-bold text-neutral-900">{t("billing.gstEnabled")}</h2>
+                <p className="text-xs text-neutral-500">{t("billing.gstEnabledDesc")}</p>
               </div>
               <Switch
                 checked={formData.gst_enabled}
@@ -223,14 +225,14 @@ export default function BillingSettingsPage() {
                 {/* GSTIN */}
                 <div className="space-y-1.5">
                   <Label htmlFor="gstin" className="text-xs font-semibold text-neutral-700">
-                    GSTIN Number <span className="text-rose-500">*</span>
+                    {t("billing.gstin")} <span className="text-rose-500">*</span>
                   </Label>
                   <Input
                     id="gstin"
                     value={formData.gstin}
                     onChange={(e) => setFormData({ ...formData, gstin: e.target.value.toUpperCase() })}
                     disabled={!canEdit || updateMutation.isPending}
-                    placeholder="e.g. 27AAAAA0000A1Z5"
+                    placeholder={t("billing.gstinPlaceholder")}
                     maxLength={15}
                     className="h-11 rounded-xl uppercase font-mono text-sm"
                   />
@@ -255,7 +257,7 @@ export default function BillingSettingsPage() {
                 {/* Registration Type */}
                 <div className="space-y-1.5">
                   <Label htmlFor="reg_type" className="text-xs font-semibold text-neutral-700">
-                    GST Scheme Type
+                    {t("billing.scheme")}
                   </Label>
                   <Select
                     value={formData.registration_type}
@@ -263,11 +265,11 @@ export default function BillingSettingsPage() {
                     disabled={!canEdit || updateMutation.isPending}
                   >
                     <SelectTrigger className="h-11 rounded-xl">
-                      <SelectValue placeholder="Select scheme" />
+                      <SelectValue placeholder={t("billing.selectScheme")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="regular">Regular Scheme (Tax Invoices)</SelectItem>
-                      <SelectItem value="composition">Composition Scheme (Bill of Supply)</SelectItem>
+                      <SelectItem value="regular">{t("billing.schemeRegular")}</SelectItem>
+                      <SelectItem value="composition">{t("billing.schemeComposition")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -278,25 +280,25 @@ export default function BillingSettingsPage() {
           {/* Invoice Prefixes & Rounding */}
           <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-5 space-y-4">
             <h2 className="text-sm font-bold text-neutral-900 border-b border-neutral-100 pb-3">
-              Invoice Settings
+              {t("billing.invoiceSectionTitle")}
             </h2>
 
             {/* Invoice Prefix */}
             <div className="space-y-1.5">
               <Label htmlFor="invoice_prefix" className="text-xs font-semibold text-neutral-700">
-                Invoice Number Prefix <span className="text-rose-500">*</span>
+                {t("billing.invoicePrefix")} <span className="text-rose-500">*</span>
               </Label>
               <Input
                 id="invoice_prefix"
                 value={formData.invoice_prefix}
                 onChange={(e) => setFormData({ ...formData, invoice_prefix: e.target.value.toUpperCase() })}
                 disabled={!canEdit || updateMutation.isPending}
-                placeholder="e.g. INV or FIX"
+                placeholder={t("billing.invoicePrefixPlaceholder")}
                 maxLength={8}
                 className="h-11 rounded-xl uppercase font-mono text-sm"
               />
               <p className="text-[11px] text-neutral-400">
-                Invoices will be numbered like {formData.invoice_prefix || "INV"}-2627-0001
+                {t("billing.invoicePrefixPreview", { prefix: formData.invoice_prefix || "INV" })}
               </p>
               {fieldErrors.invoice_prefix && (
                 <p className="text-xs text-rose-500 font-medium">{fieldErrors.invoice_prefix}</p>
@@ -307,10 +309,10 @@ export default function BillingSettingsPage() {
             <div className="flex items-center justify-between pt-2">
               <div className="space-y-0.5">
                 <Label className="text-xs font-semibold text-neutral-800">
-                  Round Off Cash Invoices
+                  {t("billing.roundOff")}
                 </Label>
                 <p className="text-[11px] text-neutral-400">
-                  Rounds net total to the nearest whole rupee for cash settlements
+                  {t("billing.roundOffDesc")}
                 </p>
               </div>
               <Switch
@@ -325,12 +327,12 @@ export default function BillingSettingsPage() {
           <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-5 space-y-4">
             <div className="flex items-center gap-2 border-b border-neutral-100 pb-3">
               <QrCode className="w-4 h-4 text-neutral-600" />
-              <h2 className="text-sm font-bold text-neutral-900">UPI Payments</h2>
+              <h2 className="text-sm font-bold text-neutral-900">{t("billing.upiSectionTitle")}</h2>
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="upi_id" className="text-xs font-semibold text-neutral-700">
-                Shop UPI VPA ID
+                {t("billing.upiId")}
               </Label>
               <div className="relative">
                 <Input
@@ -338,7 +340,7 @@ export default function BillingSettingsPage() {
                   value={formData.upi_id}
                   onChange={(e) => setFormData({ ...formData, upi_id: e.target.value })}
                   disabled={!canEdit || updateMutation.isPending}
-                  placeholder="e.g. mobilehub@okaxis or shopname@upi"
+                  placeholder={t("billing.upiIdPlaceholder")}
                   className={formData.upi_id && isValidUpiId(formData.upi_id) ? "h-11 rounded-xl pr-32" : "h-11 rounded-xl"}
                 />
                 {Boolean(formData.upi_id && isValidUpiId(formData.upi_id)) && (
@@ -353,7 +355,7 @@ export default function BillingSettingsPage() {
                 )}
               </div>
               <p className="text-[11px] text-neutral-400">
-                Used to generate BharatPe/UPI dynamic QR codes on thermal and PDF bills.
+                {t("billing.upiIdHint")}
               </p>
               {fieldErrors.upi_id && (
                 <p className="text-xs text-rose-500 font-medium">{fieldErrors.upi_id}</p>
@@ -365,12 +367,12 @@ export default function BillingSettingsPage() {
           <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-5 space-y-4">
             <div className="flex items-center gap-2 border-b border-neutral-100 pb-3">
               <Receipt className="w-4 h-4 text-neutral-600" />
-              <h2 className="text-sm font-bold text-neutral-900">Invoice Terms & Conditions</h2>
+              <h2 className="text-sm font-bold text-neutral-900">{t("billing.terms")}</h2>
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="terms" className="text-xs font-semibold text-neutral-700">
-                Default Terms (printed at the bottom of bills)
+                {t("billing.defaultTermsLabel")}
               </Label>
               <Textarea
                 id="terms"
@@ -378,7 +380,7 @@ export default function BillingSettingsPage() {
                 onChange={(e) => setFormData({ ...formData, default_terms: e.target.value })}
                 disabled={!canEdit || updateMutation.isPending}
                 rows={4}
-                placeholder="1. Goods once sold will not be taken back.&#10;2. Warranty covers manufacturing defects only.&#10;3. Physical / water damage voids warranty."
+                placeholder={t("billing.defaultTermsPlaceholder")}
                 className="rounded-xl text-xs leading-relaxed"
               />
             </div>
@@ -395,10 +397,10 @@ export default function BillingSettingsPage() {
                 {updateMutation.isPending ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Saving Changes...
+                    {t("savingChanges")}
                   </>
                 ) : (
-                  "Save Changes"
+                  t("saveChanges")
                 )}
               </Button>
             </div>

@@ -30,6 +30,8 @@ import {
 export default function JobsSettingsPage() {
   const router = useRouter();
   const t = useTranslations("settings");
+  const tErrors = useTranslations("errors");
+  const tCustomers = useTranslations("customers");
   const canEdit = usePermission("shop.settings");
 
   const { data: shop, isLoading, error, refetch } = useShopSettings();
@@ -70,10 +72,10 @@ export default function JobsSettingsPage() {
 
     const errs: Record<string, string> = {};
     if (formData.default_warranty_days < 0) {
-      errs.default_warranty_days = "Warranty days cannot be negative.";
+      errs.default_warranty_days = t("jobs.warrantyNegative");
     }
     if (formData.tracking_expiry_days < 1) {
-      errs.tracking_expiry_days = "Tracking expiry must be at least 1 day.";
+      errs.tracking_expiry_days = t("jobs.expiryMinOne");
     }
 
     if (Object.keys(errs).length > 0) {
@@ -93,20 +95,20 @@ export default function JobsSettingsPage() {
         },
         version: shop.version,
       });
-      toast.success("Job policies updated successfully!");
+      toast.success(t("jobs.saved"));
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 409) {
         setConflictError(true);
-        toast.error("Settings were modified by another user. Please reload.");
+        toast.error(t("conflictToast"));
       } else if (err instanceof ApiError && err.fields) {
         const mapped: Record<string, string> = {};
         for (const [k, v] of Object.entries(err.fields)) {
           mapped[k] = Array.isArray(v) ? v[0] : String(v);
         }
         setFieldErrors(mapped);
-        toast.error("Please fix validation errors.");
+        toast.error(t("fixValidationErrors"));
       } else {
-        toast.error("Failed to update job settings.");
+        toast.error(t("jobs.updateFailed"));
       }
     }
   };
@@ -124,9 +126,9 @@ export default function JobsSettingsPage() {
       <div className="min-h-screen bg-neutral-50 p-4 max-w-xl mx-auto">
         <div className="bg-white rounded-3xl p-6 border border-neutral-200 text-center space-y-4">
           <AlertCircle className="w-10 h-10 text-rose-500 mx-auto" />
-          <h2 className="text-base font-bold text-neutral-900">Failed to load job settings</h2>
+          <h2 className="text-base font-bold text-neutral-900">{t("jobs.loadFailed")}</h2>
           <Button onClick={() => refetch()} variant="outline" className="rounded-xl">
-            Retry
+            {tErrors("retry")}
           </Button>
         </div>
       </div>
@@ -147,8 +149,8 @@ export default function JobsSettingsPage() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <h1 className="text-base font-bold text-neutral-900">Jobs & Workflow</h1>
-              <p className="text-xs text-neutral-500">Security policies, warranty & public tracking</p>
+              <h1 className="text-base font-bold text-neutral-900">{t("jobs.title")}</h1>
+              <p className="text-xs text-neutral-500">{t("jobs.subtitle")}</p>
             </div>
           </div>
         </div>
@@ -159,7 +161,7 @@ export default function JobsSettingsPage() {
         {!canEdit && (
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-800 flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
-            <span>You do not have permission to modify shop settings. Changes cannot be saved.</span>
+            <span>{t("noEditPermission")}</span>
           </div>
         )}
 
@@ -168,7 +170,7 @@ export default function JobsSettingsPage() {
           <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-800 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-              <span>Another user updated these settings. Please reload to see the latest version.</span>
+              <span>{t("conflictBanner")}</span>
             </div>
             <Button
               size="sm"
@@ -177,7 +179,7 @@ export default function JobsSettingsPage() {
               className="shrink-0 rounded-xl bg-white border-rose-300 text-rose-700 hover:bg-rose-100"
             >
               <RefreshCw className="w-3.5 h-3.5 mr-1" />
-              Reload
+              {tCustomers("reloadBtn")}
             </Button>
           </div>
         )}
@@ -187,17 +189,17 @@ export default function JobsSettingsPage() {
           <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-5 space-y-4">
             <div className="flex items-center gap-2 border-b border-neutral-100 pb-3">
               <Wrench className="w-4 h-4 text-neutral-600" />
-              <h2 className="text-sm font-bold text-neutral-900">Job Sheet Policies</h2>
+              <h2 className="text-sm font-bold text-neutral-900">{t("jobs.policiesSectionTitle")}</h2>
             </div>
 
             {/* Lock order after delivery */}
             <div className="flex items-center justify-between py-1">
               <div className="space-y-0.5 pr-4">
                 <Label className="text-xs font-semibold text-neutral-800">
-                  Lock Job Sheets After Delivery
+                  {t("jobs.lockAfterDelivery")}
                 </Label>
                 <p className="text-[11px] text-neutral-400">
-                  Prevents edits to job line items and costs once the device is marked Delivered
+                  {t("jobs.lockAfterDeliveryDesc")}
                 </p>
               </div>
               <Switch
@@ -212,7 +214,7 @@ export default function JobsSettingsPage() {
             {/* Default warranty days */}
             <div className="space-y-1.5 pt-2 border-t border-neutral-100">
               <Label htmlFor="warranty" className="text-xs font-semibold text-neutral-700">
-                Default Repair Warranty (Days)
+                {t("jobs.warranty")}
               </Label>
               <Input
                 id="warranty"
@@ -227,7 +229,7 @@ export default function JobsSettingsPage() {
                 className="h-11 rounded-xl w-32"
               />
               <p className="text-[11px] text-neutral-400">
-                Automatically pre-fills the warranty period on new repair jobs
+                {t("jobs.warrantyDesc")}
               </p>
               {fieldErrors.default_warranty_days && (
                 <p className="text-xs text-rose-500 font-medium">
@@ -241,17 +243,17 @@ export default function JobsSettingsPage() {
           <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-5 space-y-4">
             <div className="flex items-center gap-2 border-b border-neutral-100 pb-3">
               <ShieldAlert className="w-4 h-4 text-neutral-600" />
-              <h2 className="text-sm font-bold text-neutral-900">Technician Privacy & Access</h2>
+              <h2 className="text-sm font-bold text-neutral-900">{t("jobs.privacySectionTitle")}</h2>
             </div>
 
             {/* Engineers see assigned only */}
             <div className="flex items-center justify-between py-1">
               <div className="space-y-0.5 pr-4">
                 <Label className="text-xs font-semibold text-neutral-800">
-                  Restrict Technicians to Assigned Jobs
+                  {t("jobs.engineersAssignedOnly")}
                 </Label>
                 <p className="text-[11px] text-neutral-400">
-                  Technicians only see jobs assigned to them, hiding other shop repair sheets
+                  {t("jobs.engineersAssignedOnlyDesc")}
                 </p>
               </div>
               <Switch
@@ -267,10 +269,10 @@ export default function JobsSettingsPage() {
             <div className="flex items-center justify-between py-1 border-t border-neutral-100 pt-3">
               <div className="space-y-0.5 pr-4">
                 <Label className="text-xs font-semibold text-neutral-800">
-                  Mask Customer Phone for Technicians
+                  {t("jobs.maskPhone")}
                 </Label>
                 <p className="text-[11px] text-neutral-400">
-                  Hides full customer phone numbers (e.g. 98••••1234) to protect customer privacy
+                  {t("jobs.maskPhoneDesc")}
                 </p>
               </div>
               <Switch
@@ -287,17 +289,17 @@ export default function JobsSettingsPage() {
           <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-5 space-y-4">
             <div className="flex items-center gap-2 border-b border-neutral-100 pb-3">
               <Globe className="w-4 h-4 text-neutral-600" />
-              <h2 className="text-sm font-bold text-neutral-900">Customer Public Tracking Link</h2>
+              <h2 className="text-sm font-bold text-neutral-900">{t("jobs.trackingSectionTitle")}</h2>
             </div>
 
             {/* Enable public tracking */}
             <div className="flex items-center justify-between py-1">
               <div className="space-y-0.5 pr-4">
                 <Label className="text-xs font-semibold text-neutral-800">
-                  Public Status Tracking Links
+                  {t("jobs.publicTracking")}
                 </Label>
                 <p className="text-[11px] text-neutral-400">
-                  Allow customers to check repair progress without login via secure SMS/WhatsApp link
+                  {t("jobs.publicTrackingDesc")}
                 </p>
               </div>
               <Switch
@@ -313,7 +315,7 @@ export default function JobsSettingsPage() {
             {formData.tracking_enabled && (
               <div className="space-y-1.5 pt-2 border-t border-neutral-100">
                 <Label htmlFor="expiry" className="text-xs font-semibold text-neutral-700">
-                  Link Expiry After Delivery (Days)
+                  {t("jobs.linkExpiry")}
                 </Label>
                 <Input
                   id="expiry"
@@ -331,7 +333,7 @@ export default function JobsSettingsPage() {
                   className="h-11 rounded-xl w-32"
                 />
                 <p className="text-[11px] text-neutral-400">
-                  Number of days the customer tracking link remains accessible after delivery
+                  {t("jobs.linkExpiryDesc")}
                 </p>
                 {fieldErrors.tracking_expiry_days && (
                   <p className="text-xs text-rose-500 font-medium">
@@ -353,10 +355,10 @@ export default function JobsSettingsPage() {
                 {updateMutation.isPending ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Saving Changes...
+                    {t("savingChanges")}
                   </>
                 ) : (
-                  "Save Changes"
+                  t("saveChanges")
                 )}
               </Button>
             </div>

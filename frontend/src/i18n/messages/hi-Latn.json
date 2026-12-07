@@ -344,6 +344,14 @@
     "title": "Settings",
     "language": "App ki Bhasha",
     "theme": "Theme",
+    "noEditPermission": "Aapke paas shop settings badalne ki permission nahi hai. Changes save nahi kiye ja sakte.",
+    "conflictToast": "Settings kisi aur user ne update ki hain. Kripya reload karein.",
+    "conflictBanner": "Kisi aur user ne ye settings update ki hain. Latest version dekhne ke liye reload karein.",
+    "fixValidationErrors": "Kripya validation errors theek karein.",
+    "saveChanges": "Changes Save Karein",
+    "savingChanges": "Changes Save Ho Rahe Hain...",
+    "saving": "Save ho raha hai...",
+    "deleting": "Delete ho raha hai...",
     "profile": {
       "title": "Shop Profile",
       "subtitle": "Contact details, pata aur logo",
@@ -358,7 +366,34 @@
       "logo": "Shop Logo",
       "uploadLogo": "Logo Upload Karein",
       "changeLogo": "Logo Badlein",
-      "saved": "Shop profile successfully update ho gayi!"
+      "saved": "Shop profile successfully update ho gayi!",
+      "shopTypes": {
+        "mobile": "Mobile Repair",
+        "computer": "Computer / Laptop / IT",
+        "appliance": "Home Appliances",
+        "multi": "Multi-Service / Electronics"
+      },
+      "invalidLogoFile": "Kripya valid image file (PNG ya JPEG) select karein.",
+      "logoUpdated": "Shop logo successfully update ho gaya!",
+      "logoUploadFailed": "Logo upload karne me fail hua.",
+      "nameRequired": "Shop ka naam zaroori hai.",
+      "invalidPhone": "Valid 10-digit phone number enter karein.",
+      "invalidPincode": "Valid 6-digit pincode enter karein.",
+      "updateFailed": "Profile update karne me fail hua. Kripya dobara try karein.",
+      "loadFailed": "Shop profile load nahi ho saki",
+      "logoHint": "Thermal aur A4 PDF bills par dikhega",
+      "uploadingLogo": "Upload ho raha hai...",
+      "logoRecommended": "Recommended: Square PNG (transparent) ya JPG, max 512×512 px.",
+      "infoSectionTitle": "Shop Information",
+      "namePlaceholder": "e.g. Star Mobile Care",
+      "selectShopType": "Type chunein",
+      "phonePlaceholder": "10-digit mobile number",
+      "addressSectionTitle": "Shop Address",
+      "address1Placeholder": "Shop No, Building, Street",
+      "address2Placeholder": "Area, Landmark",
+      "cityPlaceholder": "e.g. Mumbai",
+      "pincodePlaceholder": "6 digits",
+      "selectState": "State chunein"
     },
     "billing": {
       "title": "Billing & GST",
@@ -370,7 +405,27 @@
       "roundOff": "Cash invoices round off karein",
       "upiId": "Shop UPI VPA ID",
       "terms": "Invoice Terms & Conditions",
-      "saved": "Billing settings successfully update ho gayi!"
+      "saved": "Billing settings successfully update ho gayi!",
+      "gstinRequired": "GST enabled hone par GSTIN zaroori hai.",
+      "invalidGstin": "Invalid 15-digit GSTIN format.",
+      "prefixRequired": "Invoice prefix zaroori hai.",
+      "prefixMaxLen": "Max 8 characters.",
+      "updateFailed": "Billing settings update karne me fail hua.",
+      "loadFailed": "Billing settings load nahi ho sakin",
+      "gstEnabledDesc": "Agar aapki shop ke paas active GSTIN hai toh on karein",
+      "gstinPlaceholder": "e.g. 27AAAAA0000A1Z5",
+      "selectScheme": "Scheme chunein",
+      "schemeRegular": "Regular Scheme (Tax Invoices)",
+      "schemeComposition": "Composition Scheme (Bill of Supply)",
+      "invoiceSectionTitle": "Invoice Settings",
+      "invoicePrefixPlaceholder": "e.g. INV ya FIX",
+      "invoicePrefixPreview": "Invoices is tarah number honge: {prefix}-2627-0001",
+      "roundOffDesc": "Cash payment ke liye net total ko nazdeeki poore rupaye par round off karta hai",
+      "upiSectionTitle": "UPI Payments",
+      "upiIdPlaceholder": "e.g. mobilehub@okaxis ya shopname@upi",
+      "upiIdHint": "Thermal aur PDF bills par BharatPe/UPI dynamic QR codes banane ke liye use hota hai.",
+      "defaultTermsLabel": "Default Terms (bills ke neeche print hongi)",
+      "defaultTermsPlaceholder": "1. Bika hua samaan wapas nahi liya jayega.\n2. Warranty sirf manufacturing defects par valid hai.\n3. Physical / water damage par warranty void hogi."
     },
     "jobs": {
       "title": "Jobs & Workflow",
@@ -381,7 +436,20 @@
       "warranty": "Default Repair Warranty (Days)",
       "publicTracking": "Public status tracking links",
       "linkExpiry": "Delivery ke baad link expiry (Days)",
-      "saved": "Job policies successfully update ho gayi!"
+      "saved": "Job policies successfully update ho gayi!",
+      "warrantyNegative": "Warranty days negative nahi ho sakte.",
+      "expiryMinOne": "Tracking expiry kam se kam 1 din honi chahiye.",
+      "updateFailed": "Job settings update karne me fail hua.",
+      "loadFailed": "Job settings load nahi ho sakin",
+      "policiesSectionTitle": "Job Sheet Policies",
+      "lockAfterDeliveryDesc": "Device Delivered mark hone ke baad job items aur costs edit karne se rokta hai",
+      "warrantyDesc": "Nayi repair jobs par warranty period apne aap fill ho jata hai",
+      "privacySectionTitle": "Technician Privacy & Access",
+      "engineersAssignedOnlyDesc": "Technicians ko sirf unko assigned jobs dikhengi, baaki shop job sheets nahi",
+      "maskPhoneDesc": "Customer privacy ke liye poora phone number (e.g. 98••••1234) hide rakhta hai",
+      "trackingSectionTitle": "Customer Public Tracking Link",
+      "publicTrackingDesc": "Customers ko secure SMS/WhatsApp link se bina login ke repair progress check karne dein",
+      "linkExpiryDesc": "Delivery ke baad jitne dinon tak customer tracking link open rahega"
     },
     "brands": {
       "title": "Brand Catalog",
@@ -389,7 +457,41 @@
       "addBrand": "Brand Add Karein",
       "editBrand": "Brand Edit Karein",
       "saved": "Brand successfully update ho gaya!",
-      "deleted": "Brand delete ho gaya."
+      "deleted": "Brand delete ho gaya.",
+      "categories": {
+        "all": "All Categories",
+        "mobile": "Mobile",
+        "laptop": "Laptop",
+        "tablet": "Tablet",
+        "watch": "Watch",
+        "television": "Television",
+        "appliance": "Appliance",
+        "other": "Other"
+      },
+      "nameRequired": "Brand ka naam zaroori hai.",
+      "added": "Brand successfully add ho gaya!",
+      "addFailed": "Brand add karne me fail hua.",
+      "updateFailed": "Brand update karne me fail hua.",
+      "deleteFailed": "Brand delete karne me fail hua.",
+      "noEditPermission": "Aapke paas brand catalog badalne ki permission nahi hai.",
+      "loadFailed": "Brands load nahi ho sake",
+      "emptyTitle": "Koi brand nahi mila",
+      "emptyAllDesc": "Technicians ko device models jaldi select karne me madad ke liye brands add karein.",
+      "emptyCategoryDesc": "Category \"{category}\" ke liye koi brand defined nahi hai.",
+      "addFirstBrand": "Pehla Brand Add Karein",
+      "active": "Active",
+      "inactive": "Inactive",
+      "sortLabel": "Sort: {order}",
+      "addDialogTitle": "Device Brand Add Karein",
+      "addDialogDesc": "Manufacturer ka naam likhein aur device category chunein.",
+      "editDialogDesc": "Brand details update karein ya category badlein.",
+      "categoryLabel": "Device Category",
+      "nameLabel": "Brand Name",
+      "namePlaceholder": "e.g. Apple, Samsung, Xiaomi",
+      "adding": "Add ho raha hai...",
+      "deleteDialogTitle": "Brand Delete Karein",
+      "deleteDialogDesc": "Kya aap sure hain ki \"{name}\" ko remove karna chahte hain? Is brand ke existing devices par koi asar nahi padega.",
+      "deleteConfirmBtn": "Brand Delete Karein"
     },
     "accessories": {
       "title": "Accessories Checklist",
@@ -397,14 +499,101 @@
       "addItem": "Item Add Karein",
       "editItem": "Accessory Edit Karein",
       "saved": "Accessory successfully update ho gayi!",
-      "deleted": "Accessory hata di gayi."
+      "deleted": "Accessory hata di gayi.",
+      "nameRequired": "Accessory ka naam zaroori hai.",
+      "added": "Accessory successfully add ho gayi!",
+      "addFailed": "Accessory add karne me fail hua.",
+      "updateFailed": "Accessory update karne me fail hua.",
+      "deleteFailed": "Accessory delete karne me fail hua.",
+      "noEditPermission": "Aapke paas accessory options badalne ki permission nahi hai.",
+      "loadFailed": "Accessories load nahi ho sakin",
+      "emptyTitle": "Koi accessory item defined nahi hai",
+      "emptyDesc": "Intake par checklist ke liye SIM Card, Charger, Back Cover, Memory Card jaise accessories add karein.",
+      "addFirstItem": "Pehla Item Add Karein",
+      "defaultBadge": "Default",
+      "sortOrder": "Sort Order: {order}",
+      "addDialogTitle": "Accessory Item Add Karein",
+      "addDialogDesc": "Customer devices receive karte waqt checklist items.",
+      "editDialogDesc": "Accessory ka naam ya default selection update karein.",
+      "itemNameLabel": "Item Name",
+      "itemNamePlaceholder": "e.g. SIM Card, Charger, Back Cover",
+      "preselectLabel": "Default se Pre-select Karein",
+      "preselectDesc": "Intake par automatically checked rahega",
+      "adding": "Add ho raha hai...",
+      "deleteDialogTitle": "Accessory Delete Karein",
+      "deleteDialogDesc": "Kya aap sure hain ki \"{name}\" ko intake options se remove karna chahte hain? Existing jobs me history bani rahegi.",
+      "deleteConfirmBtn": "Item Delete Karein"
     },
     "messaging": {
       "title": "Messaging & Templates",
       "subtitle": "Automated SMS alerts aur WhatsApp copy",
       "autoSms": "Automatic SMS Alerts",
       "templates": "Customer Message Templates",
-      "saved": "Settings successfully update ho gayi!"
+      "saved": "Settings successfully update ho gayi!",
+      "events": {
+        "job_created": {
+          "label": "Job Created / Intake",
+          "desc": "Job sheet register hote hi customer ko job number ke saath SMS bhejein"
+        },
+        "status_update": {
+          "label": "Status Changed",
+          "desc": "Jab bhi technician diagnosis ya progress update kare toh customer ko SMS bhejein"
+        },
+        "estimate_ready": {
+          "label": "Estimate Ready",
+          "desc": "Repair quotation par customer approval ke liye SMS bhejein"
+        },
+        "ready_for_pickup": {
+          "label": "Repair Completed / Ready",
+          "desc": "Device test hokar pickup ke liye ready hone par customer ko SMS bhejein"
+        },
+        "delivered": {
+          "label": "Device Delivered",
+          "desc": "Delivery ke waqt warranty info ke saath thank-you SMS bhejein"
+        },
+        "invoice_issued": {
+          "label": "Invoice Generated",
+          "desc": "Invoice issue hone par bill link aur amount ka SMS bhejein"
+        },
+        "payment_received": {
+          "label": "Payment Receipt",
+          "desc": "Cash ya UPI payment milne par customer ko receipt SMS bhejein"
+        }
+      },
+      "templateKeys": {
+        "job_received": "Job Received",
+        "job_created": "Job Created",
+        "status_update": "Status Update",
+        "estimate_ready": "Estimate Ready",
+        "ready_for_pickup": "Ready for Pickup",
+        "delivered": "Delivered",
+        "invoice": "Invoice",
+        "invoice_issued": "Invoice Issued",
+        "payment_received": "Payment Received",
+        "otp": "OTP"
+      },
+      "sampleStatus": "Ready for Pickup",
+      "triggersUpdated": "SMS notification triggers update ho gaye.",
+      "triggersUpdateFailed": "SMS triggers update karne me fail hua.",
+      "templateUpdated": "WhatsApp template successfully update ho gaya!",
+      "templateSaveFailed": "Template save karne me fail hua.",
+      "noEditPermission": "Aapke paas messaging templates badalne ki permission nahi hai.",
+      "activeCount": "{count} Active",
+      "autoSmsDesc": "Ye events hone par FixPro customer ke mobile number par verified SMS updates apne aap bhejta hai:",
+      "tabWhatsapp": "WhatsApp",
+      "tabSms": "SMS (TRAI DLT)",
+      "traiTitle": "TRAI DLT Compliance:",
+      "traiDesc": "SMS templates telecom operators dwara pre-approved hain. Content aur variables directly badle nahi ja sakte.",
+      "whatsappHint": "Apni shop ke liye WhatsApp share templates customize karein. Dynamic customer details daalne ke liye variables par click karein.",
+      "noTemplates": "Is channel ke liye koi template nahi mila.",
+      "customBadge": "Custom",
+      "editDialogTitle": "WhatsApp Template Edit Karein: {name}",
+      "editDialogDesc": "Customer aur job variables insert karne ke liye neeche chips par click karein.",
+      "availableVariables": "Available Variables",
+      "templateTextLabel": "Template Text",
+      "previewLabel": "Sample Data ke Saath Preview",
+      "templateActiveLabel": "Template Active",
+      "saveTemplateBtn": "Template Save Karein"
     }
   },
   "staff": {
@@ -606,6 +795,11 @@
     "notesLabel": "Notes / Remarks",
     "notesPlaceholder": "Is customer ke baare mein koi notes",
     "languageLabel": "Preferred Language",
+    "languageOptions": {
+      "en": "English",
+      "hi": "हिन्दी (Hindi)",
+      "hiLatn": "Hinglish"
+    },
     "whatsappOptIn": "WhatsApp Updates",
     "whatsappOptInBody": "WhatsApp par repair status aur invoices bhejein",
     "smsOptIn": "SMS Updates",
@@ -1301,7 +1495,17 @@
     "deleteSuccess": "Permanently delete ho gaya",
     "financialConflict": "Financial history (invoices ya payments) wale record ko delete nahi kiya ja sakta.",
     "phoneConflict": "Customer restore nahi ho sakta: Is phone number se doosra active customer pehle se hai.",
-    "deletedOn": "{date} ko delete hua"
+    "deletedOn": "{date} ko delete hua",
+    "restoreFailed": "Item restore karne me fail hua",
+    "deleteFailed": "Permanently delete karne me fail hua",
+    "searchPlaceholder": "Deleted items search karein...",
+    "loadingJobs": "Deleted jobs load ho rahi hain…",
+    "loadJobsFailed": "Deleted jobs load nahi ho sakin",
+    "jobLabel": "Job #{jobNo}",
+    "loadingCustomers": "Deleted customers load ho rahe hain…",
+    "loadCustomersFailed": "Deleted customers load nahi ho sake",
+    "noPhone": "Phone number nahi",
+    "altPhone": "Alt: {phone}"
   },
   "export": {
     "title": "Data Export",
@@ -1327,7 +1531,12 @@
     "exporting": "Export generate ho raha hai...",
     "rangeExceeded": "Date range 366 dinon (1 saal) se zyada nahi ho sakti",
     "exportSuccess": "Export successfully complete hua",
-    "exportFailed": "Data export karne me problem aayi. Please dobara try karein."
+    "exportFailed": "Data export karne me problem aayi. Please dobara try karein.",
+    "datesRequired": "Kripya 'from' aur 'to' dono dates select karein.",
+    "invalidDateOrder": "'To' date 'From' date se pehle ki nahi ho sakti.",
+    "shareDialogTitle": "{type} Export Karein",
+    "noPermission": "Shop data export karne ke liye <code>data.export</code> permission zaroori hai (Owner ya Manager role).",
+    "maxDaysHint": "Max 366 days"
   },
   "reports": {
     "title": "Reports & Analytics",

@@ -41,59 +41,51 @@ import {
   type MessageTemplate,
 } from "@/features/settings/api";
 
-const SMS_EVENT_DEFINITIONS = [
-  {
-    key: "job_created",
-    label: "Job Created / Intake",
-    desc: "SMS customer right after job sheet registration with job number",
-  },
-  {
-    key: "status_update",
-    label: "Status Changed",
-    desc: "SMS customer whenever technician updates diagnosis or progress",
-  },
-  {
-    key: "estimate_ready",
-    label: "Estimate Ready",
-    desc: "SMS customer when repair quotation requires customer approval",
-  },
-  {
-    key: "ready_for_pickup",
-    label: "Repair Completed / Ready",
-    desc: "SMS customer that device is tested and ready to pick up",
-  },
-  {
-    key: "delivered",
-    label: "Device Delivered",
-    desc: "Thank-you SMS sent upon delivery with warranty info",
-  },
-  {
-    key: "invoice_issued",
-    label: "Invoice Generated",
-    desc: "SMS bill link and summary amount upon invoice issue",
-  },
-  {
-    key: "payment_received",
-    label: "Payment Receipt",
-    desc: "SMS customer receipt acknowledging cash or UPI payment",
-  },
-];
+const SMS_EVENT_KEYS = [
+  "job_created",
+  "status_update",
+  "estimate_ready",
+  "ready_for_pickup",
+  "delivered",
+  "invoice_issued",
+  "payment_received",
+] as const;
 
-const TEMPLATE_VARIABLES = [
-  { token: "{customer_name}", label: "Customer Name", sample: "Rahul Sharma" },
-  { token: "{shop_name}", label: "Shop Name", sample: "Star Mobile" },
-  { token: "{job_no}", label: "Job Number", sample: "1042" },
-  { token: "{device_name}", label: "Device", sample: "iPhone 13" },
-  { token: "{status}", label: "Status", sample: "Ready for Pickup" },
-  { token: "{estimate_amount}", label: "Estimate ₹", sample: "₹1,800" },
-  { token: "{balance_amount}", label: "Due ₹", sample: "₹500" },
-  { token: "{tracking_url}", label: "Tracking Link", sample: "https://fixpro.in/track/abc" },
-];
+const KNOWN_TEMPLATE_KEYS = [
+  "job_received",
+  "job_created",
+  "status_update",
+  "estimate_ready",
+  "ready_for_pickup",
+  "delivered",
+  "invoice",
+  "invoice_issued",
+  "payment_received",
+  "otp",
+] as const;
 
 export default function MessagingSettingsPage() {
   const router = useRouter();
   const t = useTranslations("settings");
+  const tCommon = useTranslations("common");
+  const tCustomers = useTranslations("customers");
   const canEdit = usePermission("shop.settings");
+
+  const templateVariables = [
+    { token: "{customer_name}", sample: "Rahul Sharma" },
+    { token: "{shop_name}", sample: "Star Mobile" },
+    { token: "{job_no}", sample: "1042" },
+    { token: "{device_name}", sample: "iPhone 13" },
+    { token: "{status}", sample: t("messaging.sampleStatus") },
+    { token: "{estimate_amount}", sample: "₹1,800" },
+    { token: "{balance_amount}", sample: "₹500" },
+    { token: "{tracking_url}", sample: "https://fixpro.in/track/abc" },
+  ];
+
+  const getTemplateLabel = (key: string) =>
+    KNOWN_TEMPLATE_KEYS.includes(key as (typeof KNOWN_TEMPLATE_KEYS)[number])
+      ? t(`messaging.templateKeys.${key}`)
+      : key.replace(/_/g, " ");
 
   const { data: shop, isLoading: shopLoading, error: shopError, refetch: refetchShop } = useShopSettings();
   const updateShopMutation = useUpdateShopSettings();
@@ -135,13 +127,13 @@ export default function MessagingSettingsPage() {
         data: { auto_sms_events: next },
         version: shop.version,
       });
-      toast.success("SMS notification triggers updated.");
+      toast.success(t("messaging.triggersUpdated"));
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 409) {
         setConflictError(true);
-        toast.error("Settings modified by another user. Please reload.");
+        toast.error(t("conflictToast"));
       } else {
-        toast.error("Failed to update SMS triggers.");
+        toast.error(t("messaging.triggersUpdateFailed"));
       }
       setSelectedEvents(shop.auto_sms_events || []);
     }
@@ -169,23 +161,23 @@ export default function MessagingSettingsPage() {
           is_active: templateActive,
         },
       });
-      toast.success("WhatsApp template updated successfully!");
+      toast.success(t("messaging.templateUpdated"));
       setEditingTemplate(null);
     } catch (err: unknown) {
-      const msg = err instanceof ApiError ? err.message : "Failed to save template.";
+      const msg = err instanceof ApiError ? err.message : t("messaging.templateSaveFailed");
       toast.error(msg);
     }
   };
 
   const previewBody = (raw: string) => {
     let text = raw;
-    for (const v of TEMPLATE_VARIABLES) {
+    for (const v of templateVariables) {
       text = text.replaceAll(v.token, v.sample);
     }
     return text;
   };
 
-  const filteredTemplates = templates.filter((t) => t.channel === activeTab);
+  const filteredTemplates = templates.filter((tmpl) => tmpl.channel === activeTab);
 
   if (shopLoading || templatesLoading) {
     return (
@@ -209,8 +201,8 @@ export default function MessagingSettingsPage() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <h1 className="text-base font-bold text-neutral-900">Messaging & Templates</h1>
-              <p className="text-xs text-neutral-500">Automated SMS alerts and WhatsApp copy</p>
+              <h1 className="text-base font-bold text-neutral-900">{t("messaging.title")}</h1>
+              <p className="text-xs text-neutral-500">{t("messaging.subtitle")}</p>
             </div>
           </div>
         </div>
@@ -221,7 +213,7 @@ export default function MessagingSettingsPage() {
         {!canEdit && (
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-800 flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
-            <span>You do not have permission to modify messaging templates.</span>
+            <span>{t("messaging.noEditPermission")}</span>
           </div>
         )}
 
@@ -230,7 +222,7 @@ export default function MessagingSettingsPage() {
           <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-800 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-              <span>Another user updated settings. Reload required.</span>
+              <span>{t("conflictBanner")}</span>
             </div>
             <Button
               size="sm"
@@ -239,7 +231,7 @@ export default function MessagingSettingsPage() {
               className="shrink-0 rounded-xl bg-white border-rose-300 text-rose-700"
             >
               <RefreshCw className="w-3.5 h-3.5 mr-1" />
-              Reload
+              {tCustomers("reloadBtn")}
             </Button>
           </div>
         )}
@@ -249,29 +241,33 @@ export default function MessagingSettingsPage() {
           <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
             <div className="flex items-center gap-2">
               <Smartphone className="w-4 h-4 text-neutral-600" />
-              <h2 className="text-sm font-bold text-neutral-900">Automatic SMS Alerts</h2>
+              <h2 className="text-sm font-bold text-neutral-900">{t("messaging.autoSms")}</h2>
             </div>
             <Badge variant="outline" className="text-[10px] font-semibold text-neutral-500">
-              {selectedEvents.length} Active
+              {t("messaging.activeCount", { count: selectedEvents.length })}
             </Badge>
           </div>
 
           <p className="text-xs text-neutral-500">
-            FixPro automatically dispatches verified SMS updates to customer mobile numbers when these events occur:
+            {t("messaging.autoSmsDesc")}
           </p>
 
           <div className="divide-y divide-neutral-100">
-            {SMS_EVENT_DEFINITIONS.map((ev) => {
-              const isChecked = selectedEvents.includes(ev.key);
+            {SMS_EVENT_KEYS.map((evKey) => {
+              const isChecked = selectedEvents.includes(evKey);
               return (
-                <div key={ev.key} className="flex items-center justify-between py-3">
+                <div key={evKey} className="flex items-center justify-between py-3">
                   <div className="space-y-0.5 pr-4">
-                    <Label className="text-xs font-semibold text-neutral-800">{ev.label}</Label>
-                    <p className="text-[11px] text-neutral-400">{ev.desc}</p>
+                    <Label className="text-xs font-semibold text-neutral-800">
+                      {t(`messaging.events.${evKey}.label`)}
+                    </Label>
+                    <p className="text-[11px] text-neutral-400">
+                      {t(`messaging.events.${evKey}.desc`)}
+                    </p>
                   </div>
                   <Switch
                     checked={isChecked}
-                    onCheckedChange={() => toggleEvent(ev.key)}
+                    onCheckedChange={() => toggleEvent(evKey)}
                     disabled={!canEdit || updateShopMutation.isPending}
                   />
                 </div>
@@ -285,7 +281,7 @@ export default function MessagingSettingsPage() {
           <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
             <div className="flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-neutral-600" />
-              <h2 className="text-sm font-bold text-neutral-900">Customer Message Templates</h2>
+              <h2 className="text-sm font-bold text-neutral-900">{t("messaging.templates")}</h2>
             </div>
           </div>
 
@@ -300,7 +296,7 @@ export default function MessagingSettingsPage() {
                   : "text-neutral-500 hover:text-neutral-900"
               }`}
             >
-              WhatsApp
+              {t("messaging.tabWhatsapp")}
             </button>
             <button
               type="button"
@@ -311,7 +307,7 @@ export default function MessagingSettingsPage() {
                   : "text-neutral-500 hover:text-neutral-900"
               }`}
             >
-              SMS (TRAI DLT)
+              {t("messaging.tabSms")}
             </button>
           </div>
 
@@ -319,7 +315,7 @@ export default function MessagingSettingsPage() {
             <div className="rounded-xl bg-blue-50 border border-blue-200 p-3 text-xs text-blue-800 flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 shrink-0 text-blue-600 mt-0.5" />
               <div>
-                <span className="font-semibold">TRAI DLT Compliance:</span> SMS templates are pre-approved by telecom operators. Content and variables cannot be modified directly.
+                <span className="font-semibold">{t("messaging.traiTitle")}</span> {t("messaging.traiDesc")}
               </div>
             </div>
           )}
@@ -328,7 +324,7 @@ export default function MessagingSettingsPage() {
             <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800 flex items-start gap-2">
               <Info className="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" />
               <div>
-                Customize WhatsApp share templates for your shop. Click on variables to insert dynamic customer details.
+                {t("messaging.whatsappHint")}
               </div>
             </div>
           )}
@@ -336,7 +332,7 @@ export default function MessagingSettingsPage() {
           {/* Templates list */}
           <div className="space-y-3 pt-1">
             {filteredTemplates.length === 0 ? (
-              <p className="text-xs text-neutral-400 text-center py-4">No templates found for this channel.</p>
+              <p className="text-xs text-neutral-400 text-center py-4">{t("messaging.noTemplates")}</p>
             ) : (
               filteredTemplates.map((tmpl) => (
                 <div
@@ -346,13 +342,13 @@ export default function MessagingSettingsPage() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-neutral-900 capitalize">
-                        {tmpl.key.replace(/_/g, " ")}
+                        {getTemplateLabel(tmpl.key)}
                       </span>
                       <Badge variant="outline" className="text-[10px] font-mono uppercase">
                         {tmpl.locale}
                       </Badge>
                       {tmpl.shop && (
-                        <Badge className="text-[10px] bg-neutral-900 text-white">Custom</Badge>
+                        <Badge className="text-[10px] bg-neutral-900 text-white">{t("messaging.customBadge")}</Badge>
                       )}
                     </div>
                     {activeTab === "whatsapp" && canEdit && (
@@ -363,7 +359,7 @@ export default function MessagingSettingsPage() {
                         className="h-7 text-xs rounded-lg font-semibold text-neutral-600 hover:text-neutral-900"
                       >
                         <Edit3 className="w-3.5 h-3.5 mr-1" />
-                        Edit
+                        {tCommon("edit")}
                       </Button>
                     )}
                   </div>
@@ -384,19 +380,21 @@ export default function MessagingSettingsPage() {
           <form onSubmit={handleSaveTemplate}>
             <DialogHeader>
               <DialogTitle className="text-base font-bold capitalize">
-                Edit WhatsApp Template: {editingTemplate?.key.replace(/_/g, " ")}
+                {t("messaging.editDialogTitle", {
+                  name: editingTemplate ? getTemplateLabel(editingTemplate.key) : "",
+                })}
               </DialogTitle>
               <DialogDescription className="text-xs">
-                Click chips below to insert customer and job variables.
+                {t("messaging.editDialogDesc")}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-3">
               {/* Variable chips */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-neutral-700">Available Variables</Label>
+                <Label className="text-xs font-semibold text-neutral-700">{t("messaging.availableVariables")}</Label>
                 <div className="flex flex-wrap gap-1.5">
-                  {TEMPLATE_VARIABLES.map((v) => (
+                  {templateVariables.map((v) => (
                     <button
                       key={v.token}
                       type="button"
@@ -411,7 +409,7 @@ export default function MessagingSettingsPage() {
 
               {/* Template Body Textarea */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-neutral-700">Template Text</Label>
+                <Label className="text-xs font-semibold text-neutral-700">{t("messaging.templateTextLabel")}</Label>
                 <Textarea
                   value={templateBody}
                   onChange={(e) => setTemplateBody(e.target.value)}
@@ -422,7 +420,7 @@ export default function MessagingSettingsPage() {
 
               {/* Live Preview */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-neutral-700">Preview with Sample Data</Label>
+                <Label className="text-xs font-semibold text-neutral-700">{t("messaging.previewLabel")}</Label>
                 <div className="p-3 bg-emerald-50/60 border border-emerald-200 rounded-xl text-xs text-neutral-800 leading-relaxed whitespace-pre-wrap">
                   {previewBody(templateBody)}
                 </div>
@@ -430,7 +428,7 @@ export default function MessagingSettingsPage() {
 
               {/* Active Toggle */}
               <div className="flex items-center justify-between pt-1">
-                <Label className="text-xs font-semibold text-neutral-700">Template Active</Label>
+                <Label className="text-xs font-semibold text-neutral-700">{t("messaging.templateActiveLabel")}</Label>
                 <Switch checked={templateActive} onCheckedChange={setTemplateActive} />
               </div>
             </div>
@@ -442,14 +440,14 @@ export default function MessagingSettingsPage() {
                 onClick={() => setEditingTemplate(null)}
                 className="rounded-xl"
               >
-                Cancel
+                {tCommon("cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={updateTemplateMutation.isPending}
                 className="rounded-xl bg-neutral-900 text-white"
               >
-                {updateTemplateMutation.isPending ? "Saving..." : "Save Template"}
+                {updateTemplateMutation.isPending ? t("saving") : t("messaging.saveTemplateBtn")}
               </Button>
             </DialogFooter>
           </form>

@@ -361,9 +361,9 @@ export function CustomerFormSheet({ open, onOpenChange, customer, onSaved }: Cus
                 <SelectValue placeholder={t("languageLabel")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="en">English</SelectItem>
-                <SelectItem value="hi">हिंदी (Hindi)</SelectItem>
-                <SelectItem value="hi-Latn">Hinglish</SelectItem>
+                <SelectItem value="en">{t("languageOptions.en")}</SelectItem>
+                <SelectItem value="hi">{t("languageOptions.hi")}</SelectItem>
+                <SelectItem value="hi-Latn">{t("languageOptions.hiLatn")}</SelectItem>
               </SelectContent>
             </Select>
           </div>

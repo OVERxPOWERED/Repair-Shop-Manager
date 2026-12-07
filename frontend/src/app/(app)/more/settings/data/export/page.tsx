@@ -27,6 +27,7 @@ type ExportType = "customers" | "jobs" | "invoices" | "payments";
 
 export default function ExportPage() {
   const t = useTranslations("export");
+  const tReports = useTranslations("reports");
   const router = useRouter();
   const currentShop = useCurrentShop();
 
@@ -69,13 +70,13 @@ export default function ExportPage() {
     // Validate date range for non-customer types
     if (selectedType !== "customers") {
       if (!fromDate || !toDate) {
-        setErrorMsg("Please select both 'from' and 'to' dates.");
+        setErrorMsg(t("datesRequired"));
         return;
       }
       const start = new Date(fromDate);
       const end = new Date(toDate);
       if (end < start) {
-        setErrorMsg("'To' date cannot be earlier than 'From' date.");
+        setErrorMsg(t("invalidDateOrder"));
         return;
       }
       const diffDays = Math.round((end.getTime() - start.getTime()) / 86400000);
@@ -97,7 +98,7 @@ export default function ExportPage() {
         url,
         filename,
         mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        dialogTitle: `Export ${selectedType}`,
+        dialogTitle: t("shareDialogTitle", { type: t(selectedType) }),
       });
 
       setSuccessMsg(t("exportSuccess"));
@@ -118,12 +119,14 @@ export default function ExportPage() {
         <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
           <Lock className="w-6 h-6" />
         </div>
-        <h2 className="text-base font-bold text-neutral-900">Access Restricted</h2>
+        <h2 className="text-base font-bold text-neutral-900">{tReports("accessRestricted")}</h2>
         <p className="text-xs text-neutral-500 max-w-xs">
-          Exporting shop data requires the <code>data.export</code> permission (Owner or Manager role).
+          {t.rich("noPermission", {
+            code: (chunks) => <code>{chunks}</code>,
+          })}
         </p>
         <Button variant="outline" size="sm" onClick={() => router.back()} className="text-xs">
-          Go Back
+          {tReports("goBack")}
         </Button>
       </div>
     );
@@ -263,7 +266,7 @@ export default function ExportPage() {
               <Calendar className="w-3.5 h-3.5" />
               {t("dateRange")}
             </span>
-            <span className="text-[10px] text-neutral-400 font-medium">Max 366 days</span>
+            <span className="text-[10px] text-neutral-400 font-medium">{t("maxDaysHint")}</span>
           </div>
 
           {/* Quick presets */}

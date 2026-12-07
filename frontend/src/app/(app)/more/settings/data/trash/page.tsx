@@ -57,11 +57,32 @@ type DeletedCustomer = {
   deleted_at: string;
 };
 
+const JOB_STATUS_KEYS = [
+  "received",
+  "diagnosing",
+  "awaiting_approval",
+  "awaiting_parts",
+  "in_repair",
+  "repaired",
+  "ready_for_pickup",
+  "delivered",
+  "cancelled",
+  "returned_unrepaired",
+] as const;
+
 export default function TrashPage() {
   const t = useTranslations("trash");
+  const tCommon = useTranslations("common");
+  const tErrors = useTranslations("errors");
+  const tJobs = useTranslations("jobs");
   const router = useRouter();
   const queryClient = useQueryClient();
   const currentShop = useCurrentShop();
+
+  const getJobStatusLabel = (status: string) =>
+    JOB_STATUS_KEYS.includes(status as (typeof JOB_STATUS_KEYS)[number])
+      ? tJobs(`status.${status}`)
+      : status;
 
   const [activeTab, setActiveTab] = useState<"jobs" | "customers">("jobs");
   const [search, setSearch] = useState("");
@@ -121,7 +142,7 @@ export default function TrashPage() {
         }
         setRestoreError(err.message);
       } else {
-        setRestoreError("Failed to restore item");
+        setRestoreError(t("restoreFailed"));
       }
     },
   });
@@ -144,7 +165,7 @@ export default function TrashPage() {
         }
         setDeleteError(err.message);
       } else {
-        setDeleteError("Failed to permanently delete");
+        setDeleteError(t("deleteFailed"));
       }
     },
   });
@@ -252,7 +273,7 @@ export default function TrashPage() {
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search deleted items..."
+          placeholder={t("searchPlaceholder")}
           className="pl-9 h-10 rounded-xl bg-white text-xs border-neutral-200"
         />
       </div>
@@ -262,19 +283,19 @@ export default function TrashPage() {
         jobsLoading ? (
           <div className="py-12 flex flex-col items-center justify-center text-neutral-400">
             <Loader2 className="w-6 h-6 animate-spin mb-2" />
-            <span className="text-xs">Loading deleted jobs…</span>
+            <span className="text-xs">{t("loadingJobs")}</span>
           </div>
         ) : jobsError ? (
           <div className="py-8 text-center text-neutral-500 text-xs flex flex-col items-center">
             <AlertCircle className="w-6 h-6 text-rose-500 mb-2" />
-            <span>Failed to load deleted jobs</span>
+            <span>{t("loadJobsFailed")}</span>
             <Button
               variant="outline"
               size="sm"
               onClick={() => refetchJobs()}
               className="mt-3 text-xs"
             >
-              Retry
+              {tErrors("retry")}
             </Button>
           </div>
         ) : jobs.length === 0 ? (
@@ -293,10 +314,10 @@ export default function TrashPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-sm text-neutral-900">
-                      Job #{job.job_no}
+                      {t("jobLabel", { jobNo: job.job_no })}
                     </span>
                     <Badge variant="outline" className="text-[10px] font-semibold">
-                      {job.status}
+                      {getJobStatusLabel(job.status)}
                     </Badge>
                   </div>
                   {job.deleted_at && (
@@ -341,7 +362,7 @@ export default function TrashPage() {
                         setDeleteTarget({
                           id: job.id,
                           type: "jobs",
-                          label: `Job #${job.job_no}`,
+                          label: t("jobLabel", { jobNo: job.job_no }),
                         })
                       }
                       className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 text-xs h-8 px-2.5"
@@ -368,19 +389,19 @@ export default function TrashPage() {
       ) : customersLoading ? (
         <div className="py-12 flex flex-col items-center justify-center text-neutral-400">
           <Loader2 className="w-6 h-6 animate-spin mb-2" />
-          <span className="text-xs">Loading deleted customers…</span>
+          <span className="text-xs">{t("loadingCustomers")}</span>
         </div>
       ) : customersError ? (
         <div className="py-8 text-center text-neutral-500 text-xs flex flex-col items-center">
           <AlertCircle className="w-6 h-6 text-rose-500 mb-2" />
-          <span>Failed to load deleted customers</span>
+          <span>{t("loadCustomersFailed")}</span>
           <Button
             variant="outline"
             size="sm"
             onClick={() => refetchCustomers()}
             className="mt-3 text-xs"
           >
-            Retry
+            {tErrors("retry")}
           </Button>
         </div>
       ) : customers.length === 0 ? (
@@ -409,9 +430,9 @@ export default function TrashPage() {
               </div>
 
               <div className="text-xs text-neutral-600">
-                <p>{cust.phone || "No phone number"}</p>
+                <p>{cust.phone || t("noPhone")}</p>
                 {cust.alt_phone && (
-                  <p className="text-neutral-400">Alt: {cust.alt_phone}</p>
+                  <p className="text-neutral-400">{t("altPhone", { phone: cust.alt_phone })}</p>
                 )}
               </div>
 
@@ -490,7 +511,7 @@ export default function TrashPage() {
               }}
               className="flex-1 text-xs"
             >
-              Cancel
+              {tCommon("cancel")}
             </Button>
             <Button
               variant="destructive"

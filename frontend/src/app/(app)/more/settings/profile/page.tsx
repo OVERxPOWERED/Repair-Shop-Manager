@@ -35,16 +35,13 @@ import {
   type ShopSettings,
 } from "@/features/settings/api";
 
-const SHOP_TYPES = [
-  { value: "mobile", label: "Mobile Repair" },
-  { value: "computer", label: "Computer / Laptop / IT" },
-  { value: "appliance", label: "Home Appliances" },
-  { value: "multi", label: "Multi-Service / Electronics" },
-];
+const SHOP_TYPE_KEYS = ["mobile", "computer", "appliance", "multi"] as const;
 
 export default function ShopProfilePage() {
   const router = useRouter();
   const t = useTranslations("settings");
+  const tErrors = useTranslations("errors");
+  const tCustomers = useTranslations("customers");
   const canEdit = usePermission("shop.settings");
 
   const { data: shop, isLoading, error, refetch } = useShopSettings();
@@ -88,15 +85,15 @@ export default function ShopProfilePage() {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      toast.error("Please select a valid image file (PNG or JPEG).");
+      toast.error(t("profile.invalidLogoFile"));
       return;
     }
 
     try {
       await uploadLogoMutation.mutateAsync(file);
-      toast.success("Shop logo updated successfully!");
+      toast.success(t("profile.logoUpdated"));
     } catch (err: unknown) {
-      const msg = err instanceof ApiError ? err.message : "Failed to upload logo.";
+      const msg = err instanceof ApiError ? err.message : t("profile.logoUploadFailed");
       toast.error(msg);
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -113,13 +110,13 @@ export default function ShopProfilePage() {
     // Validation
     const errs: Record<string, string> = {};
     if (!formData.name.trim()) {
-      errs.name = "Shop name is required.";
+      errs.name = t("profile.nameRequired");
     }
     if (formData.phone && !/^\d{10}$/.test(formData.phone.replace(/\D/g, ""))) {
-      errs.phone = "Enter a valid 10-digit phone number.";
+      errs.phone = t("profile.invalidPhone");
     }
     if (formData.pincode && !/^\d{6}$/.test(formData.pincode.trim())) {
-      errs.pincode = "Enter a valid 6-digit pincode.";
+      errs.pincode = t("profile.invalidPincode");
     }
 
     if (Object.keys(errs).length > 0) {
@@ -141,20 +138,20 @@ export default function ShopProfilePage() {
         },
         version: shop.version,
       });
-      toast.success("Shop profile updated successfully!");
+      toast.success(t("profile.saved"));
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 409) {
         setConflictError(true);
-        toast.error("Settings were modified by another user. Please reload.");
+        toast.error(t("conflictToast"));
       } else if (err instanceof ApiError && err.fields) {
         const mapped: Record<string, string> = {};
         for (const [k, v] of Object.entries(err.fields)) {
           mapped[k] = Array.isArray(v) ? v[0] : String(v);
         }
         setFieldErrors(mapped);
-        toast.error("Please fix the validation errors.");
+        toast.error(t("fixValidationErrors"));
       } else {
-        toast.error("Failed to update profile. Please try again.");
+        toast.error(t("profile.updateFailed"));
       }
     }
   };
@@ -172,9 +169,9 @@ export default function ShopProfilePage() {
       <div className="min-h-screen bg-neutral-50 p-4 max-w-xl mx-auto">
         <div className="bg-white rounded-3xl p-6 border border-neutral-200 text-center space-y-4">
           <AlertCircle className="w-10 h-10 text-rose-500 mx-auto" />
-          <h2 className="text-base font-bold text-neutral-900">Failed to load shop profile</h2>
+          <h2 className="text-base font-bold text-neutral-900">{t("profile.loadFailed")}</h2>
           <Button onClick={() => refetch()} variant="outline" className="rounded-xl">
-            Retry
+            {tErrors("retry")}
           </Button>
         </div>
       </div>
@@ -195,8 +192,8 @@ export default function ShopProfilePage() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <h1 className="text-base font-bold text-neutral-900">Shop Profile</h1>
-              <p className="text-xs text-neutral-500">Contact details, address and branding</p>
+              <h1 className="text-base font-bold text-neutral-900">{t("profile.title")}</h1>
+              <p className="text-xs text-neutral-500">{t("profile.subtitle")}</p>
             </div>
           </div>
         </div>
@@ -207,7 +204,7 @@ export default function ShopProfilePage() {
         {!canEdit && (
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-800 flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
-            <span>You do not have permission to modify shop settings. Changes cannot be saved.</span>
+            <span>{t("noEditPermission")}</span>
           </div>
         )}
 
@@ -216,7 +213,7 @@ export default function ShopProfilePage() {
           <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-800 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-              <span>Another user updated these settings. Please reload to see the latest version.</span>
+              <span>{t("conflictBanner")}</span>
             </div>
             <Button
               size="sm"
@@ -225,7 +222,7 @@ export default function ShopProfilePage() {
               className="shrink-0 rounded-xl bg-white border-rose-300 text-rose-700 hover:bg-rose-100"
             >
               <RefreshCw className="w-3.5 h-3.5 mr-1" />
-              Reload
+              {tCustomers("reloadBtn")}
             </Button>
           </div>
         )}
@@ -234,8 +231,8 @@ export default function ShopProfilePage() {
         <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-neutral-900">Shop Logo</h2>
-              <p className="text-xs text-neutral-500">Appears on thermal and A4 PDF invoices</p>
+              <h2 className="text-sm font-bold text-neutral-900">{t("profile.logo")}</h2>
+              <p className="text-xs text-neutral-500">{t("profile.logoHint")}</p>
             </div>
           </div>
 
@@ -273,17 +270,17 @@ export default function ShopProfilePage() {
                 {uploadLogoMutation.isPending ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
-                    Uploading...
+                    {t("profile.uploadingLogo")}
                   </>
                 ) : (
                   <>
                     <Upload className="w-3.5 h-3.5 mr-1.5" />
-                    {shop.logo_url ? "Change Logo" : "Upload Logo"}
+                    {shop.logo_url ? t("profile.changeLogo") : t("profile.uploadLogo")}
                   </>
                 )}
               </Button>
               <p className="text-[11px] text-neutral-400 leading-tight">
-                Recommended: Square PNG (transparent) or JPG, max 512×512 px.
+                {t("profile.logoRecommended")}
               </p>
             </div>
           </div>
@@ -293,20 +290,20 @@ export default function ShopProfilePage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-5 space-y-4">
             <h2 className="text-sm font-bold text-neutral-900 border-b border-neutral-100 pb-3">
-              Shop Information
+              {t("profile.infoSectionTitle")}
             </h2>
 
             {/* Shop Name */}
             <div className="space-y-1.5">
               <Label htmlFor="name" className="text-xs font-semibold text-neutral-700">
-                Shop Name <span className="text-rose-500">*</span>
+                {t("profile.name")} <span className="text-rose-500">*</span>
               </Label>
               <Input
                 id="name"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 disabled={!canEdit || updateMutation.isPending}
-                placeholder="e.g. Star Mobile Care"
+                placeholder={t("profile.namePlaceholder")}
                 className="h-11 rounded-xl"
               />
               {fieldErrors.name && (
@@ -317,7 +314,7 @@ export default function ShopProfilePage() {
             {/* Shop Type */}
             <div className="space-y-1.5">
               <Label htmlFor="shop_type" className="text-xs font-semibold text-neutral-700">
-                Business Type
+                {t("profile.shopType")}
               </Label>
               <Select
                 value={formData.shop_type}
@@ -325,12 +322,12 @@ export default function ShopProfilePage() {
                 disabled={!canEdit || updateMutation.isPending}
               >
                 <SelectTrigger className="h-11 rounded-xl">
-                  <SelectValue placeholder="Select type" />
+                  <SelectValue placeholder={t("profile.selectShopType")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {SHOP_TYPES.map((t) => (
-                    <SelectItem key={t.value} value={t.value}>
-                      {t.label}
+                  {SHOP_TYPE_KEYS.map((key) => (
+                    <SelectItem key={key} value={key}>
+                      {t(`profile.shopTypes.${key}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -340,7 +337,7 @@ export default function ShopProfilePage() {
             {/* Phone */}
             <div className="space-y-1.5">
               <Label htmlFor="phone" className="text-xs font-semibold text-neutral-700">
-                Primary Phone Number
+                {t("profile.phone")}
               </Label>
               <Input
                 id="phone"
@@ -348,7 +345,7 @@ export default function ShopProfilePage() {
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 disabled={!canEdit || updateMutation.isPending}
-                placeholder="10-digit mobile number"
+                placeholder={t("profile.phonePlaceholder")}
                 className="h-11 rounded-xl"
               />
               {fieldErrors.phone && (
@@ -360,20 +357,20 @@ export default function ShopProfilePage() {
           {/* Address Section */}
           <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-5 space-y-4">
             <h2 className="text-sm font-bold text-neutral-900 border-b border-neutral-100 pb-3">
-              Shop Address
+              {t("profile.addressSectionTitle")}
             </h2>
 
             {/* Address Line 1 */}
             <div className="space-y-1.5">
               <Label htmlFor="addr1" className="text-xs font-semibold text-neutral-700">
-                Address Line 1
+                {t("profile.address1")}
               </Label>
               <Input
                 id="addr1"
                 value={formData.address_line1}
                 onChange={(e) => setFormData({ ...formData, address_line1: e.target.value })}
                 disabled={!canEdit || updateMutation.isPending}
-                placeholder="Shop No, Building, Street"
+                placeholder={t("profile.address1Placeholder")}
                 className="h-11 rounded-xl"
               />
             </div>
@@ -381,14 +378,14 @@ export default function ShopProfilePage() {
             {/* Address Line 2 */}
             <div className="space-y-1.5">
               <Label htmlFor="addr2" className="text-xs font-semibold text-neutral-700">
-                Address Line 2 (Optional)
+                {t("profile.address2")}
               </Label>
               <Input
                 id="addr2"
                 value={formData.address_line2}
                 onChange={(e) => setFormData({ ...formData, address_line2: e.target.value })}
                 disabled={!canEdit || updateMutation.isPending}
-                placeholder="Area, Landmark"
+                placeholder={t("profile.address2Placeholder")}
                 className="h-11 rounded-xl"
               />
             </div>
@@ -397,28 +394,28 @@ export default function ShopProfilePage() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="city" className="text-xs font-semibold text-neutral-700">
-                  City
+                  {t("profile.city")}
                 </Label>
                 <Input
                   id="city"
                   value={formData.city}
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                   disabled={!canEdit || updateMutation.isPending}
-                  placeholder="e.g. Mumbai"
+                  placeholder={t("profile.cityPlaceholder")}
                   className="h-11 rounded-xl"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="pincode" className="text-xs font-semibold text-neutral-700">
-                  Pincode
+                  {t("profile.pincode")}
                 </Label>
                 <Input
                   id="pincode"
                   value={formData.pincode}
                   onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
                   disabled={!canEdit || updateMutation.isPending}
-                  placeholder="6 digits"
+                  placeholder={t("profile.pincodePlaceholder")}
                   maxLength={6}
                   className="h-11 rounded-xl"
                 />
@@ -431,7 +428,7 @@ export default function ShopProfilePage() {
             {/* State */}
             <div className="space-y-1.5">
               <Label htmlFor="state_code" className="text-xs font-semibold text-neutral-700">
-                State / UT
+                {t("profile.state")}
               </Label>
               <Select
                 value={formData.state_code}
@@ -439,7 +436,7 @@ export default function ShopProfilePage() {
                 disabled={!canEdit || updateMutation.isPending}
               >
                 <SelectTrigger className="h-11 rounded-xl">
-                  <SelectValue placeholder="Select state" />
+                  <SelectValue placeholder={t("profile.selectState")} />
                 </SelectTrigger>
                 <SelectContent className="max-h-60">
                   {GST_STATES.map((st) => (
@@ -463,10 +460,10 @@ export default function ShopProfilePage() {
                 {updateMutation.isPending ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Saving Changes...
+                    {t("savingChanges")}
                   </>
                 ) : (
-                  "Save Changes"
+                  t("saveChanges")
                 )}
               </Button>
             </div>

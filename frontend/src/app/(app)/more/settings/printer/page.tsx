@@ -255,7 +255,7 @@ export default function PrinterSettingsPage() {
               onClick={() =>
                 handleConnect({
                   id: config.printerId!,
-                  name: config.printerName || "Thermal Printer",
+                  name: config.printerName || t("title"),
                   transport: "ble",
                 })
               }
