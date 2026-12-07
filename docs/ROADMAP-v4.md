@@ -20,12 +20,18 @@
 
 ---
 
-## 1. Do we have a proper roadmap?
+## 1. Status at a glance (update with PROJECT-STATE)
 
-**We didn't until now.**
-- The root `ROADMAP.md` (6,241 lines) is a set of AI build scripts. It lists features in competitor-copying order, and its "done" ticks ran ahead of reality.
-- `docs/REVIEW-2026-12-07.md` §9 was an outline written before your answers.
-- **This file is now the roadmap.** `ROADMAP.md` and `COMPLETION.md` were archived to `docs/history/` on 2026-12-08 (owner approved).
+| Phase | Dates (plan) | Status |
+|---|---|---|
+| 0 Truth, safety, always-on | 8 – 19 Dec 2026 | 🟡 code nearly done; waiting on owner steps 0.6, 0.7, 0.10–0.13 |
+| 1 Multi-trade | 22 Dec – 16 Jan | ⬜ |
+| 2 Founding pilot | 29 Dec – 13 Feb (overlaps) | ⬜ needs the Demo-Ready Gate and pilot shops |
+| 3 Money features | 12 Jan – 13 Mar | ⬜ |
+| 4 Charge money | 15 – 27 Mar | ⬜ |
+| 5 v1 launch | 29 Mar – 16 Apr 2027 | ⬜ |
+
+Old plans are archived in `docs/history/`. `ROADMAP-v3.md` is a spec library only, not a schedule.
 
 ---
 
@@ -96,16 +102,16 @@ v1 is done when **every box is ticked**. Anything not listed (branches, offline,
 Rejected option: a Compute Engine VM in Mumbai. The machine, disk and public IPv4 address together are likely above $10/month `TODO(verify)`.
 
 ### 3.3 Play Store, iOS, company
-- **Play closed test.** If your Play account is **personal and created after 13 Nov 2023**, you need **12 testers opted in for 14 consecutive days** before production access ([Google help](https://support.google.com/googleplay/android-developer/answer/14151465)). Pilot shops install through the closed-test link anyway, so their staff, plus friends and family, count. **Start the closed test in Stage 0** so the 14 days pass while you pilot.
+- **Play closed test.** If your Play account is **personal and created after 13 Nov 2023**, you need **12 testers opted in for 14 consecutive days** before production access ([Google help](https://support.google.com/googleplay/android-developer/answer/14151465)). Pilot shops install through the closed-test link anyway, so their staff, plus friends and family, count. **Start the closed test in Phase 0 (0.13)** so the 14 days pass while you pilot.
 - A personal account shows your own name as the developer, not MAGNM. An **organization account** needs a free D-U-N-S number (up to about 30 days) and a new registration. That is a later decision, not a blocker.
 - **iOS is out of scope for v1.** There is no Mac and no budget. iPhone-only shops can use the web app, but Bluetooth printing doesn't work from iPhone Safari. **Target Android shops**, which is most of them.
 
 ---
 
-## 4. Two tracks run in parallel
+## 4. Two tracks run in parallel (build phases and sales)
 
 ```
-BUILD  ─ Stage 0 ─┬─ Stage 1 (multi-trade) ─┬─ Stage 3 (money features) ── Stage 4 (charge) ── v1
+BUILD  ─ Phase 0 ─┬─ Phase 1 (multi-trade) ─┬─ Phase 3 (money features) ── Phase 4 (charge) ── Phase 5 v1
                   │                         │
 SALES  ─ discovery calls ──┴─ demos to mobile/laptop ─┴─ demos to appliance ── founding pilots ── first payments
                   ▲                         ▲
@@ -118,90 +124,145 @@ SALES  ─ discovery calls ──┴─ demos to mobile/laptop ─┴─ demos t
 
 ---
 
-## 5. Build stages
+## 5. Build phases and subphases
 
-### Stage 0: Truth, safety, always-on hosting (weeks 1–2, 8–19 Dec 2026)
-Work items:
-1. Commit the pending docs (audit, product guide, review, this roadmap). Archive `ROADMAP.md` and `COMPLETION.md` into `docs/history/` *(needs your OK)*. Cut `PROJECT-STATE.md` to about 60 lines. Rewrite README as **Available now / Planned** (audit H4).
-2. Move hosting to Cloud Run Mumbai plus R2, with the budget alert, Drive backups and a tested restore (§3.2). Retire the keep-awake workflow.
-3. Security:
-   - **H2**: a separate demo shop with fake data. The published reviewer OTP must not open anything real.
-   - **H3**: photo storage.
-   - **H1**: production refuses the console SMS provider, or warns loudly. Phone login stays "coming soon".
-   - **M1**: join code to 8 characters, strict throttle, generic error.
-   - **M2**: placeholder keys; production rejects sample keys.
-   - **L2**: remove the `/dev/spikes` page from the production build.
-   - **L8**: guard against seeding demo data into production.
-4. Demo polish:
-   - remove the "Soon" tiles (M6)
-   - move hardcoded strings on the main screens into translations (M5)
-   - fix the `Tv_appliance` header label (G5)
-   - seed a convincing demo shop
-5. **Real-hardware checks at zero cost:**
-   - IMEI barcode and OCR on **your own Android phone** against 10+ real phone boxes and stickers.
-   - **Borrow a Bluetooth thermal printer** from a friendly shop or a discovery-call contact, and print English and Hindi slips. **Never let a prospect's printer be the first real printer the code meets.**
-   - Log the results in `docs/pilot-log.md`.
-6. Signed Android release build. Start the **Play closed test**.
-7. Privacy policy and terms with MAGNM's name and contact, on a free public URL (Cloudflare Pages subdomain).
+### How to read this section
+- Each subphase has an ID (`1.4`), a goal, the work, **Done when** (testable), an estimate, and who does it.
+- **Who:** 🤖 = built by `agy` (Gemini 4 Hydrogen high) from a brief in `.agents/tasks/<id>-*.md`, then reviewed by Claude · 🧑‍🔧 = only the owner can do it (logins, money, real phones, real shops) · 👀 = Claude (review, plans, docs).
+- **Status:** ✅ done · 🟡 in progress · ⏸ waiting on the owner · ⬜ not started.
+- Estimates are focused days for the build work. Owner steps are listed separately.
+- The order inside a phase is the build order. A phase ends at its gate; a gate is never skipped.
 
-**DEMO-READY GATE:** always-on API, real print done, real scan done, demo shop, no dead buttons, app installable from the closed-test link.
+### How every 🤖 subphase is built
+1. 👀 writes the brief: exact files, models and endpoints, tests to add, acceptance checks, and what not to touch. Spec detail for older features: the matching section of `docs/history/ROADMAP-v3.md`.
+2. 🤖 agy implements it and runs `pytest`, `ruff`, `pnpm typecheck`, `pnpm lint` and `pnpm test`.
+3. 👀 reviews the diff against `AGENTS.md`: tenant scoping, paise, i18n in 3 locales, audit, the permission and other-shop tests, 360 px. Sends fixes back, or fixes small things directly.
+4. 👀 commits, updates `docs/PROJECT-STATE.md`, and tells the owner what to check on the phone.
 
-### Stage 1: Multi-trade, appliances included (weeks 3–5, 22 Dec 2026 – 9 Jan 2027)
-Audit G1–G6. This is cheap now and expensive once real data exists.
-1. Replace the fixed device-category enum with a **per-shop, seedable category table**: mobile, tablet, laptop/computer, TV, AC, refrigerator, washing machine, microwave, CCTV/DVR, printer, inverter/UPS, audio/speaker, camera, smartwatch, console, other.
-2. Per category, as data and editable by the shop: fault chips, condition tags, accessories, brands, identifier type (IMEI vs. serial/model), and whether pattern lock applies.
-3. `shop_type` decides the default categories at onboarding. The intake reads the category config, not hardcoded phone lists.
-4. **Service mode**: walk-in, on-site visit or pickup and drop. Adds visit address, visit slot, visiting or diagnosis fee, and technician assignment for visits.
-5. Intake reduced to the **3-step design** in `design/03-screen-roadmap.md`.
-6. Tests: category config scoping, intake per category, and the permission and other-shop tests (AGENTS.md §7).
+---
 
-**MULTI-TRADE GATE:** an AC job with an on-site visit and a phone job both go through intake, invoice and tracking cleanly on the Android build.
+### Phase 0: Truth, safety, always-on (8 – 19 Dec 2026)
+Goal: nothing false in the app or docs, nothing unsafe in production, and a demo that works on the first try.
 
-### Stage 2: Founding pilot (calendar weeks 4–9, overlapping Stages 1 and 3)
-1. 3–5 founding shops, ideally 2 mobile, 1 laptop and 1–2 appliance, use it for **every** job.
-2. Visit each shop in the first week. Time the intake. Note every hesitation. Fix blockers within 48 hours.
-3. Add **estimate approve/reject on the tracking page** (cheap, removes calls).
-4. Ask one pilot shop's **own CA** to review an invoice sample. Fix what the CA flags. Record the sign-off.
-5. Each week, ask: "What would make you pay?" and "What do you still do on paper?"
+| ID | Subphase | Done when | Est. | Who | Status |
+|---|---|---|---|---|---|
+| 0.1 | Docs reset: audit, review, this roadmap; archive v3; short PROJECT-STATE; honest README | Docs list only what exists | 1 d | 👀 | ✅ |
+| 0.2 | Security fixes H1, H2, H3, M1, M2, L2, L8 | Prod refuses sample keys, weak reviewer codes and a missing bucket; join code 8 chars with a throttle; tests pass | 2 d | 👀 | ✅ |
+| 0.3 | Cloud Run readiness: `release.sh`, database-free `/ping/`, collectstatic at build, deploy runbook, Drive backups | Image boots on `$PORT` without migrations | 1 d | 👀 | ✅ |
+| 0.4 | Demo polish: remove "Soon" tiles, fix the header label, translate the main screens, then the **settings screens** | No English text in hi/hi-Latn on any screen except privacy/terms | 2 d | 🤖 | 🟡 settings screens with agy |
+| 0.5 | Android: Gradle fix, release signing, app ID `com.magnm.repairshop`, **native Google sign-in** | `bundleRelease` builds | 1 d | 👀 | ✅ |
+| 0.6 | Google sign-in console setup: publish the consent screen, Android client with the debug SHA-1 | Sign-in works on your phone against Render | 15 min | 🧑‍🔧 | ⏸ |
+| 0.7 | Hardware truth: IMEI scan on 10+ real boxes; print on a borrowed Bluetooth printer (English + Hindi) | Results logged in `docs/pilot-log.md` §A | 1 d | 🧑‍🔧 | ⏸ |
+| 0.8 | Fix whatever 0.6 and 0.7 find (sign-in, print layout, scan confirm step) | Re-test passes and is logged | 1–3 d | 🤖 | ⬜ |
+| 0.9 | Demo shop: convincing fake data, seeded with `seed_demo_data --email <your gmail>` | A new phone shows a believable shop in 2 minutes | 0.5 d | 🤖 | ⬜ |
+| 0.10 | Privacy policy and terms in MAGNM's name; remove claims about unbuilt features (push, inventory) | Public URL works; matches what the app does | 0.5 d | 🤖 after 🧑‍🔧 details | ⏸ needs MAGNM details |
+| 0.11 | Interim always-on **without a card**: an UptimeRobot (free, no card) check every 5 min on `https://fixpro-api.onrender.com/static/admin/css/base.css` (served by WhiteNoise, never touches the database, so Neon can still sleep), so Render stays awake | First request after an hour idle answers in under 3 s | 15 min | 🧑‍🔧 + 👀 | ⬜ |
+| 0.12 | Real always-on: Cloud Run Mumbai, billing with the **$8 alert**, AI Pro credit, fresh Neon database, R2 photos, backups, restore test; then suspend Render and merge `stage-0` | `docs/runbooks/deploy-cloud-run.md` done end to end | 1 d | 🧑‍🔧 card, then 👀 deploys | ⏸ card later |
+| 0.13 | Upload key, signed AAB, Play closed test started (12+ testers, 14 days) | Closed-test link installs the app | 0.5 d | 🧑‍🔧 | ⬜ |
 
-**Exit:** 3 shops at 14+ days of daily use, CA sign-off, and a ranked list of what they would pay for.
+**DEMO-READY GATE** (owner ticks in `pilot-log.md`): sign-in works on the phone build · a job → invoice → PDF → WhatsApp share → tracking link works end to end · the API answers in under 3 s cold (0.11 or 0.12) · real print and real scan done · demo shop ready · no dead buttons.
+Until 0.12 is done, photos on the server are temporary: fine for demos, **not** for a pilot shop's real data.
 
-### Stage 3: Money features (weeks 6–13, about 12 Jan – 6 Mar 2027)
-Build in this order unless the pilot ranks them differently.
+---
 
-| # | Feature | Spec | Est. |
+### Phase 1: Multi-trade, appliances included (22 Dec 2026 – 16 Jan 2027)
+Goal: a TV/AC/fridge shop and a phone shop both find the app made for them. Audit G1–G6. Cheap now, expensive once real data exists.
+
+| ID | Subphase | Work | Done when | Est. | Who |
+|---|---|---|---|---|---|
+| 1.1 | Device category table | Replace the `DeviceCategory` enum on `Device.category` (`apps/devices`) with a per-shop `DeviceCategory` model (code, name, icon, sort, active, plus the config fields from 1.2). Data migration maps old values. Seed defaults: mobile, tablet, laptop/computer, TV, AC, refrigerator, washing machine, microwave, CCTV/DVR, printer, inverter/UPS, audio, camera, smartwatch, console, other | Migration is reversible; old devices keep their category; scoping and other-shop tests pass | 2 d | 🤖 |
+| 1.2 | Per-category config | Per category: fault chips, condition tags, accessories (link to `AccessoryOption`), brands (link to `ShopBrand`), identifier type (IMEI / serial / model only), whether lock and pattern apply, default warranty days. API under `/api/v1/device-categories/`, permission `settings.manage` | An owner can edit an AC's fault chips in Settings; staff cannot | 3 d | 🤖 |
+| 1.3 | Shop types → defaults | Onboarding: pick one or more trades (mobile, computer, appliance, other). Seeds only the matching categories. Fix the header label for every type | A new appliance shop sees no phone categories, no IMEI and no pattern lock | 1 d | 🤖 |
+| 1.4 | Identifiers for non-phones | Serial and model capture (barcode scan of the rating sticker, manual entry); IMEI only where the category says so. Search by serial | An AC job is saved with model plus serial and found again by serial | 1.5 d | 🤖 |
+| 1.5 | Service mode | `Job.service_mode`: walk-in, on-site visit, pickup and drop. Visit address (customer's or a new one), visit date and slot, visiting or diagnosis fee as a line item, assigned technician. Job list filter "Visits today", sorted by slot | An on-site AC job is created, assigned and shows up in "Visits today" for that technician | 3 d | 🤖 |
+| 1.6 | 3-step intake | Customer → device (category-driven chips) → confirm and print, per `design/03-screen-roadmap.md`. Reads the category config, no hardcoded phone lists | A walk-in phone job takes under 60 s on a mid-range phone (owner times it) | 3 d | 🤖, timing 🧑‍🔧 |
+| 1.7 | Outputs per category | Job slip, invoice, PDF and tracking page show the right fields (serial instead of IMEI, visit details, no pattern for a TV) | Snapshot tests for phone, laptop and AC jobs | 1.5 d | 🤖 |
+| 1.8 | Hardening and gate | All three locales, 360 px, empty and error states, the full test pass; owner runs the gate on the phone build | Gate passes | 1 d | 👀 + 🧑‍🔧 |
+
+**MULTI-TRADE GATE:** an AC on-site job and a phone walk-in job both go from intake → invoice → tracking cleanly on the Android build, in Hindi and English.
+
+---
+
+### Phase 2: Founding pilot (from the Demo-Ready Gate, about 29 Dec 2026 – 13 Feb 2027, overlapping Phases 1 and 3)
+Goal: 3–5 real shops use it for every job; what they say decides Phase 3's order.
+
+| ID | Subphase | Work | Done when | Who |
+|---|---|---|---|---|
+| 2.1 | Recruit | Demos to the warmest discovery-call shops (mobile/laptop first; appliance after the Multi-Trade Gate). Founding offer (§7.2). One-page pilot agreement in MAGNM's name | 3–5 shops say yes | 🧑‍🔧 |
+| 2.2 | Onboard | Install from the closed-test link on the owner's and staff phones; create the shop; add staff with the join code; test **their** printer; enter their first 10–20 jobs with them | Each shop has done 10 real jobs | 🧑‍🔧 |
+| 2.3 | Week-1 visits and 48-hour fix loop | Visit each shop; time intake; note every hesitation in `pilot-log.md` §B. Blockers fixed within 48 h | No open blocker older than 48 h | 🧑‍🔧 logs, 🤖 fixes, 👀 reviews |
+| 2.4 | Estimate approve/reject on the tracking page | Customer sees the estimate on the tracking link and taps Approve or Reject; the job moves status and the shop gets notified in-app; audit entry | A test customer approves from another phone and the job updates | 🤖 (2 d) |
+| 2.5 | CA review | A pilot shop's own CA reviews sample GST and non-GST invoices and a credit note. Fix what they flag | Written sign-off recorded in `decisions.md` | 🧑‍🔧, fixes 🤖 |
+| 2.6 | Weekly feedback | Ask "What do you still do on paper?" and "What would make you pay?"; keep a ranked list | Ranked list in `pilot-log.md` | 🧑‍🔧 |
+| 2.7 | Closed test running | Pilot staff, friends and family opted in; 14 consecutive days with 12+ testers | Play allows "Apply for production" | 🧑‍🔧 |
+
+**PILOT EXIT:** 3 shops with 14+ days of daily use · CA sign-off · ranked "would pay for" list.
+
+---
+
+### Phase 3: Money features (about 12 Jan – 13 Mar 2027)
+Goal: the features that make shops pay. Default order below; **re-order by the pilot's ranked list (2.6)** and skip what no shop asks for. Spec: `docs/history/ROADMAP-v3.md` sections noted.
+
+| ID | Subphase | Work | Done when | Est. | Who |
+|---|---|---|---|---|---|
+| 3.1 | Parts catalogue | Items (part, accessory), categories, suppliers, cost and sale price in paise, compatible models; screens to add, edit and search (models partly exist in `apps/inventory`). Spec §2.1 | A shop adds 30 parts in under 10 minutes | 3 d | 🤖 |
+| 3.2 | Stock in and the ledger | Purchase entry (supplier, qty, cost), stock movements ledger (exists in `apps/inventory/stock.py`), stock adjustment with reason and audit. Spec §2.2 | On-hand quantity always equals the sum of the ledger (test) | 2 d | 🤖 |
+| 3.3 | Parts on jobs | Add parts to a job; auto-deduct on job completion or invoice; return to stock on cancel; margin per job | A completed job reduces stock and shows profit | 2.5 d | 🤖 |
+| 3.4 | Low-stock alerts | Per-item minimum; "Low stock" list on Home; reorder list as a shareable text/PDF for the supplier | Below-minimum items appear the same day | 1 d | 🤖 |
+| 3.5 | Udhaar / customer ledger | Customer balance from invoices and payments; partial payments; ledger statement PDF; `wa.me` reminder with amount and UPI link. Spec §2.9 | Statement total matches unpaid invoices (test) | 4 d | 🤖 |
+| 3.6 | Expenses | Expense categories (rent, salary, tea, parts courier…), cash or UPI, photo of the bill | Expenses appear in the day close | 1.5 d | 🤖 |
+| 3.7 | Day-end cash close | Expected cash vs counted cash; UPI total; difference with a note; locked once closed; owner-only reopen with audit. Spec §2.7 | A closed day cannot be edited without an audit entry | 2 d | 🤖 |
+| 3.8 | Khata / profit view | Daily and monthly: income, parts cost, expenses, profit; by technician | Matches a hand calculation for a test month | 2 d | 🤖 |
+| 3.9 | Quick Bill (counter sale) | Sell accessories without a job; reuses the invoice engine; returns as credit notes; stock deducts. Spec §2.6, trimmed | A cover sale prints in 3 taps | 4 d | 🤖 |
+| 3.10 | Old-phone purchase register | Seller name, phone, ID photo, IMEI, price paid, signature photo; police-format register export. Spec §2.10, trimmed | Register PDF lists every purchase with ID photo | 2.5 d | 🤖 |
+| 3.11 | CSV import | Customers, devices and old jobs from Excel/CSV with column mapping, preview, error rows, and undo of a batch | 500 rows from a real shop's sheet import cleanly | 4 d | 🤖 |
+| 3.12 | Month-end check | One pilot shop compares a month in FixPro with its own books | Figures match, or every difference is explained | — | 🧑‍🔧 |
+
+Not in v1 unless paying shops ask: hardware match, demands, payroll and commission, price-drop tracking, Rough Reg.
+
+**MONEY EXIT:** 3.12 passes.
+
+---
+
+### Phase 4: Charge money (about 15 – 27 Mar 2027)
+| ID | Subphase | Work | Done when | Est. | Who |
+|---|---|---|---|---|---|
+| 4.1 | First payments, no code | Shop pays MAGNM by UPI; owner sets the plan and expiry in Django admin; receipt issued | First ₹ received | — | 🧑‍🔧 |
+| 4.2 | Plans in code | Free / Pro / Business limits (jobs per month, staff, features) checked on the server; expiry with a 7-day grace period; tests for every limit. Spec §3.3 | Over-limit actions return a clear error; nothing is ever deleted | 3 d | 🤖 |
+| 4.3 | Upgrade screen | Plan comparison, "Pay by UPI" with the MAGNM QR and a reference, "I have paid" note to the owner | A shop can request an upgrade in-app | 1 d | 🤖 |
+| 4.4 | Internal admin console | Shops, plan, expiry, usage, extend trial, impersonation-free support view. Spec §3.4 | Owner manages 20 shops in 5 minutes a day | 3 d | 🤖 |
+| 4.5 | Signup wizard | Sign in → shop details → trade → printer test → first job, with skip | A new shop reaches its first job in 5 minutes unaided | 2 d | 🤖 |
+| 4.6 | Help and support | 5 short Hindi videos (intake, invoice, tracking, staff, printer) linked in the app; WhatsApp support button | Links work from the app | 1 d | 🧑‍🔧 records, 🤖 links |
+| 4.7 | Legal final | Privacy, terms, refund policy, pilot → paid agreement; Play Data safety form matches | Public pages live | 0.5 d | 🤖 + 🧑‍🔧 |
+
+---
+
+### Phase 5: v1 launch (about 29 Mar – 16 Apr 2027)
+| ID | Subphase | Done when | Who |
 |---|---|---|---|
-| 1 | Inventory, stock ledger, parts on jobs, auto-deduct, low-stock alerts | ROADMAP §2.1–2.3 (models partly exist in `apps/inventory`) | 2.5 weeks |
-| 2 | Customer ledger / udhaar plus `wa.me` reminders | §2.9 | 1 week |
-| 3 | Day-end cash close, expenses, simple khata | §2.7–2.8 | 1.5 weeks |
-| 4 | Quick Bill / counter sale and returns (reuses the invoice engine) | §2.6, trimmed | 1 week |
-| 5 | Old-phone purchase register with ID photo | §2.10, trimmed | 0.5 week |
-| 6 | CSV import (customers, devices, old jobs) | new | 1 week |
+| 5.1 | Play production listing (after 14 days of closed test): screenshots, Hindi listing, Data safety | App is live on Play | 🧑‍🔧, copy 👀 |
+| 5.2 | Security and privacy review of the whole app (tenant isolation sweep, permissions, exports, rate limits) | No open high or medium findings | 👀 |
+| 5.3 | Performance on a ₹8,000 Android phone: cold start, job list with 2,000 jobs, PDF time | Each under its target in `pilot-log.md` | 🧑‍🔧 measures, 🤖 fixes |
+| 5.4 | Backup restore drill and an incident runbook (API down, DB full, bad deploy) | Restore done again in under 30 minutes | 🧑‍🔧 + 👀 |
+| 5.5 | v1 checklist (§2) signed off | Every box ticked with a date | 🧑‍🔧 |
 
-Not in v1: H/W Match, Demands, payroll and commission, price-drop tracking, Rough Reg. Build them only if paying shops ask.
+**v1 = every checkbox in §2.**
 
-**Exit:** one pilot shop's month-end figures in FixPro match its own books.
-
-### Stage 4: Charge money (weeks 14–15, about 9–20 Mar 2027)
-1. **First payments need no code.** The shop pays MAGNM by UPI. You set its plan in Django admin and issue a receipt.
-2. Plans and limits in code: job and staff caps per plan, a clear upgrade screen (spec: ROADMAP §3.3).
-3. Admin console basics: shops, plan, expiry, usage, extend trial (spec: §3.4).
-4. Onboarding: a signup wizard reaching the first job, 5 Hindi help videos recorded on your phone, a WhatsApp support number in the app.
-5. Play production listing, once the closed test has run 14 days.
-
-**v1 exit:** every checkbox in §2.
+---
 
 ### After v1 (only on demand and revenue)
-Pick from this list by what paying shops ask for:
-- automatic WhatsApp/SMS message credits (WhatsApp API or DLT SMS; the hooks already exist in `apps/jobs/services.py`)
+Pick by what paying shops ask for. Each becomes its own phase with subphases when chosen:
+- automatic WhatsApp/SMS message credits (WhatsApp API or DLT SMS; hooks exist in `apps/jobs/services.py`)
+- phone OTP login (needs DLT and an SMS budget)
 - push notifications
-- branches
-- AMC / warranty contracts for appliance shops
+- branches and multi-shop owners
+- AMC / warranty contracts (appliance shops)
 - job labels and delivery OTP
 - GSTR summaries and Tally export
-- more languages
+- more languages (Marathi, Gujarati, Tamil…)
 - offline intake
-- iOS App Store (needs a Mac or a cloud build)
+- iOS App Store (needs a Mac or cloud build, plus Sign in with Apple)
+- MAGNM organisation Play account (D-U-N-S)
 
 After about 100 paying shops: shop website and leads, referral, marketplace and community.
 
@@ -257,14 +318,14 @@ After about 100 paying shops: shop website and leads, referral, marketplace and 
 
 | Weeks | Dates | Build | Sales |
 |---|---|---|---|
-| 1–2 | 8–19 Dec | Stage 0. **Demo-Ready Gate** | 40–50 discovery calls |
-| 3–5 | 22 Dec – 9 Jan | Stage 1, multi-trade. **Multi-Trade Gate** | Demos to mobile/laptop shops, first pilots |
-| 4–9 | 29 Dec – 6 Feb | Stage 2 pilot fixes, estimate approval, CA review | Appliance demos, 3–5 pilots running |
-| 6–13 | 12 Jan – 6 Mar | Stage 3, money features | Keep pilots warm, collect "would pay" |
-| 14–15 | 9–20 Mar | Stage 4, charging and onboarding | Convert founding shops, first payments |
-| 16–18 | 23 Mar – 10 Apr | Buffer, polish, Play production | **v1 checklist complete** |
+| 1–2 | 8 – 19 Dec | Phase 0 → **Demo-Ready Gate** | 40–50 discovery calls (no demo) |
+| 3–6 | 22 Dec – 16 Jan | Phase 1 (1.1–1.8) → **Multi-Trade Gate** | Demos to mobile/laptop shops; first pilots (2.1–2.2) |
+| 4–10 | 29 Dec – 13 Feb | Phase 2 fixes, 2.4 estimate approval, 2.5 CA review | Appliance demos; 3–5 pilots running |
+| 6–14 | 12 Jan – 13 Mar | Phase 3 (3.1–3.11), order set by the pilot | Keep pilots warm; collect "would pay" |
+| 15–16 | 15 – 27 Mar | Phase 4 | Convert founding shops; first payments |
+| 17–19 | 29 Mar – 16 Apr | Phase 5 | **v1 checklist complete** |
 
-**Realistic v1: early to mid April 2027 (about 4 months).** Holidays, illness or a slow pilot add weeks. Slipping is fine; skipping the gates is not.
+**Realistic v1: mid April 2027.** Holidays, illness or a slow pilot add weeks. Slipping is fine; skipping a gate is not.
 
 ---
 
@@ -275,13 +336,13 @@ After about 100 paying shops: shop website and leads, referral, marketplace and 
 | Printer models don't work | Ask the printer model on every call. Test before demos. Publish a supported list. A4 PDF fallback |
 | Free tiers change or run out | Budget alert. Revenue-funded upgrade at 5 shops (§6). Backups on Drive |
 | AI Pro subscription lapses | The credit stops. Keep usage inside the Cloud Run and Neon free tiers so the credit is only a buffer |
-| Building ahead of the pilot again | Each Stage 3 feature starts only if pilot shops ranked it |
+| Building ahead of the pilot again | Each Phase 3 subphase starts only if pilot shops ranked it |
 | AI-generated "done" claims | Agents tick code tasks only. Real-world items (printer, phone, shop, CA) are ticked by you, with a date, in `pilot-log.md` |
 
 ---
 
 ## 10. Open items for the owner
-1. Is your Play account **personal or organization**, and **when was it created**? This decides whether the 12-tester rule applies.
-2. Which Neon region is the current database in? (latency check against Mumbai)
-3. Approve Stage 0, including archiving the old ROADMAP and COMPLETION.
+1. MAGNM details for privacy and terms: company type and registered name, address, contact email, grievance officer (0.10).
+2. Neon region (Settings → Region), before 0.12.
+3. Card for Google Cloud billing when available (0.12). Until then 0.11 keeps Render awake.
 4. Product name: keep "FixPro"? Check the trademark and the `.in` domain before printing anything `TODO(verify)`.
