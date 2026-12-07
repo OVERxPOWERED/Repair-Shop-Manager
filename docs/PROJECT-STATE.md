@@ -1,62 +1,54 @@
 # Project State
 
 > Live status file. Keep it short (about 60 lines) and factual. Update it at the end of every task.
-> Active plan: `docs/ROADMAP-v4.md`. History before 2026-12-08: `docs/history/PROJECT-STATE-2026-10.md`.
+> Active plan: `docs/ROADMAP-v4.md` (phases and subphases; IDs below refer to it). History before 2026-12-08: `docs/history/PROJECT-STATE-2026-10.md`.
 
-**Stage:** 0 (truth, safety, always-on hosting) · **Branch:** `stage-0` · **Last updated:** 2026-12-08
+**Phase:** 0 (owner steps left) and 1 started · **Branches:** `stage-0` (Phase 0, unmerged) → `phase-1` (built on top of it, unmerged) · **Last updated:** 2026-12-08
 
 ## Where we are
-- Phase 0 and Phase 1 code exists (job sheets, IMEI, workflow, GST/non-GST invoices, payments, UPI QR, PDF, thermal print code, tracking page, roles, audit, trash, exports, en/hi/hi-Latn).
-- **No real shop has used it.** No real-device hardware test has ever been run (printer, IMEI scan, iOS). Treat those features as unverified until logged in `docs/pilot-log.md`.
-- Hosting today: Render free plus Neon free (sleeps). The move to Cloud Run Mumbai is in Stage 0.
+- Core repair flow exists: job sheets, IMEI, workflow, GST/non-GST invoices, payments, UPI QR, PDF, thermal print code, tracking page, roles, audit, trash, exports, en/hi/hi-Latn.
+- **No real shop has used it.** No real-device test yet (sign-in on the phone build, printer, IMEI scan, iOS). Treat those as unverified until logged in `docs/pilot-log.md`.
+- Hosting today: Render free plus Neon free (sleeps; about 75 s cold start). Cloud Run waits for the owner's card (0.12); 0.11 is the no-card interim.
+- **Do not merge `stage-0` or `phase-1` into `main` before Render is suspended**: Render auto-deploys `main` and the new prod guards would stop it from starting.
+- How work is done: `agy` (Gemini 4 Hydrogen high) implements from briefs in `.agents/tasks/`; Claude reviews, runs the checks and commits.
 
 ## Done (newest first)
-- 2026-12-08 (branch `stage-0`, not merged): docs reset and archive; join-code hardening (M1); prod startup guards (M2, H2, H3) and the phone-OTP gate (H1); seed guard (L8); Cloud Run readiness (`release.sh`, collectstatic at build, `/api/v1/ping/`, M4); Drive backups; demo polish (M6, G5, main-screen M5); removed the untrue "Trusted by 500+ shops" badge; **fixed Android build** (Gradle 8.2.1 to 8.14.3) plus release signing; native Google sign-in plugin and app ID `com.magnm.repairshop`; runbooks `deploy-cloud-run.md`, `android-release.md`; owner field log.
-- 2026-12-08: `docs/ROADMAP-v4.md` written. Unmeasured hardware claims marked in `decisions.md` and the sales guide.
-- 2026-12-07: `docs/REVIEW-2026-12-07.md` (market, pricing, gaps).
-- 2026-10-26: `docs/AUDIT-2026-10-26.md` (defect IDs G, H, M, L).
+- 2026-12-08 `phase-1`: 1.1 brief written; agy implementing the device category table (backend).
+- 2026-12-08 `stage-0`: 0.4 finished (settings screens and customer form translated by agy, 1351 keys); profile screen sent shop types the backend rejects (`appliance`, `multi`), fixed to `tv_appliance`, `other`; roadmap restructured into phases and subphases.
+- 2026-12-08 `stage-0`: 0.1–0.3, 0.5: docs reset, security fixes (H1, H2, H3, M1, M2, L8), Cloud Run readiness, Drive backups, demo polish, Android build fixed, release signing, native Google sign-in, app ID `com.magnm.repairshop`, runbooks.
+- 2026-12-07: `docs/REVIEW-2026-12-07.md`. 2026-10-26: `docs/AUDIT-2026-10-26.md`.
 
-## In progress (Stage 0, see ROADMAP-v4 §5)
-- [x] Commit pending docs, archive history, rewrite README
-- [x] Security: H1, H2, H3, M1, M2, L8 (L2 was already gated by `NEXT_PUBLIC_ENABLE_DEV_PAGES`)
-- [x] Cloud Run readiness plus deploy and backup runbook
-- [x] Demo polish: "Soon" tiles and rows removed (M6), header label (G5), main-screen strings (M5)
-- [x] Android release build **compiles and signs** (never launched on a device yet); signing config; Play runbook
-- [x] Code: native Google sign-in on Android (`@capgo/capacitor-social-login` 8.7.x, Credential Manager); app ID now `com.magnm.repairshop`. Builds.
-- [ ] **BLOCKER until proven: sign-in on a real phone.** Login inside the Android app has never succeeded. Demo gate not met until it does.
-- [ ] 🧑‍🔧 Owner: publish the OAuth consent screen, create the Android OAuth clients (debug now, upload and Play later), then test sign-in on a phone (`docs/runbooks/android-release.md` §3)
-- [ ] Privacy/terms copy mentions push alerts and inventory, which are not built; rewrite together with the MAGNM details
-- [ ] Remaining hardcoded strings (M5): `more/settings/*` (profile, billing, jobs, brands, accessories, messaging, trash, export), `privacy`, `terms`, the customer form language names, plus an ESLint guard
-- [ ] Privacy policy and terms in MAGNM's name (**needs owner's legal name, address, contact email, grievance officer**)
-- [ ] 🧑‍🔧 Owner: Google Cloud project, $8 budget alert, claim the AI Pro credit, deploy (`docs/runbooks/deploy-cloud-run.md`)
-- [ ] 🧑‍🔧 Owner: confirm Neon region (`docs/release.md` says ap-southeast-1 Singapore)
-- [ ] 🧑‍🔧 Owner: IMEI scan test on own phone, borrowed printer test (`docs/pilot-log.md` §A)
-- [ ] 🧑‍🔧 Owner: upload key, signed AAB, Play closed test with 12+ testers for 14 days
+## Phase 0 open items
+- [ ] 0.6 🧑‍🔧 publish the OAuth consent screen, add the Android client (debug SHA-1), test sign-in on the phone (`docs/runbooks/android-release.md` §3). **Blocker for demos until it works.**
+- [ ] 0.7 🧑‍🔧 IMEI scan on 10+ boxes, borrowed printer test (`docs/pilot-log.md` §A)
+- [ ] 0.8 fix what 0.6/0.7 find · 0.9 demo shop data
+- [ ] 0.10 privacy and terms in MAGNM's name; remove push/inventory claims (**needs owner's legal details**)
+- [ ] 0.11 🧑‍🔧 UptimeRobot on `https://fixpro-api.onrender.com/static/admin/css/base.css` every 5 min (no card needed)
+- [ ] 0.12 🧑‍🔧 card → Cloud Run per `docs/runbooks/deploy-cloud-run.md`, then suspend Render, then merge
+- [ ] 0.13 🧑‍🔧 upload key, signed AAB, Play closed test (12+ testers, 14 days)
 
-## Next
-Stage 1: multi-trade with appliances, on-site and pickup jobs, 3-step intake (ROADMAP-v4 §5).
+## Phase 1 (branch `phase-1`)
+- [ ] 1.1 device category table (backend) — 🟡 agy
+- [ ] 1.2 category config + settings UI and intake reading it · 1.3 trade-based defaults · 1.4 serial/model identifiers · 1.5 service mode (on-site, pickup) · 1.6 3-step intake · 1.7 outputs per category · 1.8 gate
 
 ## Rules and constraints
-- Tenant isolation, integer paise, immutable invoices, i18n: see `AGENTS.md` §5.
-- **Hosting rule (replaces the old "VPS before second shop" rule, 2026-12-08):** always-on hosting (Cloud Run) before any prospect demo. Paid database or VPS once 5 shops pay or free limits are reached (ROADMAP-v4 §6).
+- Tenant isolation, integer paise, immutable invoices, i18n: `AGENTS.md` §5.
+- Hosting rule (2026-12-08): always-on before any prospect demo; paid DB or VPS at 5 paying shops (ROADMAP-v4 §6).
 - Agents tick code tasks only. 🧑‍🔧 items are ticked by the owner, with a date, in `docs/pilot-log.md`.
 
-## Blocked / waiting on
-- SMS OTP: deferred on purpose (no DLT, no budget). Login is Google Sign-In plus the join code.
-- Product name undecided ("FixPro" is a working name).
-- Neon database region unknown (owner to check in the Neon console).
+## Blocked / waiting on the owner
+- MAGNM legal details (0.10) · Neon region · card for Google Cloud (0.12) · product name ("FixPro" is a working name).
+- SMS OTP deferred on purpose (no DLT, no budget). Login is Google Sign-In plus the join code.
 
 ## Known issues
-- Open audit items: see `docs/AUDIT-2026-10-26.md`. Stage 0 closes the safety subset.
+- `phase-1`: between 1.1 and 1.2, computer and appliance shops cannot create devices from the current form (it defaults to `mobile`, which is inactive for them). Never merge `phase-1` before 1.2 is done.
+- Brands settings screen lists categories the backend does not know (`tablet`, `watch`, `television`); fixed by 1.2.
 - Play production access needs the 12-tester, 14-day closed test first.
 
 ## Verification log
 | Date | Command | Result |
 |---|---|---|
-| 2026-12-07 | `backend/.venv/bin/pytest -q` | 413 passed |
-| 2026-12-07 | `pnpm typecheck` / `pnpm test` (frontend) | clean / 150 passed |
-| 2026-12-08 | `pytest -q` (backend, stage-0) | 438 passed |
-| 2026-12-08 | `pnpm typecheck && pnpm lint && pnpm test && pnpm build` | clean, 1166 keys x 3 locales, 150 passed, static export OK |
-| 2026-12-08 | `docker build` + run prod image with `PORT=8099`, no migrations | boots, static served, `/health/` 503 on unreachable DB as designed |
-| 2026-12-08 | `./gradlew bundleRelease` (Gradle 8.14.3) | AAB built; signed with a throwaway key, `jarsigner -verify` OK |
-| 2026-12-08 | after sign-in plugin: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`, `./gradlew assembleDebug bundleRelease` | clean, 150 passed; APK package `com.magnm.repairshop`; no Facebook classes |
+| 2026-12-08 | `pytest -q` (backend) | 438 passed |
+| 2026-12-08 | `pnpm typecheck && pnpm lint && pnpm test` (after 0.4) | clean, 1351 keys x 3 locales, 150 passed |
+| 2026-12-08 | `pnpm build`, `./gradlew assembleDebug bundleRelease` (after sign-in plugin) | static export OK; APK package `com.magnm.repairshop`; signed AAB passes `jarsigner -verify` |
+| 2026-12-08 | prod Docker image with `PORT=8099`, no migrations | boots, static served |
