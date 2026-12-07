@@ -252,3 +252,46 @@ def test_device_crud_and_soft_delete(world, client_for):
     assert r_del.status_code == 204
     assert not Device.objects.filter(id=dev_id).exists()
     assert Device.all_objects.filter(id=dev_id).exists()
+
+
+def test_search_devices_by_alphanumeric_serial_and_tenant_isolation(world, client_for):
+    from apps.devices.models import DeviceCategory
+
+    DeviceCategory.objects.filter(shop__in=[world.shop_a, world.shop_b], code="laptop").update(is_active=True)
+    cust_a = Customer.objects.create(shop=world.shop_a, name="Customer A", phone="+919876543210")
+    cust_b = Customer.objects.create(shop=world.shop_b, name="Customer B", phone="+919876543211")
+    c_a = client_for(world.owner_a, world.shop_a)
+    c_b = client_for(world.owner_b, world.shop_b)
+
+    r_a = c_a.post(
+        "/api/v1/devices/",
+        {
+            "customer_id": str(cust_a.id),
+            "category": "laptop",
+            "model": "ThinkPad T14",
+            "identifiers": [{"type": "serial", "value": "5CD1234XYZ"}],
+        },
+        format="json",
+    )
+    assert r_a.status_code == 201, r_a.json()
+    dev_a_id = r_a.json()["data"]["id"]
+
+    r_b = c_b.post(
+        "/api/v1/devices/",
+        {
+            "customer_id": str(cust_b.id),
+            "category": "laptop",
+            "model": "ThinkPad T14",
+            "identifiers": [{"type": "serial", "value": "5CD1234XYZ"}],
+        },
+        format="json",
+    )
+    assert r_b.status_code == 201, r_b.json()
+    dev_b_id = r_b.json()["data"]["id"]
+
+    for query in ("5cd1234", "1234XYZ", "5CD-1234"):
+        res = c_a.get(f"/api/v1/devices/?imei={query}")
+        assert res.status_code == 200
+        ids = [d["id"] for d in res.json()["data"]]
+        assert ids == [dev_a_id]
+        assert dev_b_id not in ids

@@ -1,3 +1,5 @@
+import re
+
 import django_filters
 from django.db.models import Q
 
@@ -87,4 +89,11 @@ class JobFilter(django_filters.FilterSet):
                     Q(customer__phone__contains=digits) | Q(device__identifiers__value__contains=digits)
                 ).distinct()
         else:
-            return queryset.filter(Q(customer__name__icontains=clean) | Q(device__model__icontains=clean)).distinct()
+            q_filter = Q(customer__name__icontains=clean) | Q(device__model__icontains=clean)
+            norm = re.sub(r"[\s\-]", "", clean).upper()
+            if len(norm) >= 4:
+                q_filter |= Q(
+                    device__identifiers__value__icontains=norm,
+                    device__identifiers__deleted_at__isnull=True,
+                )
+            return queryset.filter(q_filter).distinct()

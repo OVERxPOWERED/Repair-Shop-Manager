@@ -435,3 +435,87 @@ def test_jobs_q_search_and_filters(world, client_for):
     items = r.json()["data"]
     assert len(items) == 1
     assert items[0]["id"] == str(job1.id)
+
+
+def test_job_search_by_alphanumeric_serial_and_tenant_isolation(world, client_for):
+    c_a = client_for(world.owner_a, world.shop_a)
+    c_b = client_for(world.owner_b, world.shop_b)
+
+    cust_a = Customer.objects.create(shop=world.shop_a, name="Meera", phone="+919876543250")
+    dev_a = Device.objects.create(shop=world.shop_a, customer=cust_a, category="laptop", model="HP Pavilion")
+    DeviceIdentifier.objects.create(
+        shop=world.shop_a,
+        device=dev_a,
+        type=DeviceIdentifier.Type.SERIAL,
+        value="5CD1234XYZ",
+    )
+    job_a = Job.objects.create(
+        shop=world.shop_a,
+        job_no=51,
+        customer=cust_a,
+        device=dev_a,
+        status=JobStatus.RECEIVED,
+        fault_description="Hinge repair",
+        received_at=timezone.now(),
+        created_by=world.owner_a,
+    )
+
+    dev_a2 = Device.objects.create(shop=world.shop_a, customer=cust_a, category="ac", model="LG Dual")
+    DeviceIdentifier.objects.create(
+        shop=world.shop_a,
+        device=dev_a2,
+        type=DeviceIdentifier.Type.SERIAL,
+        value="SNABC12345",
+    )
+    job_a2 = Job.objects.create(
+        shop=world.shop_a,
+        job_no=52,
+        customer=cust_a,
+        device=dev_a2,
+        status=JobStatus.RECEIVED,
+        fault_description="Gas refill",
+        received_at=timezone.now(),
+        created_by=world.owner_a,
+    )
+
+    # Another shop with identical serial must not leak into Shop A results (and vice versa)
+    cust_b = Customer.objects.create(shop=world.shop_b, name="Other Shop", phone="+919876543251")
+    dev_b = Device.objects.create(shop=world.shop_b, customer=cust_b, category="laptop", model="HP Pavilion")
+    DeviceIdentifier.objects.create(
+        shop=world.shop_b,
+        device=dev_b,
+        type=DeviceIdentifier.Type.SERIAL,
+        value="5CD1234XYZ",
+    )
+    Job.objects.create(
+        shop=world.shop_b,
+        job_no=1,
+        customer=cust_b,
+        device=dev_b,
+        status=JobStatus.RECEIVED,
+        fault_description="Other shop job",
+        received_at=timezone.now(),
+        created_by=world.owner_b,
+    )
+
+    for query in ("5cd1234", "1234XYZ", "5CD-1234"):
+        r = c_a.get(f"/api/v1/jobs/?q={query}")
+        assert r.status_code == 200
+        ids = [item["id"] for item in r.json()["data"]]
+        assert ids == [str(job_a.id)]
+
+    r_hyphen = c_a.get("/api/v1/jobs/?q=sn-abc123")
+    assert r_hyphen.status_code == 200
+    assert [item["id"] for item in r_hyphen.json()["data"]] == [str(job_a2.id)]
+
+    # Shop B searching for same serial sees only its own job, never Shop A's
+    r_b = c_b.get("/api/v1/jobs/?q=5cd1234")
+    assert r_b.status_code == 200
+    b_ids = [item["id"] for item in r_b.json()["data"]]
+    assert str(job_a.id) not in b_ids
+    assert len(b_ids) == 1
+
+    # Query shorter than 4 normalized chars does not match serial
+    r_short = c_a.get("/api/v1/jobs/?q=5cd")
+    assert r_short.status_code == 200
+    assert r_short.json()["data"] == []

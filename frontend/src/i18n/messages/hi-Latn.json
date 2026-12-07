@@ -120,7 +120,10 @@
       "photo_limit": "Per job maximum 20 photos allowed hain.",
       "device_customer_mismatch": "Ye device kisi doosre customer ka hai.",
       "locked": "Ye repair job locked hai aur edit nahi ho sakti.",
-      "cannot_delete_in_progress": "In-progress repair job delete nahi ki ja sakti."
+      "cannot_delete_in_progress": "In-progress repair job delete nahi ki ja sakti.",
+      "visit_address_required": "On-site aur pickup/drop job ke liye customer ka pata daalna zaroori hai.",
+      "visit_date_required": "On-site aur pickup/drop job ke liye visit ki date daalna zaroori hai.",
+      "visit_date_past": "Visit ki date beete hue din ki nahi ho sakti."
     },
     "join_code": {
       "invalid": "Yeh code sahi nahi hai ya expire ho gaya hai. Apne shop owner se naya code maangein."
@@ -270,7 +273,9 @@
     "checkImei": "IMEI Check",
     "todaysCollection": "Aaj ka Collection",
     "viewReports": "Reports dekhein",
-    "joinRequestsHint": "Applicants dekhein aur Staff & Team mein role dein."
+    "joinRequestsHint": "Applicants dekhein aur Staff & Team mein role dein.",
+    "todaysVisits": "Aaj ki visits",
+    "todaysVisitsWithCount": "Aaj ki visits ({count})"
   },
   "more": {
     "title": "More",
@@ -936,6 +941,12 @@
       "enterImeiPlaceholder": "Check karne ke liye 15-digit IMEI enter karein..."
     },
     "serialNo": "Serial No.",
+    "serialShort": "Serial",
+    "serialNumberPlaceholder": "jaise: 5CD1234XYZ",
+    "modelNumberLabel": "Model number",
+    "modelNumberPlaceholder": "jaise: CS-NU18YKY5W",
+    "modelNumberHint": "Peeche ya side wale sticker par likha hota hai",
+    "addImei2Btn": "IMEI 2 jodein (optional)",
     "checkDigitOk": "Check digit sahi",
     "checkDigitFail": "Check digit galat",
     "categoryRequired": "Device category select karna zaroori hai"
@@ -968,7 +979,31 @@
       "createJob": "New Job Sheet",
       "totalEstimate": "Estimate: {amount}",
       "due": "Due: {date}",
-      "unassigned": "Unassigned"
+      "unassigned": "Unassigned",
+      "visitsTodayChip": "Aaj ki visits",
+      "visitsChip": "Visits"
+    },
+    "visit": {
+      "cardTitle": "Visit Details",
+      "editBtn": "Visit badlein",
+      "editSheetTitle": "Visit Details Badlein",
+      "openMapsBtn": "Maps mein kholein",
+      "callCustomerBtn": "Customer ko call karein",
+      "modes": {
+        "walk_in": "Dukaan par",
+        "on_site": "Ghar / Site pe",
+        "pickup_drop": "Pickup & drop"
+      },
+      "shortMode": {
+        "on_site": "On-site",
+        "pickup_drop": "Pickup"
+      },
+      "slots": {
+        "morning": "Subah",
+        "afternoon": "Dopahar",
+        "evening": "Shaam",
+        "anytime": "Kisi bhi time"
+      }
     },
     "detail": {
       "title": "Job #{jobNo}",
@@ -1121,8 +1156,38 @@
     "otherBrand": "Other Brand",
     "specifyBrandPlaceholder": "Brand ka naam likhein",
     "deviceModel": "Model",
+    "deviceModelNumber": "Model number",
+    "modelNumberPlaceholder": "jaise: CS-NU18YKY5W",
+    "modelNumberHint": "Peeche ya side wale sticker par likha hota hai",
     "deviceColor": "Color",
     "deviceImei1": "IMEI 1 / Serial Number",
+    "deviceImei1Only": "IMEI 1",
+    "incompleteRequiredFields": "Kripya saari zaroori details bharein",
+    "visit": {
+      "serviceTypeLabel": "Service kaise hogi?",
+      "modes": {
+        "walk_in": "Dukaan par",
+        "on_site": "Ghar / Site pe",
+        "pickup_drop": "Pickup & drop"
+      },
+      "addressLabel": "Visit ka pata",
+      "addressPlaceholder": "Makaan / dukaan no., gali, landmark...",
+      "dateLabel": "Visit ki date",
+      "todayChip": "Aaj",
+      "tomorrowChip": "Kal",
+      "slotLabel": "Time slot",
+      "slots": {
+        "morning": "Subah",
+        "afternoon": "Dopahar",
+        "evening": "Shaam",
+        "anytime": "Kisi bhi time"
+      },
+      "notesLabel": "Visit note (optional)",
+      "notesPlaceholder": "Landmark, aane se pehle phone karein...",
+      "feeLabel": "Visit charge (optional)",
+      "feeHint": "Job sheet mein visit charge jud jayega",
+      "defaultFeeLabel": "Visit charge"
+    },
     "noImeiRecorded": "Koi IMEI record nahi hai",
     "nonStandardImeiConfirmation": "Main confirm karta hoon ki ye non-standard IMEI / serial sahi hai",
     "stepConditionTitle": "Physical Condition & Photos",
@@ -1399,7 +1464,12 @@
       "patternInvalid": "Pattern mein kam se kam 4 dots judne chahiye",
       "passwordInvalid": "Password khali nahi ho sakta (max 64 characters)",
       "estimateInvalid": "Estimate 0 ya usse zyada hona chahiye",
-      "expectedDatePast": "Target date beete hue samay ki nahi ho sakti"
+      "expectedDatePast": "Target date beete hue samay ki nahi ho sakti",
+      "visitAddressRequired": "Visit ka pata daalna zaroori hai",
+      "visitDateRequired": "Visit ki date daalna zaroori hai",
+      "visitDatePast": "Visit ki date beete hue din ki nahi ho sakti",
+      "visitNotesTooLong": "Visit note 300 characters se zyada nahi ho sakta",
+      "visitFeeMax": "Visit charge ₹10,000 se zyada nahi ho sakta"
     },
     "colourPlaceholder": "e.g. Black",
     "noActiveCategories": "Koi active device category nahi hai. Settings mein jaakar categories enable karein."

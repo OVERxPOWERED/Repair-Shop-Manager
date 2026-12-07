@@ -121,18 +121,28 @@ export function formatWhatsAppPhone(phone: string): string {
   return digits;
 }
 
+export function buildGoogleMapsUrl(address: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address.trim())}`;
+}
+
+/**
+ * Opens an external URL in the system browser on native or a new tab on web.
+ */
+export function openExternalUrl(url: string): void {
+  if (typeof window !== "undefined") {
+    const target = isNative() ? "_system" : "_blank";
+    window.open(url, target, "noopener,noreferrer");
+  }
+}
+
 /**
  * Opens WhatsApp chat with prefilled text:
- * - Native: opens via App.openUrl
+ * - Native: opens via _system target
  * - Web: opens via window.open
  */
 export async function openWhatsApp(phone: string, text: string): Promise<void> {
   const digits = formatWhatsAppPhone(phone);
   const encodedText = encodeURIComponent(text);
   const waUrl = `https://wa.me/${digits}?text=${encodedText}`;
-
-  if (typeof window !== "undefined") {
-    const target = isNative() ? "_system" : "_blank";
-    window.open(waUrl, target, "noopener,noreferrer");
-  }
+  openExternalUrl(waUrl);
 }

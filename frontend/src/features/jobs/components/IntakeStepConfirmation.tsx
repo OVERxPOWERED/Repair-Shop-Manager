@@ -10,6 +10,9 @@ import {
   DollarSign,
   Edit2,
   Camera,
+  MapPin,
+  Store,
+  Truck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatPaise } from "@/lib/format/money";
@@ -33,8 +36,14 @@ export function IntakeStepConfirmation() {
 
   const { data: staffList = [] } = useAssignableStaff();
   const assignedStaff = staffList.find((m) => m.id === draft.assignedToId);
+  const tDevices = useTranslations("devices");
 
-  const primaryImei = draft.device.identifiers.find((i) => i.type === "imei1");
+  const ServiceIcon =
+    draft.serviceMode === "on_site"
+      ? MapPin
+      : draft.serviceMode === "pickup_drop"
+      ? Truck
+      : Store;
 
   return (
     <div className="space-y-4">
@@ -75,6 +84,53 @@ export function IntakeStepConfirmation() {
           </Button>
         </div>
 
+        {/* Service Type & Visit Summary */}
+        <div className="p-3.5 bg-neutral-50 dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 flex items-start justify-between">
+          <div className="flex gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-cyan-100 dark:bg-cyan-950 flex items-center justify-center text-cyan-600 mt-0.5 shrink-0">
+              <ServiceIcon className="w-4 h-4" />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-xs font-semibold text-neutral-500">{t("visit.serviceTypeLabel")}</p>
+              <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                {t(`visit.modes.${draft.serviceMode}`)}
+              </p>
+              {draft.serviceMode !== "walk_in" && (
+                <>
+                  {draft.visitDate && (
+                    <p className="text-xs text-neutral-600 dark:text-neutral-400">
+                      {formatDate(draft.visitDate, locale)}
+                      {draft.visitSlot ? ` • ${t(`visit.slots.${draft.visitSlot}`)}` : ""}
+                    </p>
+                  )}
+                  {draft.visitAddress && (
+                    <p className="text-xs text-neutral-600 dark:text-neutral-400 whitespace-pre-wrap break-words">
+                      {draft.visitAddress}
+                    </p>
+                  )}
+                  {draft.visitNotes && (
+                    <p className="text-xs text-neutral-500 italic">{draft.visitNotes}</p>
+                  )}
+                  {draft.visitFeePaise > 0 && (
+                    <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+                      {t("visit.defaultFeeLabel")}: {formatPaise(draft.visitFeePaise)}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setStep(1)}
+            className="h-8 w-8 p-0 text-neutral-400 hover:text-neutral-800 shrink-0"
+          >
+            <Edit2 className="w-3.5 h-3.5" />
+          </Button>
+        </div>
+
         {/* Device Summary */}
         <div className="p-3.5 bg-neutral-50 dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 flex items-start justify-between">
           <div className="flex gap-3">
@@ -93,11 +149,16 @@ export function IntakeStepConfirmation() {
                 {draft.device.model}
                 {draft.device.color ? ` (${draft.device.color})` : ""}
               </p>
-              {primaryImei && (
-                <p className="text-xs text-neutral-600 dark:text-neutral-400 font-mono">
-                  IMEI: {primaryImei.value}
+              {draft.device.identifiers.map((ident, idx) => (
+                <p key={idx} className="text-xs text-neutral-600 dark:text-neutral-400 font-mono">
+                  {ident.type === "serial"
+                    ? tDevices("serialShort")
+                    : ident.type === "imei2"
+                    ? "IMEI 2"
+                    : "IMEI"}
+                  : {ident.value}
                 </p>
-              )}
+              ))}
             </div>
           </div>
           <Button

@@ -25,6 +25,30 @@ import { api, apiList } from "@/lib/api/client";
 import { useAuthStore } from "@/lib/auth/store";
 
 export type IdentifierType = "imei" | "serial" | "model_no";
+export type DeviceIdentifierType = "imei1" | "imei2" | "serial" | "meid";
+
+export function allowedDeviceIdentifierTypes(
+  identifierTypes?: IdentifierType[] | null,
+): Set<DeviceIdentifierType> {
+  const allowed = new Set<DeviceIdentifierType>();
+  if (!identifierTypes) return allowed;
+  if (identifierTypes.includes("imei")) {
+    allowed.add("imei1");
+    allowed.add("imei2");
+  }
+  if (identifierTypes.includes("serial")) {
+    allowed.add("serial");
+  }
+  return allowed;
+}
+
+export function filterIdentifiersByCategory<T extends { type: DeviceIdentifierType }>(
+  identifiers: T[],
+  identifierTypes?: IdentifierType[] | null,
+): T[] {
+  const allowed = allowedDeviceIdentifierTypes(identifierTypes);
+  return identifiers.filter((ident) => allowed.has(ident.type));
+}
 
 export type DeviceCategory = {
   id: string;

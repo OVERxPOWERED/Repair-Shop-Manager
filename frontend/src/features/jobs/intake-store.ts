@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { newIdempotencyKey } from "@/lib/api/client";
-import { useAuthStore } from "@/lib/auth/store";
+import type { ServiceMode, VisitSlot } from "./api";
 
 export type IntakePhoto = {
   localId: string;
@@ -18,7 +18,14 @@ export type IntakeDraft = {
     id?: string;
     name: string;
     phone: string;
+    address?: string;
   };
+  serviceMode: ServiceMode;
+  visitAddress: string;
+  visitDate: string | null;
+  visitSlot: VisitSlot;
+  visitNotes: string;
+  visitFeePaise: number;
   device: {
     id?: string;
     category: string;
@@ -54,7 +61,13 @@ export function createEmptyDraft(): IntakeDraft {
   return {
     idempotencyKey: newIdempotencyKey(),
     step: 0,
-    customer: { name: "", phone: "" },
+    customer: { name: "", phone: "", address: "" },
+    serviceMode: "walk_in",
+    visitAddress: "",
+    visitDate: null,
+    visitSlot: "",
+    visitNotes: "",
+    visitFeePaise: 0,
     device: {
       category: "",
       model: "",
@@ -171,6 +184,13 @@ export const useIntakeStore = create<IntakeStoreState>()(
       },
       onRehydrateStorage: () => (state) => {
         if (state) {
+          const empty = createEmptyDraft();
+          state.draft = {
+            ...empty,
+            ...state.draft,
+            customer: { ...empty.customer, ...state.draft.customer },
+            device: { ...empty.device, ...state.draft.device },
+          };
           const d = state.draft;
           const hasContent = Boolean(
             d.customer?.name ||
@@ -179,6 +199,7 @@ export const useIntakeStore = create<IntakeStoreState>()(
               d.faultDescription ||
               d.conditionTags?.length ||
               d.accessories?.length ||
+              (d.serviceMode && d.serviceMode !== "walk_in") ||
               d.step > 0
           );
           if (hasContent) {

@@ -36,6 +36,7 @@ import {
 } from "@/features/devices/categories";
 import { useJobs } from "@/features/jobs/api";
 import { JobCard } from "@/features/jobs/components/JobCard";
+import { formatIMEI } from "@/lib/validation/imei";
 import { toast } from "sonner";
 
 function CustomerDetailContent() {
@@ -273,23 +274,34 @@ function CustomerDetailContent() {
                         </p>
                         {dev.identifiers && dev.identifiers.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 pt-0.5">
-                            {dev.identifiers.map((ident, idx) => (
-                              <span
-                                key={idx}
-                                className="inline-flex items-center gap-1 font-mono text-[11px] bg-background border px-2 py-0.5 rounded-md"
-                              >
-                                <span className="uppercase text-[9px] text-muted-foreground font-semibold">
-                                  {ident.type}:
+                            {dev.identifiers.map((ident, idx) => {
+                              const isImei = ident.type === "imei1" || ident.type === "imei2";
+                              const identLabel =
+                                ident.type === "serial"
+                                  ? tDevices("serialNo")
+                                  : ident.type === "imei1"
+                                  ? "IMEI 1"
+                                  : ident.type === "imei2"
+                                  ? "IMEI 2"
+                                  : ident.type.toUpperCase();
+                              return (
+                                <span
+                                  key={idx}
+                                  className="inline-flex items-center gap-1 font-mono text-[11px] bg-background border px-2 py-0.5 rounded-md"
+                                >
+                                  <span className="uppercase text-[9px] text-muted-foreground font-semibold">
+                                    {identLabel}:
+                                  </span>
+                                  <span>{isImei ? formatIMEI(ident.value) : ident.value}</span>
+                                  {ident.luhn_valid === true && (
+                                    <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                                  )}
+                                  {ident.luhn_valid === false && (
+                                    <AlertCircle className="h-3 w-3 text-amber-500" />
+                                  )}
                                 </span>
-                                <span>{ident.value}</span>
-                                {ident.luhn_valid === true && (
-                                  <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                                )}
-                                {ident.luhn_valid === false && (
-                                  <AlertCircle className="h-3 w-3 text-amber-500" />
-                                )}
-                              </span>
-                            ))}
+                              );
+                            })}
                           </div>
                         )}
                       </div>

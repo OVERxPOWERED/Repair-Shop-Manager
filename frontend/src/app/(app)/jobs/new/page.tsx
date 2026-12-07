@@ -18,12 +18,15 @@ import { useIntakeStore } from "@/features/jobs/intake-store";
 import {
   customerStepSchema,
   deviceStepSchema,
+  visitStepSchema,
   conditionStepSchema,
   accessoriesStepSchema,
   problemStepSchema,
   estimateStepSchema,
   assignmentStepSchema,
 } from "@/features/jobs/intake-schema";
+import { ApiError } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/errors";
 import { useCreateJob, uploadJobPhotoDirect, JobCreatePayload } from "@/features/jobs/api";
 import { IntakeStepCustomer } from "@/features/jobs/components/IntakeStepCustomer";
 import { IntakeStepDevice } from "@/features/jobs/components/IntakeStepDevice";
@@ -39,6 +42,7 @@ const SKIPPABLE_STEPS = [2, 3, 5, 6]; // Condition, Accessories, Estimate, Assig
 
 export default function NewJobPage() {
   const t = useTranslations("intake");
+  const tRoot = useTranslations();
   const router = useRouter();
 
   const draft = useIntakeStore((s) => s.draft);
@@ -55,17 +59,49 @@ export default function NewJobPage() {
 
   const currentStep = draft.step;
 
+  const collectZodErrors = (zodError: any, target: Record<string, string>) => {
+    zodError.errors.forEach((err: any) => {
+      const field = err.path.join(".");
+      const key = err.message.replace(/^errors\.intake\./, "errors.");
+      try {
+        target[field] = t(key as any);
+      } catch {
+        target[field] = err.message;
+      }
+    });
+  };
+
   const validateCurrentStep = (): boolean => {
     setStepErrors({});
     let result: { success: boolean; error?: any };
+    const extraErrors: Record<string, string> = {};
 
     switch (currentStep) {
       case 0:
         result = customerStepSchema.safeParse(draft.customer);
         break;
-      case 1:
-        result = deviceStepSchema.safeParse(draft.device);
-        break;
+      case 1: {
+        const visitRes = visitStepSchema.safeParse({
+          serviceMode: draft.serviceMode,
+          visitAddress: draft.visitAddress,
+          visitDate: draft.visitDate,
+          visitSlot: draft.visitSlot,
+          visitNotes: draft.visitNotes,
+          visitFeePaise: draft.visitFeePaise,
+        });
+        const devRes = deviceStepSchema.safeParse(draft.device);
+        if (!visitRes.success) {
+          collectZodErrors(visitRes.error, extraErrors);
+        }
+        if (!devRes.success) {
+          collectZodErrors(devRes.error, extraErrors);
+        }
+        if (Object.keys(extraErrors).length > 0) {
+          setStepErrors(extraErrors);
+          return false;
+        }
+        return true;
+      }
       case 2:
         result = conditionStepSchema.safeParse({
           conditionTags: draft.conditionTags,
@@ -105,15 +141,7 @@ export default function NewJobPage() {
 
     if (!result.success) {
       const errMap: Record<string, string> = {};
-      result.error.errors.forEach((err: any) => {
-        const field = err.path.join(".");
-        const key = err.message.replace(/^errors\.intake\./, "errors.");
-        try {
-          errMap[field] = t(key as any);
-        } catch {
-          errMap[field] = err.message;
-        }
-      });
+      collectZodErrors(result.error, errMap);
       setStepErrors(errMap);
       return false;
     }
@@ -147,6 +175,14 @@ export default function NewJobPage() {
   const handleSubmit = async () => {
     // Validate final full payload
     const isCustomerValid = customerStepSchema.safeParse(draft.customer).success;
+    const isVisitValid = visitStepSchema.safeParse({
+      serviceMode: draft.serviceMode,
+      visitAddress: draft.visitAddress,
+      visitDate: draft.visitDate,
+      visitSlot: draft.visitSlot,
+      visitNotes: draft.visitNotes,
+      visitFeePaise: draft.visitFeePaise,
+    }).success;
     const isDeviceValid = deviceStepSchema.safeParse(draft.device).success;
     const isProblemValid = problemStepSchema.safeParse({
       faultDescription: draft.faultDescription,
@@ -155,10 +191,10 @@ export default function NewJobPage() {
       internalNote: draft.internalNote,
     }).success;
 
-    if (!isCustomerValid || !isDeviceValid || !isProblemValid) {
+    if (!isCustomerValid || !isVisitValid || !isDeviceValid || !isProblemValid) {
       toast.error(t("incompleteRequiredFields"));
       if (!isCustomerValid) setStep(0);
-      else if (!isDeviceValid) setStep(1);
+      else if (!isVisitValid || !isDeviceValid) setStep(1);
       else if (!isProblemValid) setStep(4);
       return;
     }
@@ -183,6 +219,21 @@ export default function NewJobPage() {
         internal_note: draft.internalNote || "",
         priority: draft.priority || "normal",
         kind: "full",
+        service_mode: draft.serviceMode,
+        ...(draft.serviceMode !== "walk_in"
+          ? {
+              visit_address: draft.visitAddress.trim(),
+              visit_date: draft.visitDate,
+              visit_slot: draft.visitSlot || "",
+              visit_notes: draft.visitNotes.trim(),
+              ...(draft.visitFeePaise > 0
+                ? {
+                    visit_fee_paise: draft.visitFeePaise,
+                    visit_fee_label: t("visit.defaultFeeLabel"),
+                  }
+                : {}),
+            }
+          : {}),
       };
 
       if (draft.customer.id) {
@@ -203,12 +254,14 @@ export default function NewJobPage() {
           brand_text: !draft.device.brandId ? draft.device.brandText : undefined,
           model: draft.device.model.trim(),
           color: draft.device.color?.trim() || undefined,
-          identifiers: (draft.device.identifiers || []).map((i) => ({
-            type: i.type,
-            value: i.value,
-            captured_via: i.capturedVia || "manual",
-            confirm_invalid: i.confirmInvalid ?? false,
-          })),
+          identifiers: (draft.device.identifiers || [])
+            .filter((i) => i.value && i.value.trim().length > 0)
+            .map((i) => ({
+              type: i.type,
+              value: i.type === "serial" ? i.value.trim().toUpperCase() : i.value.trim(),
+              captured_via: i.capturedVia || "manual",
+              confirm_invalid: i.confirmInvalid ?? false,
+            })),
         };
       }
 
@@ -247,8 +300,52 @@ export default function NewJobPage() {
       toast.success(t("jobCreatedSuccess", { jobNo: createdJob.job_no }));
       clearDraft();
       router.push(`/jobs/detail/?id=${createdJob.id}`);
-    } catch (err: any) {
-      toast.error(err?.message || t("jobCreateFailed"));
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        const msg = errorMessage(tRoot, err);
+        const mappedErrors: Record<string, string> = {};
+        const fieldAlias: Record<string, string> = {
+          visit_address: "visitAddress",
+          visit_date: "visitDate",
+          visit_slot: "visitSlot",
+          visit_notes: "visitNotes",
+          visit_fee_paise: "visitFeePaise",
+        };
+        let hasVisitOrDeviceError = err.code.startsWith("job.visit_");
+        for (const [k, v] of Object.entries(err.fields || {})) {
+          const fieldMsg =
+            err.code !== "validation.failed" && tRoot.has(`errors.${err.code}`)
+              ? msg
+              : v[0] || msg;
+          mappedErrors[k] = fieldMsg;
+          if (fieldAlias[k]) {
+            mappedErrors[fieldAlias[k]] = fieldMsg;
+            hasVisitOrDeviceError = true;
+          }
+          if (k === "category" || k === "model" || k.startsWith("identifiers")) {
+            hasVisitOrDeviceError = true;
+          }
+        }
+        if (err.code === "job.visit_address_required" && !mappedErrors.visitAddress) {
+          mappedErrors.visitAddress = msg;
+        }
+        if (
+          (err.code === "job.visit_date_required" || err.code === "job.visit_date_past") &&
+          !mappedErrors.visitDate
+        ) {
+          mappedErrors.visitDate = msg;
+        }
+        if (Object.keys(mappedErrors).length > 0) {
+          setStepErrors(mappedErrors);
+          if (hasVisitOrDeviceError) {
+            setStep(1);
+          }
+        }
+        toast.error(msg);
+      } else {
+        const message = err instanceof Error ? err.message : t("jobCreateFailed");
+        toast.error(message);
+      }
     } finally {
       setIsSubmitting(false);
       setPhotoUploadProgress(null);

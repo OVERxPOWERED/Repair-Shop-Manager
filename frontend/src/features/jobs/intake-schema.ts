@@ -153,3 +153,48 @@ export const assignmentStepSchema = z.object({
   assignedToId: z.string().uuid().nullable().optional(),
   priority: z.enum(["low", "normal", "urgent"]).default("normal"),
 });
+
+export const serviceModeEnum = z.enum(["walk_in", "on_site", "pickup_drop"]);
+export const visitSlotEnum = z.enum(["morning", "afternoon", "evening", "anytime", ""]);
+
+export function createVisitSchema(options: { allowPastDate?: boolean } = {}) {
+  const { allowPastDate = false } = options;
+  return z
+    .object({
+      serviceMode: serviceModeEnum.default("walk_in"),
+      visitAddress: z.string().trim().default(""),
+      visitDate: z.string().nullable().default(null),
+      visitSlot: visitSlotEnum.default(""),
+      visitNotes: z.string().trim().max(300, "errors.visitNotesTooLong").default(""),
+      visitFeePaise: z.number().int().min(0).max(1_000_000, "errors.visitFeeMax").default(0),
+    })
+    .superRefine((data, ctx) => {
+      if (data.serviceMode === "walk_in") return;
+      if (!data.visitAddress || data.visitAddress.trim().length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["visitAddress"],
+          message: "errors.visitAddressRequired",
+        });
+      }
+      if (!data.visitDate) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["visitDate"],
+          message: "errors.visitDateRequired",
+        });
+      } else if (!allowPastDate) {
+        const today = todayIst();
+        if (data.visitDate < today) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["visitDate"],
+            message: "errors.visitDatePast",
+          });
+        }
+      }
+    });
+}
+
+export const visitStepSchema = createVisitSchema({ allowPastDate: false });
+export const editVisitSchema = createVisitSchema({ allowPastDate: true });

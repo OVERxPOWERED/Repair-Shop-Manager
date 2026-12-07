@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ChevronRight, Clock, User, Wrench } from "lucide-react";
+import { ChevronRight, Clock, MapPin, Truck, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type Job } from "../api";
 import { StatusBadge } from "./StatusBadge";
@@ -26,6 +26,8 @@ export function JobCard({ job, className }: JobCardProps) {
 
   const firstLineFault = job.fault_description.split("\n")[0]?.trim() || "";
   const brandAndModel = [job.device.brand_name, job.device.model].filter(Boolean).join(" ");
+  const isVisit = Boolean(job.service_mode && job.service_mode !== "walk_in");
+  const VisitIcon = job.service_mode === "pickup_drop" ? Truck : MapPin;
 
   return (
     <Link
@@ -35,15 +37,27 @@ export function JobCard({ job, className }: JobCardProps) {
         className
       )}
     >
-      {/* Top Header: Job #, Priority chip, Status Badge */}
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2">
+      {/* Top Header: Job #, Priority chip, Visit badge, Status Badge */}
+      <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
           <span className="font-mono text-xs font-bold text-neutral-900 dark:text-neutral-100">
             #{job.job_no}
           </span>
           {job.priority === "urgent" && (
             <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
               {t("detail.priority.urgent")}
+            </span>
+          )}
+          {isVisit && (
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-50 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/70">
+              <VisitIcon className="w-2.5 h-2.5 shrink-0" />
+              <span>{t(`visit.shortMode.${job.service_mode}`)}</span>
+              {job.visit_date && (
+                <span>· {formatDate(job.visit_date, locale)}</span>
+              )}
+              {job.visit_slot && (
+                <span>· {t(`visit.slots.${job.visit_slot}`)}</span>
+              )}
             </span>
           )}
         </div>

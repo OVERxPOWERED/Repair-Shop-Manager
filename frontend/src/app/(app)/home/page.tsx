@@ -13,6 +13,7 @@ import {
   RefreshCw,
   Coins,
   Users,
+  MapPin,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAuthStore, usePermission } from "@/lib/auth/store";
@@ -48,10 +49,16 @@ export default function HomePage() {
     refetch: refetchRecent,
   } = useJobs({ ordering: "-created_at", page_size: 5 });
 
-  const isRefreshing = isRefetchingSummary || isRefetchingRecent;
+  const {
+    data: visitsTodayData,
+    isRefetching: isRefetchingVisitsToday,
+    refetch: refetchVisitsToday,
+  } = useJobs({ visits_today: true, page_size: 1 });
+
+  const isRefreshing = isRefetchingSummary || isRefetchingRecent || isRefetchingVisitsToday;
 
   const handleRefresh = async () => {
-    await Promise.all([refetchSummary(), refetchRecent()]);
+    await Promise.all([refetchSummary(), refetchRecent(), refetchVisitsToday()]);
   };
 
   const now = new Date();
@@ -79,6 +86,11 @@ export default function HomePage() {
   }).format(now);
 
   const recentJobs = recentJobsData?.items ?? [];
+  const visitsTodayCount = visitsTodayData?.meta?.count;
+  const hasVisitsToday =
+    typeof visitsTodayCount === "number"
+      ? visitsTodayCount > 0
+      : (visitsTodayData?.items?.length ?? 0) > 0;
 
   return (
     <div className="flex-1 px-4 pt-4 pb-12 space-y-4 animate-in fade-in duration-300">
@@ -212,6 +224,24 @@ export default function HomePage() {
           </Link>
         </div>
       </div>
+
+      {/* Today's Visits Compact Row */}
+      {hasVisitsToday && (
+        <Link
+          href="/jobs/?visits_today=true"
+          className="flex items-center justify-between px-4 py-3 rounded-2xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/70 text-sky-950 dark:text-sky-100 hover:bg-sky-100/70 dark:hover:bg-sky-950/50 transition-colors"
+        >
+          <div className="flex items-center gap-2.5">
+            <MapPin className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+            <span className="text-xs font-bold">
+              {typeof visitsTodayCount === "number"
+                ? t("todaysVisitsWithCount", { count: visitsTodayCount })
+                : t("todaysVisits")}
+            </span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+        </Link>
+      )}
 
       {/* Today's Collection Card (gated to reports.view_basic) */}
       {canViewReports && summary?.collected_today_paise !== null && summary?.collected_today_paise !== undefined && (

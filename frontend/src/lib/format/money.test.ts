@@ -3,6 +3,7 @@ import {
   formatPaise,
   formatPaiseCompact,
   paiseToRupeesInput,
+  parseOptionalRupeesToPaise,
   rupeesToPaise,
 } from "./money";
 
@@ -43,5 +44,14 @@ describe("Money formatters (Integer Paise)", () => {
     expect(paiseToRupeesInput(5)).toBe("0.05");
     expect(paiseToRupeesInput(0)).toBe("0.00");
     expect(paiseToRupeesInput(-1250)).toBe("-12.50");
+  });
+
+  it("converts optional visit fee rupees to integer paise or undefined", () => {
+    expect(parseOptionalRupeesToPaise("250")).toBe(25000);
+    expect(parseOptionalRupeesToPaise("99.50")).toBe(9950);
+    expect(parseOptionalRupeesToPaise("")).toBeUndefined();
+    expect(parseOptionalRupeesToPaise("   ")).toBeUndefined();
+    expect(parseOptionalRupeesToPaise("0")).toBeUndefined();
+    expect(parseOptionalRupeesToPaise("abc")).toBeNull();
   });
 });

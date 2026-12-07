@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Plus, Loader2 } from "lucide-react";
+import { Plus, Loader2, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useBrands, useDevices, Device as ExistingDevice } from "@/features/devices/api";
@@ -11,10 +11,14 @@ import {
   categoryLabel,
   categoryIcon,
   formatCategoryCode,
+  filterIdentifiersByCategory,
   type DeviceCategory,
 } from "@/features/devices/categories";
 import { ImeiCaptureField } from "@/features/devices/ImeiCaptureField";
+import { SerialCaptureField } from "@/features/devices/SerialCaptureField";
+import { VisitFields } from "./VisitFields";
 import { useIntakeStore } from "../intake-store";
+import type { ServiceMode } from "../api";
 
 interface IntakeStepDeviceProps {
   errors?: Record<string, string>;
@@ -23,6 +27,8 @@ interface IntakeStepDeviceProps {
 
 export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
   const t = useTranslations("intake");
+  const tDevices = useTranslations("devices");
+  const tCommon = useTranslations("common");
   const tRoot = useTranslations();
   const draft = useIntakeStore((s) => s.draft);
   const updateDevice = useIntakeStore((s) => s.updateDevice);
@@ -39,6 +45,9 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
 
   const [isAddingNew, setIsAddingNew] = useState(() => !draft.device.id);
   const [customBrand, setCustomBrand] = useState(Boolean(draft.device.brandText && !draft.device.brandId));
+  const [showImei2, setShowImei2] = useState(() =>
+    draft.device.identifiers.some((i) => i.type === "imei2")
+  );
 
   const { data: brands = [] } = useBrands(draft.device.category || undefined);
 
@@ -85,11 +94,36 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
   };
 
   const handleSelectCategory = (cat: DeviceCategory) => {
-    updateDevice({ category: cat.code, brandId: undefined, brandText: "" });
+    if (cat.code === draft.device.category) return;
+    const filteredIdentifiers = filterIdentifiersByCategory(
+      draft.device.identifiers,
+      cat.identifier_types,
+    );
+    updateDevice({
+      category: cat.code,
+      brandId: undefined,
+      brandText: "",
+      identifiers: filteredIdentifiers,
+    });
+    if (!cat.identifier_types.includes("imei")) {
+      setShowImei2(false);
+    } else {
+      setShowImei2(filteredIdentifiers.some((i) => i.type === "imei2"));
+    }
     resetLockIfUnsupported(cat);
   };
 
   const handleSelectExistingDevice = (dev: ExistingDevice) => {
+    const mapped = dev.identifiers
+      .filter((ident): ident is typeof ident & { type: "imei1" | "imei2" | "serial" } =>
+        ident.type === "imei1" || ident.type === "imei2" || ident.type === "serial"
+      )
+      .map((ident) => ({
+        type: ident.type,
+        value: ident.value,
+        capturedVia: ident.captured_via || "manual",
+        confirmInvalid: ident.confirm_invalid,
+      }));
     updateDevice({
       id: dev.id,
       category: dev.category,
@@ -97,13 +131,9 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
       brandText: dev.brand_name || dev.brand_text,
       model: dev.model,
       color: dev.color || "",
-      identifiers: dev.identifiers.map((ident) => ({
-        type: ident.type as "imei1" | "imei2" | "serial",
-        value: ident.value,
-        capturedVia: ident.captured_via || "manual",
-        confirmInvalid: ident.confirm_invalid,
-      })),
+      identifiers: mapped,
     });
+    setShowImei2(mapped.some((i) => i.type === "imei2"));
     resetLockIfUnsupported(lookupCategory(dev.category));
     setIsAddingNew(false);
   };
@@ -120,42 +150,94 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
       color: "",
       identifiers: [],
     });
+    setShowImei2(false);
     resetLockIfUnsupported(lookupCategory(nextCategory));
     setIsAddingNew(true);
   };
 
-  // Primary IMEI identifier helper
-  const primaryImei = draft.device.identifiers.find((i) => i.type === "imei1");
-  const imeiValue = primaryImei?.value || "";
-  const isConfirmInvalid = primaryImei?.confirmInvalid || false;
-  const capturedVia = primaryImei?.capturedVia || "manual";
-
-  const handleImeiChange = (val: string, source: "manual" | "barcode" | "ocr" = "manual") => {
-    const cleaned = val.replace(/\D/g, "").slice(0, 15);
-    const existing = draft.device.identifiers.filter((i) => i.type !== "imei1");
-    if (!cleaned) {
-      updateDevice({ identifiers: existing });
-    } else {
-      updateDevice({
-        identifiers: [
-          ...existing,
-          {
-            type: "imei1",
-            value: cleaned,
-            capturedVia: source,
-            confirmInvalid: primaryImei?.confirmInvalid ?? false,
-          },
-        ],
-      });
+  const upsertIdentifier = (
+    type: "imei1" | "imei2" | "serial",
+    patch: {
+      value?: string;
+      capturedVia?: "manual" | "barcode" | "ocr";
+      confirmInvalid?: boolean;
+    },
+  ) => {
+    const existing = draft.device.identifiers;
+    const idx = existing.findIndex((i) => i.type === type);
+    if (idx >= 0) {
+      const nextValue = patch.value !== undefined ? patch.value : existing[idx].value;
+      if (!nextValue) {
+        updateDevice({ identifiers: existing.filter((_, i) => i !== idx) });
+        return;
+      }
+      const copy = [...existing];
+      copy[idx] = { ...copy[idx], ...patch };
+      updateDevice({ identifiers: copy });
+      return;
     }
+    if (!patch.value) return;
+    updateDevice({
+      identifiers: [
+        ...existing,
+        {
+          type,
+          value: patch.value,
+          capturedVia: patch.capturedVia ?? "manual",
+          confirmInvalid: patch.confirmInvalid ?? false,
+        },
+      ],
+    });
   };
 
-  const handleToggleConfirmInvalid = (checked: boolean) => {
-    if (!primaryImei) return;
-    const updated = draft.device.identifiers.map((ident) =>
-      ident.type === "imei1" ? { ...ident, confirmInvalid: checked } : ident
-    );
-    updateDevice({ identifiers: updated });
+  const removeIdentifier = (type: "imei1" | "imei2" | "serial") => {
+    updateDevice({
+      identifiers: draft.device.identifiers.filter((i) => i.type !== type),
+    });
+  };
+
+  const handleServiceModeChange = (nextMode: ServiceMode) => {
+    if (nextMode === "walk_in") {
+      updateDraft({ serviceMode: "walk_in" });
+      return;
+    }
+    const shouldPrefill = !draft.visitAddress.trim() && Boolean(draft.customer.address?.trim());
+    updateDraft({
+      serviceMode: nextMode,
+      ...(shouldPrefill ? { visitAddress: draft.customer.address!.trim() } : {}),
+    });
+  };
+
+  const selectedCategoryObj =
+    lookupCategory(draft.device.category) ??
+    pickerCategories.find((c) => c.code === draft.device.category);
+  const identifierTypes = selectedCategoryObj?.identifier_types ?? [];
+  const supportsImei = identifierTypes.includes("imei");
+  const supportsSerial = identifierTypes.includes("serial");
+  const usesModelNo = identifierTypes.includes("model_no");
+
+  const primaryImei = draft.device.identifiers.find((i) => i.type === "imei1");
+  const secondaryImei = draft.device.identifiers.find((i) => i.type === "imei2");
+  const serialIdent = draft.device.identifiers.find((i) => i.type === "serial");
+  const imei1Index = draft.device.identifiers.findIndex((i) => i.type === "imei1");
+  const imei2Index = draft.device.identifiers.findIndex((i) => i.type === "imei2");
+
+  const formatIdentifiersSummary = (
+    identifiers: Array<{ type: string; value: string }>,
+  ): string => {
+    return identifiers
+      .map((ident) => {
+        const prefix =
+          ident.type === "serial"
+            ? tDevices("serialShort")
+            : ident.type === "imei2"
+            ? "IMEI 2"
+            : ident.type === "imei1"
+            ? "IMEI"
+            : ident.type.toUpperCase();
+        return `${prefix}: ${ident.value}`;
+      })
+      .join(" • ");
   };
 
   return (
@@ -169,27 +251,45 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
         </p>
       </div>
 
+      {/* Service Type & Visit Details */}
+      <VisitFields
+        serviceMode={draft.serviceMode}
+        visitAddress={draft.visitAddress}
+        visitDate={draft.visitDate}
+        visitSlot={draft.visitSlot}
+        visitNotes={draft.visitNotes}
+        visitFeePaise={draft.visitFeePaise}
+        showFee={true}
+        onServiceModeChange={handleServiceModeChange}
+        onVisitAddressChange={(visitAddress) => updateDraft({ visitAddress })}
+        onVisitDateChange={(visitDate) => updateDraft({ visitDate })}
+        onVisitSlotChange={(visitSlot) => updateDraft({ visitSlot })}
+        onVisitNotesChange={(visitNotes) => updateDraft({ visitNotes })}
+        onVisitFeePaiseChange={(visitFeePaise) => updateDraft({ visitFeePaise })}
+        errors={errors}
+      />
+
       {/* Selected Existing Device Card */}
       {draft.device.id && !isAddingNew ? (() => {
         const selectedCat = lookupCategory(draft.device.category);
         const SelectedIcon = categoryIcon(selectedCat?.icon);
+        const identSummary = formatIdentifiersSummary(draft.device.identifiers);
         return (
-          <div className="p-4 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 rounded-2xl flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-sky-100 dark:bg-sky-900/60 flex items-center justify-center text-sky-600 dark:text-sky-400">
+          <div className="p-4 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 rounded-2xl flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-full bg-sky-100 dark:bg-sky-900/60 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
                 <SelectedIcon className="w-5 h-5" />
               </div>
-              <div>
-                <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100 truncate">
                   {draft.device.brandText ? `${draft.device.brandText} ` : ""}
                   {draft.device.model}
                 </p>
-                <p className="text-xs text-neutral-500 font-mono">
-                  {primaryImei?.value
-                    ? `IMEI: ${primaryImei.value}`
-                    : selectedCat
+                <p className="text-xs text-neutral-500 font-mono truncate">
+                  {identSummary ||
+                    (selectedCat
                       ? categoryLabel(tRoot, selectedCat)
-                      : formatCategoryCode(draft.device.category)}
+                      : formatCategoryCode(draft.device.category))}
                 </p>
               </div>
             </div>
@@ -198,7 +298,7 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
               variant="outline"
               size="sm"
               onClick={handleStartAddNew}
-              className="h-8 text-xs font-medium"
+              className="h-8 text-xs font-medium shrink-0"
             >
               {t("changeDevice")}
             </Button>
@@ -226,7 +326,7 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
 
           <div className="grid grid-cols-1 gap-2 max-h-56 overflow-y-auto">
             {customerDevices.map((dev) => {
-              const imei = dev.identifiers.find((i) => i.type === "imei1")?.value;
+              const identSummary = formatIdentifiersSummary(dev.identifiers);
               const devCat = lookupCategory(dev.category);
               const DevIcon = categoryIcon(devCat?.icon);
               const devCatLabel = devCat
@@ -237,27 +337,27 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
                   key={dev.id}
                   type="button"
                   onClick={() => handleSelectExistingDevice(dev)}
-                  className="w-full p-3 text-left rounded-2xl border border-neutral-200 dark:border-neutral-800 hover:border-sky-500 bg-white dark:bg-neutral-900 flex items-center justify-between transition-all"
+                  className="w-full p-3 text-left rounded-2xl border border-neutral-200 dark:border-neutral-800 hover:border-sky-500 bg-white dark:bg-neutral-900 flex items-center justify-between transition-all gap-2"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-600 dark:text-neutral-300">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-8 h-8 rounded-xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-600 dark:text-neutral-300 shrink-0">
                       <DevIcon className="w-4 h-4" />
                     </div>
-                    <div>
-                      <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100 truncate">
                         {dev.brand_name ? `${dev.brand_name} ` : ""}
                         {dev.model}
                       </p>
-                      <p className="text-xs text-neutral-500">
-                        {imei ? (
-                          <span className="font-mono">{devCatLabel} • IMEI: {imei}</span>
+                      <p className="text-xs text-neutral-500 truncate">
+                        {identSummary ? (
+                          <span className="font-mono">{devCatLabel} • {identSummary}</span>
                         ) : (
                           devCatLabel
                         )}
                       </p>
                     </div>
                   </div>
-                  <Plus className="w-4 h-4 text-neutral-400" />
+                  <Plus className="w-4 h-4 text-neutral-400 shrink-0" />
                 </button>
               );
             })}
@@ -387,13 +487,17 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
           {/* Model & Color */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1">
-                {t("deviceModel")} *
+              <label
+                htmlFor="intake-device-model"
+                className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1"
+              >
+                {usesModelNo ? t("deviceModelNumber") : t("deviceModel")} *
               </label>
               <Input
+                id="intake-device-model"
                 ref={modelInputRef}
                 type="text"
-                placeholder="iPhone 13"
+                placeholder={usesModelNo ? t("modelNumberPlaceholder") : "iPhone 13"}
                 value={draft.device.model}
                 onChange={(e) => updateDevice({ model: e.target.value })}
                 enterKeyHint="next"
@@ -405,16 +509,23 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
                 }}
                 className={`h-11 text-sm rounded-xl ${errors?.model ? "border-red-500" : ""}`}
               />
+              {usesModelNo && (
+                <p className="text-[11px] text-neutral-500 mt-1">{t("modelNumberHint")}</p>
+              )}
               {errors?.model && (
                 <p className="text-xs text-red-500 font-medium mt-1">{errors.model}</p>
               )}
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1">
+              <label
+                htmlFor="intake-device-color"
+                className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1"
+              >
                 {t("deviceColor")}
               </label>
               <Input
+                id="intake-device-color"
                 ref={colorInputRef}
                 type="text"
                 placeholder={t("colourPlaceholder")}
@@ -424,7 +535,16 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
-                    document.getElementById("intake-imei-1")?.focus();
+                    const nextTarget = supportsImei
+                      ? document.getElementById("intake-imei-1")
+                      : supportsSerial
+                      ? document.getElementById("intake-serial")
+                      : null;
+                    if (nextTarget) {
+                      nextTarget.focus();
+                    } else {
+                      onNext?.();
+                    }
                   }
                 }}
                 className="h-11 text-sm rounded-xl"
@@ -432,24 +552,106 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
             </div>
           </div>
 
-          {/* IMEI 1 */}
-          <ImeiCaptureField
-            id="intake-imei-1"
-            label={t("deviceImei1")}
-            value={imeiValue}
-            capturedVia={capturedVia}
-            confirmInvalid={isConfirmInvalid}
-            onConfirmInvalidChange={handleToggleConfirmInvalid}
-            onChange={(val, source) => handleImeiChange(val, source)}
-            enterKeyHint="go"
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                onNext?.();
-              }
-            }}
-            error={errors?.["identifiers.0.value"]}
-          />
+          {/* IMEI 1 & optional IMEI 2 (only when category uses imei) */}
+          {supportsImei && (
+            <div className="space-y-3">
+              <ImeiCaptureField
+                id="intake-imei-1"
+                label={t("deviceImei1Only")}
+                value={primaryImei?.value || ""}
+                capturedVia={primaryImei?.capturedVia || "manual"}
+                confirmInvalid={primaryImei?.confirmInvalid || false}
+                onConfirmInvalidChange={(checked) => {
+                  upsertIdentifier("imei1", { confirmInvalid: checked });
+                }}
+                onChange={(val, source) => {
+                  const digits = val.replace(/\D/g, "").slice(0, 15);
+                  upsertIdentifier("imei1", { value: digits, capturedVia: source });
+                }}
+                enterKeyHint={supportsSerial ? "next" : "go"}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (supportsSerial) {
+                      document.getElementById("intake-serial")?.focus();
+                    } else {
+                      onNext?.();
+                    }
+                  }
+                }}
+                error={imei1Index >= 0 ? errors?.[`identifiers.${imei1Index}.value`] : undefined}
+              />
+
+              {showImei2 || secondaryImei ? (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label
+                      htmlFor="intake-imei-2"
+                      className="text-xs font-semibold text-neutral-700 dark:text-neutral-300"
+                    >
+                      IMEI 2
+                    </label>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        removeIdentifier("imei2");
+                        setShowImei2(false);
+                      }}
+                      className="h-7 px-2 text-xs text-neutral-500 hover:text-red-500 gap-1"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>{tCommon("delete")}</span>
+                    </Button>
+                  </div>
+                  <ImeiCaptureField
+                    id="intake-imei-2"
+                    value={secondaryImei?.value || ""}
+                    capturedVia={secondaryImei?.capturedVia || "manual"}
+                    confirmInvalid={secondaryImei?.confirmInvalid || false}
+                    onConfirmInvalidChange={(checked) => {
+                      upsertIdentifier("imei2", { confirmInvalid: checked });
+                    }}
+                    onChange={(val, source) => {
+                      const digits = val.replace(/\D/g, "").slice(0, 15);
+                      upsertIdentifier("imei2", { value: digits, capturedVia: source });
+                    }}
+                    error={imei2Index >= 0 ? errors?.[`identifiers.${imei2Index}.value`] : undefined}
+                  />
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowImei2(true)}
+                  className="text-xs text-sky-600 dark:text-sky-400 font-semibold hover:underline flex items-center gap-1"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{tDevices("addImei2Btn")}</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Serial Number (only when category uses serial) */}
+          {supportsSerial && (
+            <SerialCaptureField
+              id="intake-serial"
+              label={tDevices("serialNo")}
+              value={serialIdent?.value || ""}
+              capturedVia={serialIdent?.capturedVia || "manual"}
+              onChange={(val, source) => {
+                upsertIdentifier("serial", { value: val, capturedVia: source });
+              }}
+              enterKeyHint="go"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  onNext?.();
+                }
+              }}
+            />
+          )}
         </div>
       )}
     </div>

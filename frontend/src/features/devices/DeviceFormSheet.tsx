@@ -17,11 +17,13 @@ import {
   categoryLabel,
   categoryIcon,
   formatCategoryCode,
+  filterIdentifiersByCategory,
   type DeviceCategory,
 } from "./categories";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
 import { ImeiCaptureField } from "./ImeiCaptureField";
+import { SerialCaptureField } from "./SerialCaptureField";
 
 interface DeviceFormSheetProps {
   open: boolean;
@@ -29,12 +31,6 @@ interface DeviceFormSheetProps {
   customerId: string;
   device?: Device | null;
   onSaved?: (device: Device) => void;
-}
-
-function defaultIdentifierTypeForCategory(
-  cat?: Pick<DeviceCategory, "identifier_types"> | null,
-): "imei1" | "serial" {
-  return cat?.identifier_types?.includes("imei") ? "imei1" : "serial";
 }
 
 export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSaved }: DeviceFormSheetProps) {
@@ -80,9 +76,8 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
   const [color, setColor] = useState("");
   const [notes, setNotes] = useState("");
 
-  const [identifiers, setIdentifiers] = useState<Array<DeviceIdentifier>>([
-    { type: "serial", value: "", confirm_invalid: false },
-  ]);
+  const [identifiers, setIdentifiers] = useState<Array<DeviceIdentifier>>([]);
+  const [showImei2, setShowImei2] = useState(false);
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -92,33 +87,22 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
   // Prepopulate form on open / device change
   useEffect(() => {
     if (device) {
-      const deviceCat = allCategories.find((c) => c.code === device.category);
       setCategory(device.category);
       setBrandId(device.brand_id ?? "other");
       setBrandText(device.brand_text ?? "");
       setModel(device.model);
       setColor(device.color ?? "");
       setNotes(device.notes ?? "");
-      if (device.identifiers && device.identifiers.length > 0) {
-        setIdentifiers(
-          device.identifiers.map((ident) => ({
-            id: ident.id,
-            type: ident.type,
-            value: ident.value,
-            luhn_valid: ident.luhn_valid,
-            captured_via: ident.captured_via ?? "manual",
-            confirm_invalid: ident.luhn_valid === false,
-          }))
-        );
-      } else {
-        setIdentifiers([
-          {
-            type: defaultIdentifierTypeForCategory(deviceCat),
-            value: "",
-            confirm_invalid: false,
-          },
-        ]);
-      }
+      const mapped = (device.identifiers ?? []).map((ident) => ({
+        id: ident.id,
+        type: ident.type,
+        value: ident.value,
+        luhn_valid: ident.luhn_valid,
+        captured_via: ident.captured_via ?? "manual",
+        confirm_invalid: ident.luhn_valid === false,
+      }));
+      setIdentifiers(mapped);
+      setShowImei2(mapped.some((i) => i.type === "imei2"));
     } else {
       const firstCat = activeCategories[0];
       setCategory(firstCat?.code ?? "");
@@ -127,13 +111,8 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
       setModel("");
       setColor("");
       setNotes("");
-      setIdentifiers([
-        {
-          type: defaultIdentifierTypeForCategory(firstCat),
-          value: "",
-          confirm_invalid: false,
-        },
-      ]);
+      setIdentifiers([]);
+      setShowImei2(false);
     }
     setFormErrors({});
     setGeneralError(null);
@@ -143,31 +122,23 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
   // If categories finish loading after create sheet opens, default to the first active category
   useEffect(() => {
     if (open && !device && !category && activeCategories.length > 0) {
-      const firstCat = activeCategories[0];
-      setCategory(firstCat.code);
-      setIdentifiers((prev) => {
-        if (prev.length === 1 && !prev[0].value) {
-          return [{ type: defaultIdentifierTypeForCategory(firstCat), value: "", confirm_invalid: false }];
-        }
-        return prev;
-      });
+      setCategory(activeCategories[0].code);
     }
   }, [open, device, category, activeCategories]);
 
-  // When category changes in create mode, adapt default identifier type
+  // When category changes, clear identifiers that the new category does not use; keep model text.
   const handleCategoryChange = (newCat: string) => {
+    if (newCat === category) return;
     setCategory(newCat);
     setBrandId("");
     setBrandText("");
-    if (!isEdit) {
-      const catObj = pickerCategories.find((c) => c.code === newCat);
-      setIdentifiers([
-        {
-          type: defaultIdentifierTypeForCategory(catObj),
-          value: "",
-          confirm_invalid: false,
-        },
-      ]);
+    const catObj = pickerCategories.find((c) => c.code === newCat);
+    const filtered = filterIdentifiersByCategory(identifiers, catObj?.identifier_types);
+    setIdentifiers(filtered);
+    if (!catObj?.identifier_types?.includes("imei")) {
+      setShowImei2(false);
+    } else {
+      setShowImei2(filtered.some((i) => i.type === "imei2"));
     }
   };
 
@@ -175,20 +146,36 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
   const updateDeviceMutation = useUpdateDevice();
   const isSubmitting = createDeviceMutation.isPending || updateDeviceMutation.isPending;
 
-  const handleIdentifierChange = (index: number, field: keyof DeviceIdentifier, val: any) => {
+  const upsertIdentifier = (
+    type: DeviceIdentifier["type"],
+    patch: Partial<DeviceIdentifier>,
+  ) => {
     setIdentifiers((prev) => {
-      const copy = [...prev];
-      copy[index] = { ...copy[index], [field]: val };
-      return copy;
+      const idx = prev.findIndex((i) => i.type === type);
+      if (idx >= 0) {
+        const nextVal = patch.value !== undefined ? patch.value : prev[idx].value;
+        if (!nextVal) {
+          return prev.filter((_, i) => i !== idx);
+        }
+        const copy = [...prev];
+        copy[idx] = { ...copy[idx], ...patch };
+        return copy;
+      }
+      if (!patch.value) return prev;
+      return [
+        ...prev,
+        {
+          type,
+          value: patch.value,
+          captured_via: patch.captured_via ?? "manual",
+          confirm_invalid: patch.confirm_invalid ?? false,
+        },
+      ];
     });
   };
 
-  const addIdentifier = (type: "imei2" | "serial" | "meid") => {
-    setIdentifiers((prev) => [...prev, { type, value: "", confirm_invalid: false }]);
-  };
-
-  const removeIdentifier = (index: number) => {
-    setIdentifiers((prev) => prev.filter((_, i) => i !== index));
+  const removeIdentifierType = (type: DeviceIdentifier["type"]) => {
+    setIdentifiers((prev) => prev.filter((i) => i.type !== type));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -215,7 +202,7 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
       .filter((i) => i.value && i.value.trim().length > 0)
       .map((i) => ({
         type: i.type,
-        value: i.value.trim(),
+        value: i.type === "serial" ? i.value.trim().toUpperCase() : i.value.trim(),
         captured_via: i.captured_via ?? "manual",
         confirm_invalid: Boolean(i.confirm_invalid),
       }));
@@ -279,6 +266,17 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
 
   const selectedCategoryObj = pickerCategories.find((c) => c.code === category);
   const HeaderIcon = categoryIcon(selectedCategoryObj?.icon);
+  const identifierTypes = selectedCategoryObj?.identifier_types ?? [];
+  const usesModelNo = identifierTypes.includes("model_no");
+
+  const imei1Ident = identifiers.find((i) => i.type === "imei1");
+  const imei2Ident = identifiers.find((i) => i.type === "imei2");
+  const serialIdent = identifiers.find((i) => i.type === "serial");
+  const legacyMeidIdent = identifiers.find((i) => i.type === "meid");
+
+  const showImeiFields = identifierTypes.includes("imei") || Boolean(imei1Ident) || Boolean(imei2Ident);
+  const showSerialField = identifierTypes.includes("serial") || Boolean(serialIdent);
+  const showAnyIdentifier = showImeiFields || showSerialField || Boolean(legacyMeidIdent);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -366,18 +364,22 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
             )}
           </div>
 
-          {/* Model Name */}
+          {/* Model Name / Number */}
           <div className="space-y-1.5">
             <Label htmlFor="dev-model" className="text-xs font-semibold">
-              {t("modelLabel")} <span className="text-destructive">*</span>
+              {usesModelNo ? t("modelNumberLabel") : t("modelLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Input
               id="dev-model"
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              placeholder={t("modelPlaceholder")}
+              placeholder={usesModelNo ? t("modelNumberPlaceholder") : t("modelPlaceholder")}
               className="h-11 rounded-xl"
             />
+            {usesModelNo && (
+              <p className="text-[11px] text-muted-foreground">{t("modelNumberHint")}</p>
+            )}
             {formErrors.model && <p className="text-xs text-destructive">{formErrors.model}</p>}
           </div>
 
@@ -396,88 +398,127 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
           </div>
 
           {/* Identifiers Section */}
-          <div className="space-y-2 pt-1">
-            <div className="flex items-center justify-between">
-              <Label className="text-xs font-semibold">{t("identifiersTitle")}</Label>
-              {identifiers.length < 3 && (
-                <button
-                  type="button"
-                  onClick={() => addIdentifier(identifiers.some((i) => i.type === "imei1") ? "imei2" : "serial")}
-                  className="text-xs text-primary font-medium hover:underline flex items-center gap-1"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  {t("addIdentifierBtn")}
-                </button>
-              )}
-            </div>
+          {showAnyIdentifier && (
+            <div className="space-y-3 pt-1">
+              <Label className="text-xs font-semibold block">{t("identifiersTitle")}</Label>
 
-            {identifiers.map((ident, idx) => {
-              const isImei = ident.type === "imei1" || ident.type === "imei2";
+              {showImeiFields && (
+                <div className="space-y-3">
+                  <ImeiCaptureField
+                    id="dev-imei-1"
+                    label="IMEI 1"
+                    value={imei1Ident?.value ?? ""}
+                    capturedVia={imei1Ident?.captured_via ?? "manual"}
+                    confirmInvalid={Boolean(imei1Ident?.confirm_invalid)}
+                    onChange={(newVal, source) => {
+                      const digits = newVal.replace(/\D/g, "").slice(0, 15);
+                      upsertIdentifier("imei1", {
+                        value: digits,
+                        captured_via: source,
+                      });
+                    }}
+                    onConfirmInvalidChange={(confirmed) => {
+                      upsertIdentifier("imei1", { confirm_invalid: confirmed });
+                    }}
+                  />
 
-              return (
-                <div key={idx} className="rounded-xl border p-3 space-y-2 bg-card">
-                  <div className="flex items-center justify-between gap-2">
-                    <Select
-                      value={ident.type}
-                      onValueChange={(val: any) => handleIdentifierChange(idx, "type", val)}
-                    >
-                      <SelectTrigger className="h-9 w-32 rounded-lg text-xs font-medium">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="imei1">IMEI 1</SelectItem>
-                        <SelectItem value="imei2">IMEI 2</SelectItem>
-                        <SelectItem value="serial">{t("serialNo")}</SelectItem>
-                        <SelectItem value="meid">MEID</SelectItem>
-                      </SelectContent>
-                    </Select>
-
-                    {identifiers.length > 1 && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeIdentifier(idx)}
-                        className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    )}
-                  </div>
-
-                  {isImei ? (
-                    <ImeiCaptureField
-                      id={`ident-${idx}`}
-                      value={ident.value}
-                      capturedVia={ident.captured_via ?? "manual"}
-                      confirmInvalid={Boolean(ident.confirm_invalid)}
-                      onChange={(newVal, source) => {
-                        const next = [...identifiers];
-                        next[idx] = {
-                          ...next[idx],
-                          value: newVal,
-                          captured_via: source,
-                        };
-                        setIdentifiers(next);
-                      }}
-                      onConfirmInvalidChange={(confirmed) => {
-                        handleIdentifierChange(idx, "confirm_invalid", confirmed);
-                      }}
-                    />
-                  ) : (
-                    <div>
-                      <Input
-                        value={ident.value}
-                        onChange={(e) => handleIdentifierChange(idx, "value", e.target.value)}
-                        placeholder={t("serialPlaceholder")}
-                        className="h-10 rounded-xl font-mono text-sm"
+                  {showImei2 || imei2Ident ? (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                          IMEI 2
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            removeIdentifierType("imei2");
+                            setShowImei2(false);
+                          }}
+                          className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive gap-1"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>{tCommon("delete")}</span>
+                        </Button>
+                      </div>
+                      <ImeiCaptureField
+                        id="dev-imei-2"
+                        value={imei2Ident?.value ?? ""}
+                        capturedVia={imei2Ident?.captured_via ?? "manual"}
+                        confirmInvalid={Boolean(imei2Ident?.confirm_invalid)}
+                        onChange={(newVal, source) => {
+                          const digits = newVal.replace(/\D/g, "").slice(0, 15);
+                          upsertIdentifier("imei2", {
+                            value: digits,
+                            captured_via: source,
+                          });
+                        }}
+                        onConfirmInvalidChange={(confirmed) => {
+                          upsertIdentifier("imei2", { confirm_invalid: confirmed });
+                        }}
                       />
                     </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setShowImei2(true)}
+                      className="text-xs text-primary font-medium hover:underline flex items-center gap-1"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>{t("addImei2Btn")}</span>
+                    </button>
                   )}
                 </div>
-              );
-            })}
-          </div>
+              )}
+
+              {showSerialField && (
+                <SerialCaptureField
+                  id="dev-serial"
+                  label={t("serialNo")}
+                  value={serialIdent?.value ?? ""}
+                  capturedVia={serialIdent?.captured_via ?? "manual"}
+                  onChange={(newVal, source) => {
+                    upsertIdentifier("serial", {
+                      value: newVal,
+                      captured_via: source,
+                    });
+                  }}
+                />
+              )}
+
+              {legacyMeidIdent && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="dev-meid" className="text-xs font-semibold">
+                      MEID
+                    </Label>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeIdentifierType("meid")}
+                      className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive gap-1"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                  <Input
+                    id="dev-meid"
+                    value={legacyMeidIdent.value}
+                    onChange={(e) =>
+                      upsertIdentifier("meid", {
+                        value: e.target.value.toUpperCase(),
+                        captured_via: "manual",
+                      })
+                    }
+                    placeholder={t("serialPlaceholder")}
+                    className="h-10 rounded-xl font-mono text-sm"
+                  />
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Notes */}
           <div className="space-y-1.5">

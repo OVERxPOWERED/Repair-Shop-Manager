@@ -120,7 +120,10 @@
       "photo_limit": "Maximum 20 photos per job reached.",
       "device_customer_mismatch": "This device belongs to a different customer.",
       "locked": "This repair job is locked and cannot be edited.",
-      "cannot_delete_in_progress": "Cannot delete a repair job that is currently in progress."
+      "cannot_delete_in_progress": "Cannot delete a repair job that is currently in progress.",
+      "visit_address_required": "Visit address is required for on-site and pickup/drop jobs.",
+      "visit_date_required": "Visit date is required for on-site and pickup/drop jobs.",
+      "visit_date_past": "Visit date cannot be in the past."
     },
     "join_code": {
       "invalid": "This code is not valid or has expired. Ask your shop owner for a new code."
@@ -270,7 +273,9 @@
     "checkImei": "Check IMEI",
     "todaysCollection": "Today's Collection",
     "viewReports": "View Reports",
-    "joinRequestsHint": "Review applicants and assign roles in Staff & Team."
+    "joinRequestsHint": "Review applicants and assign roles in Staff & Team.",
+    "todaysVisits": "Today's visits",
+    "todaysVisitsWithCount": "Today's visits ({count})"
   },
   "more": {
     "title": "More",
@@ -936,6 +941,12 @@
       "enterImeiPlaceholder": "Enter 15-digit IMEI to check..."
     },
     "serialNo": "Serial No.",
+    "serialShort": "Serial",
+    "serialNumberPlaceholder": "e.g. 5CD1234XYZ",
+    "modelNumberLabel": "Model number",
+    "modelNumberPlaceholder": "e.g. CS-NU18YKY5W",
+    "modelNumberHint": "On the sticker on the back or side",
+    "addImei2Btn": "Add IMEI 2 (optional)",
     "checkDigitOk": "Check digit OK",
     "checkDigitFail": "Check digit wrong",
     "categoryRequired": "Device category is required"
@@ -968,7 +979,31 @@
       "createJob": "New Job Sheet",
       "totalEstimate": "Estimate: {amount}",
       "due": "Due: {date}",
-      "unassigned": "Unassigned"
+      "unassigned": "Unassigned",
+      "visitsTodayChip": "Visits today",
+      "visitsChip": "Visits"
+    },
+    "visit": {
+      "cardTitle": "Visit Details",
+      "editBtn": "Edit visit",
+      "editSheetTitle": "Edit Visit Details",
+      "openMapsBtn": "Open in Maps",
+      "callCustomerBtn": "Call customer",
+      "modes": {
+        "walk_in": "Walk-in",
+        "on_site": "On-site visit",
+        "pickup_drop": "Pickup & drop"
+      },
+      "shortMode": {
+        "on_site": "On-site",
+        "pickup_drop": "Pickup"
+      },
+      "slots": {
+        "morning": "Morning",
+        "afternoon": "Afternoon",
+        "evening": "Evening",
+        "anytime": "Anytime"
+      }
     },
     "detail": {
       "title": "Job #{jobNo}",
@@ -1121,8 +1156,38 @@
     "otherBrand": "Other Brand",
     "specifyBrandPlaceholder": "Specify brand name",
     "deviceModel": "Model",
+    "deviceModelNumber": "Model number",
+    "modelNumberPlaceholder": "e.g. CS-NU18YKY5W",
+    "modelNumberHint": "On the sticker on the back or side",
     "deviceColor": "Color",
     "deviceImei1": "IMEI 1 / Serial Number",
+    "deviceImei1Only": "IMEI 1",
+    "incompleteRequiredFields": "Please complete all required fields",
+    "visit": {
+      "serviceTypeLabel": "Service type",
+      "modes": {
+        "walk_in": "Walk-in",
+        "on_site": "On-site visit",
+        "pickup_drop": "Pickup & drop"
+      },
+      "addressLabel": "Visit address",
+      "addressPlaceholder": "House / shop no., street, landmark...",
+      "dateLabel": "Visit date",
+      "todayChip": "Today",
+      "tomorrowChip": "Tomorrow",
+      "slotLabel": "Time slot",
+      "slots": {
+        "morning": "Morning",
+        "afternoon": "Afternoon",
+        "evening": "Evening",
+        "anytime": "Anytime"
+      },
+      "notesLabel": "Visit notes (optional)",
+      "notesPlaceholder": "Landmark, call before coming...",
+      "feeLabel": "Visit charge (optional)",
+      "feeHint": "Added to the job sheet as a visit charge",
+      "defaultFeeLabel": "Visit charge"
+    },
     "noImeiRecorded": "No IMEI recorded",
     "nonStandardImeiConfirmation": "I confirm this non-standard IMEI / serial is accurate",
     "stepConditionTitle": "Physical Condition & Photos",
@@ -1399,7 +1464,12 @@
       "patternInvalid": "Pattern must connect at least 4 unique dots",
       "passwordInvalid": "Password cannot be empty (max 64 characters)",
       "estimateInvalid": "Estimate must be 0 or greater",
-      "expectedDatePast": "Target completion date cannot be in the past"
+      "expectedDatePast": "Target completion date cannot be in the past",
+      "visitAddressRequired": "Visit address is required",
+      "visitDateRequired": "Visit date is required",
+      "visitDatePast": "Visit date cannot be in the past",
+      "visitNotesTooLong": "Visit notes cannot exceed 300 characters",
+      "visitFeeMax": "Visit charge cannot exceed ₹10,000"
     },
     "colourPlaceholder": "e.g. Black",
     "noActiveCategories": "No active device categories configured. Ask your shop owner to enable categories in Settings."

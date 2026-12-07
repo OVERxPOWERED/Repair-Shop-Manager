@@ -17,6 +17,8 @@ export type JobStatus =
   | "returned_unrepaired";
 
 export type JobPriority = "low" | "normal" | "urgent";
+export type ServiceMode = "walk_in" | "on_site" | "pickup_drop";
+export type VisitSlot = "morning" | "afternoon" | "evening" | "anytime" | "";
 
 export type JobPhoto = {
   id: string;
@@ -65,6 +67,11 @@ export type Job = {
   status: JobStatus;
   priority: JobPriority;
   source: string;
+  service_mode?: ServiceMode;
+  visit_address?: string;
+  visit_date?: string | null;
+  visit_slot?: VisitSlot;
+  visit_notes?: string;
   fault_description: string;
   device_condition: string;
   condition_tags: string[];
@@ -130,6 +137,13 @@ export type JobCreatePayload = {
   internal_note?: string;
   priority?: JobPriority;
   kind?: "full" | "quick" | "rough";
+  service_mode?: ServiceMode;
+  visit_address?: string;
+  visit_date?: string | null;
+  visit_slot?: VisitSlot;
+  visit_notes?: string;
+  visit_fee_paise?: number;
+  visit_fee_label?: string;
 };
 
 export type AccessoryOption = {
@@ -197,7 +211,13 @@ function buildQueryString(params?: Record<string, unknown>): string {
   if (!params) return "";
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined && v !== null && v !== "") {
+    if (Array.isArray(v)) {
+      for (const item of v) {
+        if (item !== undefined && item !== null && item !== "") {
+          sp.append(k, String(item));
+        }
+      }
+    } else if (v !== undefined && v !== null && v !== "") {
       sp.set(k, String(v));
     }
   }

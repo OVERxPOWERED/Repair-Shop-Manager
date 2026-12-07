@@ -37,3 +37,15 @@ export function paiseToRupeesInput(paise: number): string {
   const abs = Math.abs(paise);
   return `${sign}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
 }
+
+/**
+ * Parses an optional rupee string (e.g. visit fee) into integer paise.
+ * Returns undefined for blank or zero amounts (omitted from payload), null if invalid.
+ */
+export function parseOptionalRupeesToPaise(input: string): number | undefined | null {
+  const trimmed = input.trim();
+  if (!trimmed) return undefined;
+  const paise = rupeesToPaise(trimmed);
+  if (paise === null) return null;
+  return paise > 0 ? paise : undefined;
+}

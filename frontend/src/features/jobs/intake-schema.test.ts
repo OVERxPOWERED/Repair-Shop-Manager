@@ -6,6 +6,7 @@ import {
   problemStepSchema,
   estimateStepSchema,
   assignmentStepSchema,
+  visitStepSchema,
 } from "./intake-schema";
 import { todayIst } from "@/lib/format/date";
 
@@ -241,6 +242,63 @@ describe("assignmentStepSchema", () => {
   it("defaults priority to normal", () => {
     const res = assignmentStepSchema.parse({});
     expect(res.priority).toBe("normal");
+  });
+});
+
+describe("visitStepSchema", () => {
+  it("passes for walk_in without visit fields", () => {
+    const res = visitStepSchema.safeParse({
+      serviceMode: "walk_in",
+    });
+    expect(res.success).toBe(true);
+  });
+
+  it("fails for on_site without address", () => {
+    const res = visitStepSchema.safeParse({
+      serviceMode: "on_site",
+      visitAddress: "",
+      visitDate: todayIst(),
+    });
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.error.errors.some((e) => e.path.join(".") === "visitAddress")).toBe(true);
+    }
+  });
+
+  it("fails for on_site without date", () => {
+    const res = visitStepSchema.safeParse({
+      serviceMode: "on_site",
+      visitAddress: "42 MG Road, Indore",
+      visitDate: null,
+    });
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.error.errors.some((e) => e.path.join(".") === "visitDate")).toBe(true);
+    }
+  });
+
+  it("fails for past visit date", () => {
+    const res = visitStepSchema.safeParse({
+      serviceMode: "pickup_drop",
+      visitAddress: "42 MG Road, Indore",
+      visitDate: "2020-01-01",
+    });
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.error.errors.some((e) => e.path.join(".") === "visitDate")).toBe(true);
+    }
+  });
+
+  it("passes for on_site with address and today IST date", () => {
+    const res = visitStepSchema.safeParse({
+      serviceMode: "on_site",
+      visitAddress: "42 MG Road, Indore",
+      visitDate: todayIst(),
+      visitSlot: "morning",
+      visitNotes: "Call before coming",
+      visitFeePaise: 25000,
+    });
+    expect(res.success).toBe(true);
   });
 });
 

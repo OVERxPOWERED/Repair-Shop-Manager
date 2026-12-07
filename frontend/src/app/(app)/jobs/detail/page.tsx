@@ -28,6 +28,9 @@ import {
   FileText,
   Share2,
   Printer,
+  MapPin,
+  Truck,
+  ExternalLink,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -48,6 +51,7 @@ import { AssignTechnicianSheet } from "@/features/jobs/components/AssignTechnici
 import { StatusChangeSheet } from "@/features/jobs/components/StatusChangeSheet";
 import { ReopenJobDialog } from "@/features/jobs/components/ReopenJobDialog";
 import { EditJobSheet } from "@/features/jobs/components/EditJobSheet";
+import { EditVisitSheet } from "@/features/jobs/components/EditVisitSheet";
 import { JobShareSheet } from "@/features/jobs/components/JobShareSheet";
 import { CheckImeiSheet } from "@/features/devices/CheckImeiSheet";
 import { RepairDetailsSection } from "@/features/jobs/components/RepairDetailsSection";
@@ -64,6 +68,7 @@ import { formatDate, formatDateTime } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { usePermission } from "@/lib/auth/store";
 import { useLocaleStore } from "@/i18n/store";
+import { buildGoogleMapsUrl, openExternalUrl } from "@/native/share";
 import {
   useDeviceCategories,
   categoryLabel,
@@ -137,6 +142,7 @@ function JobDetailContent() {
   const [isStatusSheetOpen, setIsStatusSheetOpen] = useState(false);
   const [isReopenDialogOpen, setIsReopenDialogOpen] = useState(false);
   const [isEditSheetOpen, setIsEditSheetOpen] = useState(false);
+  const [isEditVisitSheetOpen, setIsEditVisitSheetOpen] = useState(false);
   const [isShareSheetOpen, setIsShareSheetOpen] = useState(false);
 
   // Billing Sheet States
@@ -425,6 +431,85 @@ function JobDetailContent() {
         </div>
       </div>
 
+      {/* 2b. Visit Details Card (when service_mode != walk_in) */}
+      {job.service_mode && job.service_mode !== "walk_in" && (() => {
+        const VisitIcon = job.service_mode === "pickup_drop" ? Truck : MapPin;
+        const canEditVisit = canEdit && !job.is_locked && !isTerminal;
+        return (
+          <div className="rounded-2xl border border-neutral-200/90 dark:border-border bg-white dark:bg-card p-4 shadow-sm mb-3 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1.5">
+                <VisitIcon className="w-3.5 h-3.5 text-sky-500" />
+                <span>{t("visit.cardTitle")}</span>
+              </h2>
+              {canEditVisit && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setIsEditVisitSheetOpen(true)}
+                  className="rounded-xl text-xs h-7 px-2.5 gap-1"
+                >
+                  <Edit className="w-3 h-3" />
+                  <span>{t("visit.editBtn")}</span>
+                </Button>
+              )}
+            </div>
+
+            <div className="space-y-1.5 text-xs">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 font-semibold">
+                  {t(`visit.modes.${job.service_mode}`)}
+                </span>
+                {(job.visit_date || job.visit_slot) && (
+                  <span className="font-semibold text-neutral-800 dark:text-neutral-200">
+                    {job.visit_date ? formatDate(job.visit_date, locale) : ""}
+                    {job.visit_date && job.visit_slot ? " · " : ""}
+                    {job.visit_slot ? t(`visit.slots.${job.visit_slot}`) : ""}
+                  </span>
+                )}
+              </div>
+
+              {job.visit_address && (
+                <p className="text-neutral-900 dark:text-neutral-100 whitespace-pre-wrap break-words leading-relaxed pt-1">
+                  {job.visit_address}
+                </p>
+              )}
+
+              {job.visit_notes && (
+                <p className="text-neutral-500 italic">{job.visit_notes}</p>
+              )}
+            </div>
+
+            {(job.visit_address || telUrl) && (
+              <div className="flex items-center gap-2 pt-1 flex-wrap">
+                {job.visit_address && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => openExternalUrl(buildGoogleMapsUrl(job.visit_address!))}
+                    className="rounded-xl h-8 text-xs font-semibold gap-1.5"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>{t("visit.openMapsBtn")}</span>
+                  </Button>
+                )}
+                {telUrl && (
+                  <a
+                    href={telUrl}
+                    className="inline-flex items-center gap-1.5 rounded-xl h-8 px-3 text-xs font-semibold border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>{t("visit.callCustomerBtn")}</span>
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
       {/* 3. Device & Identifiers Section */}
       {(() => {
         const deviceCategoryObj = categories.find((c) => c.code === job.device.category);
@@ -467,13 +552,21 @@ function JobDetailContent() {
           <div className="space-y-1.5 pt-1 border-t border-neutral-100 dark:border-neutral-800">
             {job.device.identifiers.map((ident, idx) => {
               const isImei = ident.type.startsWith("imei");
+              const identLabel =
+                ident.type === "serial"
+                  ? tDevices("serialNo")
+                  : ident.type === "imei1"
+                  ? "IMEI 1"
+                  : ident.type === "imei2"
+                  ? "IMEI 2"
+                  : ident.type.toUpperCase();
               return (
                 <div
                   key={idx}
                   className="flex items-center justify-between p-2 rounded-xl bg-neutral-50 dark:bg-neutral-900/60 text-xs font-mono"
                 >
                   <span className="text-[10px] uppercase font-bold text-neutral-400">
-                    {ident.type}:
+                    {identLabel}:
                   </span>
                   <div className="flex items-center gap-2">
                     <span className="text-neutral-900 dark:text-neutral-100">
@@ -902,6 +995,13 @@ function JobDetailContent() {
         job={job}
         open={isEditSheetOpen}
         onOpenChange={setIsEditSheetOpen}
+        onJobRefresh={refetchJob}
+      />
+
+      <EditVisitSheet
+        job={job}
+        open={isEditVisitSheetOpen}
+        onOpenChange={setIsEditVisitSheetOpen}
         onJobRefresh={refetchJob}
       />
 

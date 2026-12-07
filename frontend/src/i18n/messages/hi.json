@@ -120,7 +120,10 @@
       "photo_limit": "प्रति जॉब अधिकतम 20 फ़ोटो की सीमा समाप्त हो गई है।",
       "device_customer_mismatch": "यह डिवाइस किसी अन्य ग्राहक का है।",
       "locked": "यह रिपेयर जॉब लॉक है और इसे बदला नहीं जा सकता।",
-      "cannot_delete_in_progress": "प्रगति पर चल रही रिपेयर जॉब को हटाया नहीं जा सकता।"
+      "cannot_delete_in_progress": "प्रगति पर चल रही रिपेयर जॉब को हटाया नहीं जा सकता।",
+      "visit_address_required": "ऑन-साइट और पिकअप/ड्रॉप जॉब के लिए विज़िट का पता आवश्यक है।",
+      "visit_date_required": "ऑन-साइट और पिकअप/ड्रॉप जॉब के लिए विज़िट की तारीख आवश्यक है।",
+      "visit_date_past": "विज़िट की तारीख बीती हुई नहीं हो सकती।"
     },
     "join_code": {
       "invalid": "यह कोड सही नहीं है या इसकी अवधि खत्म हो गई है। अपने दुकान मालिक से नया कोड मांगें।"
@@ -270,7 +273,9 @@
     "checkImei": "IMEI जांचें",
     "todaysCollection": "आज का कलेक्शन",
     "viewReports": "रिपोर्ट देखें",
-    "joinRequestsHint": "आवेदकों को देखें और स्टाफ व टीम में रोल दें।"
+    "joinRequestsHint": "आवेदकों को देखें और स्टाफ व टीम में रोल दें।",
+    "todaysVisits": "आज की विज़िट्स",
+    "todaysVisitsWithCount": "आज की विज़िट्स ({count})"
   },
   "more": {
     "title": "अधिक",
@@ -936,6 +941,12 @@
       "enterImeiPlaceholder": "जांच के लिए 15-अंकीय IMEI दर्ज करें..."
     },
     "serialNo": "सीरियल नंबर",
+    "serialShort": "सीरियल",
+    "serialNumberPlaceholder": "उदा. 5CD1234XYZ",
+    "modelNumberLabel": "मॉडल नंबर",
+    "modelNumberPlaceholder": "उदा. CS-NU18YKY5W",
+    "modelNumberHint": "पीछे या साइड के स्टिकर पर लिखा होता है",
+    "addImei2Btn": "IMEI 2 जोड़ें (वैकल्पिक)",
     "checkDigitOk": "चेक डिजिट सही",
     "checkDigitFail": "चेक डिजिट गलत",
     "categoryRequired": "डिवाइस श्रेणी आवश्यक है"
@@ -968,7 +979,31 @@
       "createJob": "नई जॉब शीट",
       "totalEstimate": "अनुमान: {amount}",
       "due": "डिलीवरी: {date}",
-      "unassigned": "अनिर्दिष्ट"
+      "unassigned": "अनिर्दिष्ट",
+      "visitsTodayChip": "आज की विज़िट्स",
+      "visitsChip": "विज़िट्स"
+    },
+    "visit": {
+      "cardTitle": "विज़िट विवरण",
+      "editBtn": "विज़िट बदलें",
+      "editSheetTitle": "विज़िट विवरण बदलें",
+      "openMapsBtn": "मैप्स में खोलें",
+      "callCustomerBtn": "ग्राहक को कॉल करें",
+      "modes": {
+        "walk_in": "दुकान पर",
+        "on_site": "ऑन-साइट विज़िट",
+        "pickup_drop": "पिकअप और ड्रॉप"
+      },
+      "shortMode": {
+        "on_site": "ऑन-साइट",
+        "pickup_drop": "पिकअप"
+      },
+      "slots": {
+        "morning": "सुबह",
+        "afternoon": "दोपहर",
+        "evening": "शाम",
+        "anytime": "किसी भी समय"
+      }
     },
     "detail": {
       "title": "जॉब #{jobNo}",
@@ -1121,8 +1156,38 @@
     "otherBrand": "अन्य ब्रांड",
     "specifyBrandPlaceholder": "ब्रांड का नाम लिखें",
     "deviceModel": "मॉडल",
+    "deviceModelNumber": "मॉडल नंबर",
+    "modelNumberPlaceholder": "उदा. CS-NU18YKY5W",
+    "modelNumberHint": "पीछे या साइड के स्टिकर पर लिखा होता है",
     "deviceColor": "रंग",
     "deviceImei1": "IMEI 1 / सीरियल नंबर",
+    "deviceImei1Only": "IMEI 1",
+    "incompleteRequiredFields": "कृपया सभी आवश्यक जानकारी भरें",
+    "visit": {
+      "serviceTypeLabel": "सेवा का प्रकार",
+      "modes": {
+        "walk_in": "दुकान पर",
+        "on_site": "ऑन-साइट विज़िट",
+        "pickup_drop": "पिकअप और ड्रॉप"
+      },
+      "addressLabel": "विज़िट का पता",
+      "addressPlaceholder": "मकान / दुकान नंबर, गली, लैंडमार्क...",
+      "dateLabel": "विज़िट की तारीख",
+      "todayChip": "आज",
+      "tomorrowChip": "कल",
+      "slotLabel": "समय स्लॉट",
+      "slots": {
+        "morning": "सुबह",
+        "afternoon": "दोपहर",
+        "evening": "शाम",
+        "anytime": "किसी भी समय"
+      },
+      "notesLabel": "विज़िट नोट्स (वैकल्पिक)",
+      "notesPlaceholder": "लैंडमार्क, आने से पहले कॉल करें...",
+      "feeLabel": "विज़िट चार्ज (वैकल्पिक)",
+      "feeHint": "जॉब शीट में विज़िट चार्ज के रूप में जुड़ जाएगा",
+      "defaultFeeLabel": "विज़िट चार्ज"
+    },
     "noImeiRecorded": "कोई IMEI दर्ज नहीं",
     "nonStandardImeiConfirmation": "मैं पुष्टि करता हूँ कि यह गैर-मानक IMEI/सीरियल सही है",
     "stepConditionTitle": "डिवाइस की स्थिति और फ़ोटो",
@@ -1399,7 +1464,12 @@
       "patternInvalid": "पैटर्न में कम से कम 4 बिंदु होने चाहिए",
       "passwordInvalid": "पासवर्ड खाली नहीं हो सकता (अधिकतम 64 अक्षर)",
       "estimateInvalid": "अनुमानित राशि 0 या उससे अधिक होनी चाहिए",
-      "expectedDatePast": "अपेक्षित तिथि बीती हुई नहीं हो सकती"
+      "expectedDatePast": "अपेक्षित तिथि बीती हुई नहीं हो सकती",
+      "visitAddressRequired": "विज़िट का पता आवश्यक है",
+      "visitDateRequired": "विज़िट की तारीख आवश्यक है",
+      "visitDatePast": "विज़िट की तारीख बीती हुई नहीं हो सकती",
+      "visitNotesTooLong": "विज़िट नोट्स 300 अक्षरों से अधिक नहीं हो सकते",
+      "visitFeeMax": "विज़िट चार्ज ₹10,000 से अधिक नहीं हो सकता"
     },
     "colourPlaceholder": "उदा. काला",
     "noActiveCategories": "कोई सक्रिय डिवाइस श्रेणी उपलब्ध नहीं है। सेटिंग्स में श्रेणियाँ चालू करें।"

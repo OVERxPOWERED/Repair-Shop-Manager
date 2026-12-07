@@ -32,12 +32,13 @@ export function IntakeStepCustomer({ errors, onNext }: IntakeStepCustomerProps) 
       id: cust.id,
       name: cust.name,
       phone: cust.phone || "",
+      address: cust.address || "",
     });
     setSearchQuery("");
   };
 
   const handleClearSelection = () => {
-    updateCustomer({ id: undefined, name: "", phone: "" });
+    updateCustomer({ id: undefined, name: "", phone: "", address: "" });
   };
 
   return (

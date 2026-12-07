@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { blobToBase64, formatWhatsAppPhone, openWhatsApp } from "./share";
+import { blobToBase64, buildGoogleMapsUrl, formatWhatsAppPhone, openWhatsApp } from "./share";
 
 describe("Native Share & WhatsApp Helpers", () => {
   describe("formatWhatsAppPhone", () => {
@@ -43,6 +43,17 @@ describe("Native Share & WhatsApp Helpers", () => {
       );
 
       openSpy.mockRestore();
+    });
+  });
+
+  describe("buildGoogleMapsUrl", () => {
+    it("encodes a Hindi address properly into a Google Maps search URL", () => {
+      const addr = "१२३ एमजी रोड, इंदौर, मध्य प्रदेश";
+      const url = buildGoogleMapsUrl(`  ${addr}  `);
+      expect(url).toBe(
+        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}`,
+      );
+      expect(decodeURIComponent(url.split("query=")[1])).toBe(addr);
     });
   });
 });

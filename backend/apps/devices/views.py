@@ -121,10 +121,15 @@ class DeviceViewSet(ShopScopedViewSet):
 
         imei_param = self.request.query_params.get("imei")
         if imei_param:
-            cleaned_imei = re.sub(r"\D", "", imei_param.strip())
-            if cleaned_imei:
+            norm = re.sub(r"[\s\-]", "", imei_param).upper()
+            if norm.isdigit():
                 qs = qs.filter(
-                    identifiers__value__endswith=cleaned_imei,
+                    identifiers__value__endswith=norm,
+                    identifiers__deleted_at__isnull=True,
+                ).distinct()
+            elif len(norm) >= 4:
+                qs = qs.filter(
+                    identifiers__value__icontains=norm,
                     identifiers__deleted_at__isnull=True,
                 ).distinct()
 

@@ -25,3 +25,14 @@ export function formatDateTime(iso: string, locale: Locale): string {
 export function todayIst(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
 }
+
+/** Add calendar days to a YYYY-MM-DD string. */
+export function addDaysYmd(ymd: string, days: number): string {
+  const ms = Date.parse(`${ymd}T00:00:00Z`) + days * 86_400_000;
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+/** Tomorrow's date in IST as YYYY-MM-DD. */
+export function tomorrowIst(): string {
+  return addDaysYmd(todayIst(), 1);
+}
