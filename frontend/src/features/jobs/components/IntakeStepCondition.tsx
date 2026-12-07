@@ -1,35 +1,28 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
+import { useDeviceCategories, chipLabel } from "@/features/devices/categories";
 import { PhotoStrip, JobPhotoItem } from "../PhotoStrip";
 import { useIntakeStore } from "../intake-store";
 
-const TAG_KEYS = [
-  "screen_cracked",
-  "touch_not_working",
-  "display_lines",
-  "back_glass_broken",
-  "body_scratched",
-  "body_dented",
-  "body_bent",
-  "liquid_damage",
-  "camera_lens_cracked",
-  "battery_swollen",
-  "loose_charging_port",
-  "speaker_distorted",
-  "overheating",
-  "missing_screws",
-] as const;
-
 export function IntakeStepCondition() {
   const t = useTranslations("intake");
+  const tRoot = useTranslations();
   const draft = useIntakeStore((s) => s.draft);
   const updateDraft = useIntakeStore((s) => s.updateDraft);
   const addPhoto = useIntakeStore((s) => s.addPhoto);
   const removePhoto = useIntakeStore((s) => s.removePhoto);
+
+  const { data: categories = [] } = useDeviceCategories();
+  const selectedCategory = categories.find((c) => c.code === draft.device.category);
+  const availableTags = useMemo(() => {
+    const categoryTags = selectedCategory?.condition_tags ?? [];
+    const existingSelected = draft.conditionTags || [];
+    return Array.from(new Set([...categoryTags, ...existingSelected]));
+  }, [selectedCategory, draft.conditionTags]);
 
   const toggleTag = (tag: string) => {
     const current = draft.conditionTags || [];
@@ -74,31 +67,33 @@ export function IntakeStepCondition() {
       </div>
 
       {/* Condition Tags Chips */}
-      <div>
-        <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-2">
-          {t("selectConditionChips")}
-        </label>
-        <div className="flex flex-wrap gap-1.5">
-          {TAG_KEYS.map((tag) => {
-            const isSelected = (draft.conditionTags || []).includes(tag);
-            return (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => toggleTag(tag)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
-                  isSelected
-                    ? "bg-sky-50 dark:bg-sky-950/40 border-sky-500 text-sky-700 dark:text-sky-300 shadow-sm"
-                    : "bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:border-neutral-300"
-                }`}
-              >
-                {isSelected && <Check className="w-3.5 h-3.5 text-sky-600" />}
-                {t(`conditionTags.${tag}`)}
-              </button>
-            );
-          })}
+      {availableTags.length > 0 && (
+        <div>
+          <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-2">
+            {t("selectConditionChips")}
+          </label>
+          <div className="flex flex-wrap gap-1.5">
+            {availableTags.map((tag) => {
+              const isSelected = (draft.conditionTags || []).includes(tag);
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => toggleTag(tag)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                    isSelected
+                      ? "bg-sky-50 dark:bg-sky-950/40 border-sky-500 text-sky-700 dark:text-sky-300 shadow-sm"
+                      : "bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:border-neutral-300"
+                  }`}
+                >
+                  {isSelected && <Check className="w-3.5 h-3.5 text-sky-600" />}
+                  {chipLabel(tRoot, "intake.conditionTags", tag)}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Free Text Description */}
       <div>

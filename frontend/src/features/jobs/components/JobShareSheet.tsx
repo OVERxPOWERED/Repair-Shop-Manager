@@ -29,6 +29,12 @@ import {
 } from "@/features/messages/whatsapp";
 import type { Job } from "@/features/jobs/api";
 import { jobReceiptModel } from "@/lib/printer/receipt";
+import {
+  useDeviceCategories,
+  categoryLabel,
+  chipLabel,
+  formatCategoryCode,
+} from "@/features/devices/categories";
 import { printReceipt } from "@/lib/printer/render-canvas";
 import {
   getPrinterService,
@@ -53,7 +59,9 @@ export function JobShareSheet({
   const router = useRouter();
   const tShare = useTranslations("share");
   const tPrinter = useTranslations("printer");
+  const tRoot = useTranslations();
   const canSeePhone = usePermission("customers.see_phone");
+  const { data: categories = [] } = useDeviceCategories();
   const [selectedSize, setSelectedSize] = useState<"a4" | "a5">("a4");
   const [isSharingPdf, setIsSharingPdf] = useState(false);
   const [thermalWidth, setThermalWidth] = useState<58 | 80>(58);
@@ -129,7 +137,17 @@ export function JobShareSheet({
   const handlePrintThermal = async () => {
     setIsPrintingThermal(true);
     try {
-      const model = jobReceiptModel(job, { name: shopName });
+      const catObj = categories.find((c) => c.code === job.device.category);
+      const resolvedCategory = catObj
+        ? categoryLabel(tRoot, catObj)
+        : formatCategoryCode(job.device.category);
+      const resolvedTags = (job.condition_tags || []).map((tag) =>
+        chipLabel(tRoot, "intake.conditionTags", tag),
+      );
+      const model = jobReceiptModel(job, { name: shopName }, undefined, {
+        categoryLabel: resolvedCategory,
+        conditionTagLabels: resolvedTags,
+      });
       if (isNative() || getPrinterService().isConnected()) {
         await printReceipt(model, { paperWidth: thermalWidth });
         toast.success(tPrinter("printSuccess"));

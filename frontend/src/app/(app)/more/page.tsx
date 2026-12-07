@@ -25,10 +25,11 @@ import {
   FileSpreadsheet,
   Wrench,
   Tag,
+  Layers,
   PackageCheck,
   MessageSquare,
 } from "lucide-react";
-import { useAuthStore, useCurrentShop } from "@/lib/auth/store";
+import { useAuthStore, useCurrentShop, usePermission } from "@/lib/auth/store";
 import { useLocaleStore } from "@/i18n/store";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 import { api, ApiError } from "@/lib/api/client";
@@ -70,6 +71,7 @@ export default function MorePage() {
 
   const { user, signOut } = useAuthStore();
   const currentShop = useCurrentShop();
+  const canEditSettings = usePermission("shop.settings");
   const { locale, setLocale } = useLocaleStore();
 
   const [languageDialogOpen, setLanguageDialogOpen] = useState(false);
@@ -401,6 +403,27 @@ export default function MorePage() {
               <ChevronRight className="w-4 h-4 text-neutral-400" />
             </div>
           </button>
+
+          {canEditSettings && (
+            <button
+              type="button"
+              onClick={() => router.push("/more/settings/categories/")}
+              className="w-full flex items-center justify-between p-3.5 hover:bg-neutral-50 active:bg-neutral-100 transition-colors text-left"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-700">
+                  <Layers className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-neutral-900">{t("deviceCategories")}</p>
+                  <p className="text-[11px] text-neutral-500">{t("deviceCategoriesSubtitle")}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <ChevronRight className="w-4 h-4 text-neutral-400" />
+              </div>
+            </button>
+          )}
 
           <button
             type="button"

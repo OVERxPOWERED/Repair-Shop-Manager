@@ -4,14 +4,11 @@ import React from "react";
 import { useTranslations } from "next-intl";
 import {
   User,
-  Smartphone,
   Activity,
   Layers,
   Wrench,
   DollarSign,
-  UserCheck,
   Edit2,
-  Lock,
   Camera,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,13 +16,20 @@ import { formatPaise } from "@/lib/format/money";
 import { formatDate } from "@/lib/format/date";
 import { useLocaleStore } from "@/i18n/store";
 import { useAssignableStaff } from "@/features/staff/api";
+import { useDeviceCategories, chipLabel, categoryIcon, categoryLabel, formatCategoryCode } from "@/features/devices/categories";
 import { useIntakeStore } from "../intake-store";
 
 export function IntakeStepConfirmation() {
   const t = useTranslations("intake");
+  const tRoot = useTranslations();
   const locale = useLocaleStore((s) => s.locale);
   const draft = useIntakeStore((s) => s.draft);
   const setStep = useIntakeStore((s) => s.setStep);
+
+  const { data: categories = [] } = useDeviceCategories();
+  const selectedCategory = categories.find((c) => c.code === draft.device.category);
+  const supportsLock = selectedCategory ? selectedCategory.supports_lock : false;
+  const DeviceIcon = categoryIcon(selectedCategory?.icon);
 
   const { data: staffList = [] } = useAssignableStaff();
   const assignedStaff = staffList.find((m) => m.id === draft.assignedToId);
@@ -75,10 +79,15 @@ export function IntakeStepConfirmation() {
         <div className="p-3.5 bg-neutral-50 dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 flex items-start justify-between">
           <div className="flex gap-3">
             <div className="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-950 flex items-center justify-center text-indigo-600 mt-0.5">
-              <Smartphone className="w-4 h-4" />
+              <DeviceIcon className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-neutral-500">{t("device")}</p>
+              <p className="text-xs font-semibold text-neutral-500">
+                {t("device")} •{" "}
+                {selectedCategory
+                  ? categoryLabel(tRoot, selectedCategory)
+                  : formatCategoryCode(draft.device.category)}
+              </p>
               <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
                 {draft.device.brandText ? `${draft.device.brandText} ` : ""}
                 {draft.device.model}
@@ -113,10 +122,12 @@ export function IntakeStepConfirmation() {
               <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
                 {draft.faultDescription}
               </p>
-              <p className="text-xs text-neutral-600 dark:text-neutral-400 capitalize mt-0.5">
-                {t("lock")}: {t(`lockTypes.${draft.lockType}`)}
-                {draft.lockType !== "none" && draft.lockValue ? ` (${t("configured")})` : ""}
-              </p>
+              {supportsLock && (
+                <p className="text-xs text-neutral-600 dark:text-neutral-400 capitalize mt-0.5">
+                  {t("lock")}: {t(`lockTypes.${draft.lockType}`)}
+                  {draft.lockType !== "none" && draft.lockValue ? ` (${t("configured")})` : ""}
+                </p>
+              )}
               {draft.internalNote && (
                 <p className="text-xs text-neutral-500 italic mt-0.5">
                   Note: {draft.internalNote}
@@ -145,7 +156,7 @@ export function IntakeStepConfirmation() {
               <p className="text-xs font-semibold text-neutral-500">{t("conditionAndPhotos")}</p>
               {draft.conditionTags.length > 0 ? (
                 <p className="text-xs font-medium text-neutral-900 dark:text-neutral-100 mt-0.5">
-                  {draft.conditionTags.map((tag) => t(`conditionTags.${tag}`)).join(", ")}
+                  {draft.conditionTags.map((tag) => chipLabel(tRoot, "intake.conditionTags", tag)).join(", ")}
                 </p>
               ) : (
                 <p className="text-xs text-neutral-400">{t("noneRecorded")}</p>

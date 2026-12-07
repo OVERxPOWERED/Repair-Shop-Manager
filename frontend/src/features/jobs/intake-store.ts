@@ -56,7 +56,7 @@ export function createEmptyDraft(): IntakeDraft {
     step: 0,
     customer: { name: "", phone: "" },
     device: {
-      category: "mobile",
+      category: "",
       model: "",
       color: "",
       identifiers: [],

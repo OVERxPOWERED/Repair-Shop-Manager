@@ -11,6 +11,12 @@ import { useInvoice } from "@/features/invoices/api";
 import { useCurrentShopDetails, useJobPayments } from "@/features/billing/api";
 import { Button } from "@/components/ui/button";
 import {
+  useDeviceCategories,
+  categoryLabel,
+  chipLabel,
+  formatCategoryCode,
+} from "@/features/devices/categories";
+import {
   jobReceiptModel,
   invoiceReceiptModel,
   paymentReceiptModel,
@@ -21,6 +27,7 @@ import {
 function ReceiptPrintContent() {
   const router = useRouter();
   const t = useTranslations("printer");
+  const tRoot = useTranslations();
   const searchParams = useSearchParams();
   const type = searchParams.get("type") || "test";
   const id = searchParams.get("id");
@@ -36,12 +43,23 @@ function ReceiptPrintContent() {
     type === "payment" ? (jobId || undefined) : undefined
   );
   const { data: currentShop } = useCurrentShopDetails();
+  const { data: categories = [] } = useDeviceCategories();
 
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
 
   let model: ReceiptModel | null = null;
   if (type === "job" && job) {
-    model = jobReceiptModel(job, currentShop);
+    const catObj = categories.find((c) => c.code === job.device.category);
+    const resolvedCategory = catObj
+      ? categoryLabel(tRoot, catObj)
+      : formatCategoryCode(job.device.category);
+    const resolvedTags = (job.condition_tags || []).map((tag) =>
+      chipLabel(tRoot, "intake.conditionTags", tag),
+    );
+    model = jobReceiptModel(job, currentShop, undefined, {
+      categoryLabel: resolvedCategory,
+      conditionTagLabels: resolvedTags,
+    });
   } else if (type === "invoice" && invoice) {
     model = invoiceReceiptModel(invoice, currentShop);
   } else if (type === "payment" && job) {

@@ -14,7 +14,7 @@ export type DeviceIdentifier = {
 export type Device = {
   id: string;
   customer_id: string;
-  category: "mobile" | "laptop" | "tv" | "appliance" | "other";
+  category: string;
   brand_id?: string | null;
   brand_name?: string;
   brand_text?: string;
@@ -29,7 +29,7 @@ export type Device = {
 
 export type DeviceInput = {
   customer_id: string;
-  category: "mobile" | "laptop" | "tv" | "appliance" | "other";
+  category: string;
   brand_id?: string | null;
   brand_text?: string;
   model: string;

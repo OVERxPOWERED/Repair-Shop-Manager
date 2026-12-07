@@ -9,7 +9,7 @@ export const deviceIdentifierSchema = z.object({
 });
 
 export const deviceFormSchema = z.object({
-  category: z.enum(["mobile", "laptop", "tv", "appliance", "other"]).default("mobile"),
+  category: z.string().trim().min(1, "Category is required"),
   brand_id: z.string().nullable().optional(),
   brand_text: z.string().trim().optional(),
   model: z.string().trim().min(1, "Model is required"),

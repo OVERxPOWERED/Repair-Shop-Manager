@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Lock, Eye, EyeOff, Plus } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+import { useDeviceCategories, chipLabel } from "@/features/devices/categories";
 import { PatternInput } from "./PatternInput";
 import { useIntakeStore } from "../intake-store";
 
@@ -13,27 +14,28 @@ interface IntakeStepProblemProps {
   onNext?: () => void;
 }
 
-const FAULT_CHIPS = [
-  "display",
-  "battery",
-  "charging",
-  "speaker_mic",
-  "camera",
-  "software",
-  "water_damage",
-  "no_power",
-] as const;
-
 export function IntakeStepProblem({ errors, onNext }: IntakeStepProblemProps) {
   const t = useTranslations("intake");
+  const tRoot = useTranslations();
   const draft = useIntakeStore((s) => s.draft);
   const updateDraft = useIntakeStore((s) => s.updateDraft);
+
+  const { data: categories = [] } = useDeviceCategories();
+  const selectedCategory = categories.find((c) => c.code === draft.device.category);
+  const faultChips = selectedCategory?.fault_chips ?? [];
+  const supportsLock = selectedCategory ? selectedCategory.supports_lock : false;
 
   const [showPassword, setShowPassword] = useState(false);
   const patternRef = React.useRef<HTMLDivElement>(null);
 
-  const handleChipClick = (chipKey: string) => {
-    const chipText = t(`faultChips.${chipKey}`);
+  useEffect(() => {
+    if (selectedCategory && !selectedCategory.supports_lock && draft.lockType !== "none") {
+      updateDraft({ lockType: "none", lockValue: "" });
+    }
+  }, [selectedCategory, draft.lockType, updateDraft]);
+
+  const handleChipClick = (chipValue: string) => {
+    const chipText = chipLabel(tRoot, "intake.faultChips", chipValue);
     const current = (draft.faultDescription || "").trim();
     if (!current) {
       updateDraft({ faultDescription: chipText });
@@ -63,24 +65,26 @@ export function IntakeStepProblem({ errors, onNext }: IntakeStepProblemProps) {
       </div>
 
       {/* Fault Chips */}
-      <div>
-        <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1.5">
-          {t("commonFaults")}
-        </label>
-        <div className="flex flex-wrap gap-1.5">
-          {FAULT_CHIPS.map((chip) => (
-            <button
-              key={chip}
-              type="button"
-              onClick={() => handleChipClick(chip)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 hover:bg-neutral-50 transition-all"
-            >
-              <Plus className="w-3.5 h-3.5 text-neutral-400" />
-              {t(`faultChips.${chip}`)}
-            </button>
-          ))}
+      {faultChips.length > 0 && (
+        <div>
+          <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1.5">
+            {t("commonFaults")}
+          </label>
+          <div className="flex flex-wrap gap-1.5">
+            {faultChips.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => handleChipClick(chip)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 hover:bg-neutral-50 transition-all"
+              >
+                <Plus className="w-3.5 h-3.5 text-neutral-400" />
+                {chipLabel(tRoot, "intake.faultChips", chip)}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Fault Description */}
       <div>
@@ -104,6 +108,7 @@ export function IntakeStepProblem({ errors, onNext }: IntakeStepProblemProps) {
       </div>
 
       {/* Lock Type Selector */}
+      {supportsLock && (
       <div className="space-y-3 pt-2">
         <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5">
           <Lock className="w-3.5 h-3.5 text-neutral-500" />
@@ -196,6 +201,7 @@ export function IntakeStepProblem({ errors, onNext }: IntakeStepProblemProps) {
           </div>
         )}
       </div>
+      )}
 
       {/* Internal Note */}
       <div className="pt-2">

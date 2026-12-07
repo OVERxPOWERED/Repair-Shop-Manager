@@ -79,17 +79,37 @@ describe("deviceStepSchema", () => {
   it("accepts existing device with ID", () => {
     const res = deviceStepSchema.safeParse({
       id: "b0000000-0000-0000-0000-000000000001",
-      category: "mobile",
-      model: "Galaxy S21",
+      category: "water_purifier",
+      model: "Kent Grand+",
     });
     expect(res.success).toBe(true);
   });
 
+  it("accepts any non-empty category string including custom and Devanagari codes", () => {
+    for (const cat of ["ac", "washing_machine", "custom_drone", "मिक्सर ग्राइंडर"]) {
+      const res = deviceStepSchema.safeParse({
+        category: cat,
+        brandText: "Custom Brand",
+        model: "X100",
+        identifiers: [],
+      });
+      expect(res.success).toBe(true);
+    }
+
+    const emptyCat = deviceStepSchema.safeParse({
+      category: "",
+      brandText: "Custom Brand",
+      model: "X100",
+      identifiers: [],
+    });
+    expect(emptyCat.success).toBe(false);
+  });
+
   it("accepts new device with brandId and valid Luhn IMEI", () => {
     const res = deviceStepSchema.safeParse({
-      category: "mobile",
+      category: "tablet",
       brandId: "c0000000-0000-0000-0000-000000000001",
-      model: "iPhone 13",
+      model: "iPad Air",
       identifiers: [
         { type: "imei1", value: "356938035643809", confirmInvalid: false },
       ],
@@ -99,7 +119,7 @@ describe("deviceStepSchema", () => {
 
   it("accepts new device with brandText fallback", () => {
     const res = deviceStepSchema.safeParse({
-      category: "mobile",
+      category: "smartwatch",
       brandText: "Custom Brand",
       model: "X100",
       identifiers: [],
@@ -109,8 +129,8 @@ describe("deviceStepSchema", () => {
 
   it("rejects new device without brandId or brandText", () => {
     const res = deviceStepSchema.safeParse({
-      category: "mobile",
-      model: "iPhone 13",
+      category: "desktop",
+      model: "OptiPlex 7090",
       identifiers: [],
     });
     expect(res.success).toBe(false);
@@ -118,9 +138,9 @@ describe("deviceStepSchema", () => {
 
   it("rejects invalid Luhn IMEI unless overridden", () => {
     const invalidRes = deviceStepSchema.safeParse({
-      category: "mobile",
+      category: "tablet",
       brandText: "Apple",
-      model: "iPhone 13",
+      model: "iPad Pro",
       identifiers: [
         { type: "imei1", value: "356938035643800", confirmInvalid: false },
       ],
@@ -128,9 +148,9 @@ describe("deviceStepSchema", () => {
     expect(invalidRes.success).toBe(false);
 
     const overrideRes = deviceStepSchema.safeParse({
-      category: "mobile",
+      category: "tablet",
       brandText: "Apple",
-      model: "iPhone 13",
+      model: "iPad Pro",
       identifiers: [
         { type: "imei1", value: "356938035643800", confirmInvalid: true },
       ],

@@ -1,14 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Smartphone, Laptop, Tv, Sparkles, Check, AlertTriangle, Plus, CheckCircle2 } from "lucide-react";
+import { Plus, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useBrands, useDevices, Device as ExistingDevice } from "@/features/devices/api";
+import {
+  useDeviceCategories,
+  categoryLabel,
+  categoryIcon,
+  formatCategoryCode,
+  type DeviceCategory,
+} from "@/features/devices/categories";
 import { ImeiCaptureField } from "@/features/devices/ImeiCaptureField";
-import { isValidIMEI } from "@/lib/validation/imei";
 import { useIntakeStore } from "../intake-store";
 
 interface IntakeStepDeviceProps {
@@ -16,30 +21,73 @@ interface IntakeStepDeviceProps {
   onNext?: () => void;
 }
 
-const CATEGORIES = [
-  { id: "mobile", icon: Smartphone },
-  { id: "laptop", icon: Laptop },
-  { id: "tv", icon: Tv },
-  { id: "other", icon: Sparkles },
-] as const;
-
 export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
   const t = useTranslations("intake");
+  const tRoot = useTranslations();
   const draft = useIntakeStore((s) => s.draft);
   const updateDevice = useIntakeStore((s) => s.updateDevice);
+  const updateDraft = useIntakeStore((s) => s.updateDraft);
   const modelInputRef = React.useRef<HTMLInputElement>(null);
   const colorInputRef = React.useRef<HTMLInputElement>(null);
 
-  const { data: customerDevices, isPending: isLoadingDevices } = useDevices(
-    draft.customer.id
-  );
+  const { data: activeCategories = [], isPending: isLoadingCategories } = useDeviceCategories({
+    activeOnly: true,
+  });
+  const { data: allCategories = [] } = useDeviceCategories();
+
+  const { data: customerDevices } = useDevices(draft.customer.id);
 
   const [isAddingNew, setIsAddingNew] = useState(() => !draft.device.id);
   const [customBrand, setCustomBrand] = useState(Boolean(draft.device.brandText && !draft.device.brandId));
 
-  const { data: brands = [], isPending: isLoadingBrands } = useBrands(
-    draft.device.category
-  );
+  const { data: brands = [] } = useBrands(draft.device.category || undefined);
+
+  // Default to the first active category when none is selected yet
+  useEffect(() => {
+    if (!draft.device.category && activeCategories.length > 0) {
+      updateDevice({ category: activeCategories[0].code });
+    }
+  }, [draft.device.category, activeCategories, updateDevice]);
+
+  const pickerCategories = useMemo(() => {
+    if (!draft.device.category) return activeCategories;
+    if (activeCategories.some((c) => c.code === draft.device.category)) {
+      return activeCategories;
+    }
+    const inactiveFromAll = allCategories.find((c) => c.code === draft.device.category);
+    const fallback: DeviceCategory = inactiveFromAll ?? {
+      id: draft.device.category,
+      code: draft.device.category,
+      name: formatCategoryCode(draft.device.category),
+      is_system: false,
+      is_active: false,
+      sort_order: 999,
+      icon: "wrench",
+      identifier_types: ["serial", "model_no"],
+      supports_lock: false,
+      fault_chips: [],
+      condition_tags: [],
+      default_warranty_days: 30,
+      version: 1,
+      created_at: "",
+      updated_at: "",
+    };
+    return [fallback, ...activeCategories];
+  }, [activeCategories, allCategories, draft.device.category]);
+
+  const lookupCategory = (code: string) =>
+    allCategories.find((c) => c.code === code) ?? activeCategories.find((c) => c.code === code);
+
+  const resetLockIfUnsupported = (cat?: DeviceCategory) => {
+    if (cat && !cat.supports_lock && draft.lockType !== "none") {
+      updateDraft({ lockType: "none", lockValue: "" });
+    }
+  };
+
+  const handleSelectCategory = (cat: DeviceCategory) => {
+    updateDevice({ category: cat.code, brandId: undefined, brandText: "" });
+    resetLockIfUnsupported(cat);
+  };
 
   const handleSelectExistingDevice = (dev: ExistingDevice) => {
     updateDevice({
@@ -56,19 +104,23 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
         confirmInvalid: ident.confirm_invalid,
       })),
     });
+    resetLockIfUnsupported(lookupCategory(dev.category));
     setIsAddingNew(false);
   };
 
   const handleStartAddNew = () => {
+    const firstActive = activeCategories[0];
+    const nextCategory = firstActive?.code || draft.device.category || "";
     updateDevice({
       id: undefined,
-      category: draft.device.category || "mobile",
+      category: nextCategory,
       brandId: undefined,
       brandText: "",
       model: "",
       color: "",
       identifiers: [],
     });
+    resetLockIfUnsupported(lookupCategory(nextCategory));
     setIsAddingNew(true);
   };
 
@@ -118,33 +170,41 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
       </div>
 
       {/* Selected Existing Device Card */}
-      {draft.device.id && !isAddingNew ? (
-        <div className="p-4 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 rounded-2xl flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-sky-100 dark:bg-sky-900/60 flex items-center justify-center text-sky-600 dark:text-sky-400">
-              <Smartphone className="w-5 h-5" />
+      {draft.device.id && !isAddingNew ? (() => {
+        const selectedCat = lookupCategory(draft.device.category);
+        const SelectedIcon = categoryIcon(selectedCat?.icon);
+        return (
+          <div className="p-4 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 rounded-2xl flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-sky-100 dark:bg-sky-900/60 flex items-center justify-center text-sky-600 dark:text-sky-400">
+                <SelectedIcon className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                  {draft.device.brandText ? `${draft.device.brandText} ` : ""}
+                  {draft.device.model}
+                </p>
+                <p className="text-xs text-neutral-500 font-mono">
+                  {primaryImei?.value
+                    ? `IMEI: ${primaryImei.value}`
+                    : selectedCat
+                      ? categoryLabel(tRoot, selectedCat)
+                      : formatCategoryCode(draft.device.category)}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
-                {draft.device.brandText ? `${draft.device.brandText} ` : ""}
-                {draft.device.model}
-              </p>
-              <p className="text-xs text-neutral-500 font-mono">
-                {primaryImei?.value ? `IMEI: ${primaryImei.value}` : t("noImeiRecorded")}
-              </p>
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleStartAddNew}
+              className="h-8 text-xs font-medium"
+            >
+              {t("changeDevice")}
+            </Button>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleStartAddNew}
-            className="h-8 text-xs font-medium"
-          >
-            {t("changeDevice")}
-          </Button>
-        </div>
-      ) : null}
+        );
+      })() : null}
 
       {/* Existing Devices Picker for returning customer */}
       {draft.customer.id && customerDevices && customerDevices.length > 0 && !draft.device.id ? (
@@ -167,6 +227,11 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
           <div className="grid grid-cols-1 gap-2 max-h-56 overflow-y-auto">
             {customerDevices.map((dev) => {
               const imei = dev.identifiers.find((i) => i.type === "imei1")?.value;
+              const devCat = lookupCategory(dev.category);
+              const DevIcon = categoryIcon(devCat?.icon);
+              const devCatLabel = devCat
+                ? categoryLabel(tRoot, devCat)
+                : formatCategoryCode(dev.category);
               return (
                 <button
                   key={dev.id}
@@ -176,15 +241,19 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-600 dark:text-neutral-300">
-                      <Smartphone className="w-4 h-4" />
+                      <DevIcon className="w-4 h-4" />
                     </div>
                     <div>
                       <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
                         {dev.brand_name ? `${dev.brand_name} ` : ""}
                         {dev.model}
                       </p>
-                      <p className="text-xs text-neutral-500 font-mono">
-                        {imei ? `IMEI: ${imei}` : dev.category}
+                      <p className="text-xs text-neutral-500">
+                        {imei ? (
+                          <span className="font-mono">{devCatLabel} • IMEI: {imei}</span>
+                        ) : (
+                          devCatLabel
+                        )}
                       </p>
                     </div>
                   </div>
@@ -215,27 +284,40 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
             <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1.5">
               {t("deviceCategory")} *
             </label>
-            <div className="grid grid-cols-4 gap-2">
-              {CATEGORIES.map((cat) => {
-                const isSelected = draft.device.category === cat.id;
-                const Icon = cat.icon;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => updateDevice({ category: cat.id, brandId: undefined })}
-                    className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border text-xs font-semibold transition-all ${
-                      isSelected
-                        ? "border-sky-500 bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 shadow-sm"
-                        : "border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50"
-                    }`}
-                  >
-                    <Icon className="w-5 h-5 mb-1" />
-                    <span className="capitalize">{t(`categories.${cat.id}`)}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {isLoadingCategories && pickerCategories.length === 0 ? (
+              <div className="flex items-center gap-2 py-3 text-xs text-neutral-500">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>{tRoot("common.loading")}</span>
+              </div>
+            ) : pickerCategories.length === 0 ? (
+              <p className="text-xs text-neutral-500 py-2">{t("noActiveCategories")}</p>
+            ) : (
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                {pickerCategories.map((cat) => {
+                  const isSelected = draft.device.category === cat.code;
+                  const Icon = categoryIcon(cat.icon);
+                  const label = categoryLabel(tRoot, cat);
+                  return (
+                    <button
+                      key={cat.code}
+                      type="button"
+                      onClick={() => handleSelectCategory(cat)}
+                      className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border text-xs font-semibold transition-all min-w-0 ${
+                        isSelected
+                          ? "border-sky-500 bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 shadow-sm"
+                          : "border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50"
+                      }`}
+                    >
+                      <Icon className="w-5 h-5 mb-1 shrink-0" />
+                      <span className="truncate w-full text-center text-[11px]">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {errors?.category && (
+              <p className="text-xs text-red-500 font-medium mt-1">{errors.category}</p>
+            )}
           </div>
 
           {/* Brand Selection */}

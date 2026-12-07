@@ -64,6 +64,13 @@ import { formatDate, formatDateTime } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { usePermission } from "@/lib/auth/store";
 import { useLocaleStore } from "@/i18n/store";
+import {
+  useDeviceCategories,
+  categoryLabel,
+  chipLabel,
+  categoryIcon,
+  formatCategoryCode,
+} from "@/features/devices/categories";
 
 function JobDetailContent() {
   const t = useTranslations("jobs");
@@ -72,7 +79,9 @@ function JobDetailContent() {
   const tBilling = useTranslations("billing");
   const tInvoices = useTranslations("invoices");
   const tShare = useTranslations("share");
+  const tRoot = useTranslations();
   const router = useRouter();
+  const { data: categories = [] } = useDeviceCategories();
   const searchParams = useSearchParams();
   const locale = useLocaleStore((s) => s.locale);
 
@@ -417,25 +426,32 @@ function JobDetailContent() {
       </div>
 
       {/* 3. Device & Identifiers Section */}
-      <div className="rounded-2xl border border-neutral-200/90 dark:border-border bg-white dark:bg-card p-4 shadow-sm mb-3 space-y-3">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1.5">
-          <Smartphone className="w-3.5 h-3.5 text-sky-500" />
-          <span>{t("detail.deviceTitle")}</span>
-        </h2>
+      {(() => {
+        const deviceCategoryObj = categories.find((c) => c.code === job.device.category);
+        const DeviceCatIcon = categoryIcon(deviceCategoryObj?.icon);
+        const deviceCategoryText = deviceCategoryObj
+          ? categoryLabel(tRoot, deviceCategoryObj)
+          : formatCategoryCode(job.device.category);
+        return (
+          <div className="rounded-2xl border border-neutral-200/90 dark:border-border bg-white dark:bg-card p-4 shadow-sm mb-3 space-y-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1.5">
+              <DeviceCatIcon className="w-3.5 h-3.5 text-sky-500" />
+              <span>{t("detail.deviceTitle")}</span>
+            </h2>
 
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <div>
-            <span className="text-neutral-400">Brand / Model:</span>
-            <p className="font-semibold text-neutral-900 dark:text-neutral-100">
-              {job.device.brand_name} {job.device.model}
-            </p>
-          </div>
-          <div>
-            <span className="text-neutral-400">Category:</span>
-            <p className="font-semibold text-neutral-900 dark:text-neutral-100 capitalize">
-              {job.device.category}
-            </p>
-          </div>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span className="text-neutral-400">Brand / Model:</span>
+                <p className="font-semibold text-neutral-900 dark:text-neutral-100">
+                  {job.device.brand_name} {job.device.model}
+                </p>
+              </div>
+              <div>
+                <span className="text-neutral-400">Category:</span>
+                <p className="font-semibold text-neutral-900 dark:text-neutral-100">
+                  {deviceCategoryText}
+                </p>
+              </div>
           {job.device.color && (
             <div>
               <span className="text-neutral-400">Color:</span>
@@ -486,6 +502,8 @@ function JobDetailContent() {
           </div>
         )}
       </div>
+        );
+      })()}
 
       {/* 4. Problem & Physical Condition */}
       <div className="rounded-2xl border border-neutral-200/90 dark:border-border bg-white dark:bg-card p-4 shadow-sm mb-3 space-y-3">
@@ -517,7 +535,7 @@ function JobDetailContent() {
                 key={idx}
                 className="px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-[11px]"
               >
-                {tag}
+                {chipLabel(tRoot, "intake.conditionTags", tag)}
               </span>
             ))}
           </div>

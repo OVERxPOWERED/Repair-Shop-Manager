@@ -44,10 +44,16 @@ export interface ShopReceiptInfo {
   upi_id?: string | null;
 }
 
+export interface JobReceiptOptions {
+  categoryLabel?: string;
+  conditionTagLabels?: string[];
+}
+
 export function jobReceiptModel(
   job: Job,
   shop?: ShopReceiptInfo | null,
   labels?: Record<string, string>,
+  options?: JobReceiptOptions,
 ): ReceiptModel {
   const shopName = shop?.name || "Repair Shop";
   const shopAddress = [shop?.address_line1, shop?.city, shop?.pincode].filter(Boolean).join(", ");
@@ -66,9 +72,12 @@ export function jobReceiptModel(
   const balancePaise =
     job.balance_paise ?? Math.max(0, (job.total_paise && job.total_paise > 0 ? job.total_paise : estimatePaise) - paidPaise);
 
+  const categoryText = options?.categoryLabel || job.device.category.replace(/_/g, " ");
+
   const lines: ReceiptLine[] = [
     { left: "DEVICE DETAILS", bold: true },
     { left: "Device:", right: deviceName },
+    { left: "Category:", right: categoryText },
   ];
 
   if (primaryImei) {
@@ -83,6 +92,15 @@ export function jobReceiptModel(
 
   if (job.device_condition) {
     lines.push({ left: "Condition:", right: job.device_condition });
+  }
+
+  if (job.condition_tags && job.condition_tags.length > 0) {
+    const tagList = (
+      options?.conditionTagLabels && options.conditionTagLabels.length > 0
+        ? options.conditionTagLabels
+        : job.condition_tags
+    ).join(", ");
+    lines.push({ left: "Condition Tags:", right: tagList });
   }
 
   if (job.accessories && job.accessories.length > 0) {

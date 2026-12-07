@@ -35,10 +35,10 @@ describe("Receipt Models & Builders", () => {
     },
     device: {
       id: "dev-1",
-      category: "mobile",
-      brand_name: "OnePlus",
-      model: "9 Pro",
-      color: "Stellar Black",
+      category: "washing_machine",
+      brand_name: "LG",
+      model: "Front Load 7kg",
+      color: "Silver",
       identifiers: [
         { type: "imei1", value: "867823049182341", is_valid_luhn: true },
         { type: "serial", value: "SN9872134" },
@@ -50,7 +50,7 @@ describe("Receipt Models & Builders", () => {
     source: "walk_in",
     fault_description: "Display glass cracked, touch working",
     device_condition: "Minor scratches on bezel",
-    condition_tags: ["scratched_screen", "dented_corner"],
+    condition_tags: ["body_dented", "rust_on_body"],
     lock_type: "pin",
     is_locked: false,
     estimate_paise: 450000,
@@ -79,15 +79,27 @@ describe("Receipt Models & Builders", () => {
       expect(model.header.customerPhone).toBe("+919876543210");
 
       const textDump = JSON.stringify(model.lines);
-      expect(textDump).toContain("OnePlus 9 Pro");
+      expect(textDump).toContain("LG Front Load 7kg");
+      expect(textDump).toContain("washing machine");
       expect(textDump).toContain("867823049182341");
       expect(textDump).toContain("Display glass cracked");
+      expect(textDump).toContain("body_dented, rust_on_body");
       expect(textDump).toContain("SIM Tray");
       expect(textDump).toContain("₹4,500.00");
       expect(textDump).toContain("₹1,000.00");
       expect(textDump).toContain("₹3,500.00");
 
       expect(model.qr?.data).toBe("https://track.fixpro.in/t/track-tok-rajesh-1042/");
+    });
+
+    it("uses provided translated categoryLabel and conditionTagLabels", () => {
+      const model = jobReceiptModel(mockJob, mockShop, undefined, {
+        categoryLabel: "वॉशिंग मशीन",
+        conditionTagLabels: ["बॉडी में डेंट", "बॉडी पर जंग"],
+      });
+      const textDump = JSON.stringify(model.lines);
+      expect(textDump).toContain("वॉशिंग मशीन");
+      expect(textDump).toContain("बॉडी में डेंट, बॉडी पर जंग");
     });
 
     it("STRICT SECURITY: never includes lock values (PIN/pattern/password)", () => {

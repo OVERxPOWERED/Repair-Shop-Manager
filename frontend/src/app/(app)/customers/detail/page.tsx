@@ -17,10 +17,6 @@ import {
   Trash2,
   Lock,
   Clock,
-  Laptop,
-  Tv,
-  Wrench,
-  Box,
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
@@ -32,6 +28,12 @@ import { CustomerFormSheet } from "@/features/customers/CustomerFormSheet";
 import { DeviceFormSheet } from "@/features/devices/DeviceFormSheet";
 import { useCustomer, useDeleteCustomer } from "@/features/customers/api";
 import { useDevices, type Device } from "@/features/devices/api";
+import {
+  useDeviceCategories,
+  categoryLabel,
+  categoryIcon,
+  formatCategoryCode,
+} from "@/features/devices/categories";
 import { useJobs } from "@/features/jobs/api";
 import { JobCard } from "@/features/jobs/components/JobCard";
 import { toast } from "sonner";
@@ -40,12 +42,14 @@ function CustomerDetailContent() {
   const t = useTranslations("customers");
   const tDevices = useTranslations("devices");
   const tCommon = useTranslations("common");
+  const tRoot = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
   const customerId = searchParams.get("id");
 
   const { data: customer, isLoading, isError, error, refetch } = useCustomer(customerId);
   const { data: devices = [], isLoading: isLoadingDevices, refetch: refetchDevices } = useDevices(customerId);
+  const { data: categories = [] } = useDeviceCategories();
   const { data: customerJobsData, isLoading: isLoadingJobs } = useJobs(
     customerId ? { customer: customerId } : undefined
   );
@@ -86,21 +90,6 @@ function CustomerDetailContent() {
       router.replace("/customers/");
     } catch {
       toast.error(tCommon("errors.generic"));
-    }
-  };
-
-  const getCategoryIcon = (category: string) => {
-    switch (category) {
-      case "laptop":
-        return Laptop;
-      case "tv":
-        return Tv;
-      case "appliance":
-        return Wrench;
-      case "other":
-        return Box;
-      default:
-        return Smartphone;
     }
   };
 
@@ -259,7 +248,11 @@ function CustomerDetailContent() {
           ) : (
             <div className="space-y-2 pt-1">
               {devices.map((dev) => {
-                const CategoryIcon = getCategoryIcon(dev.category);
+                const devCat = categories.find((c) => c.code === dev.category);
+                const CategoryIcon = categoryIcon(devCat?.icon);
+                const devCategoryLabel = devCat
+                  ? categoryLabel(tRoot, devCat)
+                  : formatCategoryCode(dev.category);
                 return (
                   <div
                     key={dev.id}
@@ -274,9 +267,10 @@ function CustomerDetailContent() {
                           {dev.brand_name || dev.brand_text ? `${dev.brand_name || dev.brand_text} ` : ""}
                           {dev.model}
                         </p>
-                        {dev.color && (
-                          <p className="text-xs text-muted-foreground">Color: {dev.color}</p>
-                        )}
+                        <p className="text-xs text-muted-foreground">
+                          {devCategoryLabel}
+                          {dev.color ? ` • ${dev.color}` : ""}
+                        </p>
                         {dev.identifiers && dev.identifiers.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 pt-0.5">
                             {dev.identifiers.map((ident, idx) => (

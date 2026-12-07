@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -12,7 +12,6 @@ import {
   AlertCircle,
   AlertTriangle,
   Tag,
-  Check,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -38,6 +37,7 @@ import {
 } from "@/components/ui/select";
 import { usePermission } from "@/lib/auth/store";
 import { ApiError } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/errors";
 import {
   useBrands,
   useCreateBrand,
@@ -45,24 +45,25 @@ import {
   useDeleteBrand,
   type ShopBrand,
 } from "@/features/settings/api";
-
-const CATEGORY_KEYS = [
-  "all",
-  "mobile",
-  "laptop",
-  "tablet",
-  "watch",
-  "television",
-  "appliance",
-  "other",
-] as const;
+import {
+  useDeviceCategories,
+  categoryLabel,
+  formatCategoryCode,
+} from "@/features/devices/categories";
 
 export default function BrandsSettingsPage() {
   const router = useRouter();
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   const tErrors = useTranslations("errors");
+  const tRoot = useTranslations();
   const canEdit = usePermission("shop.settings");
+
+  const { data: categories = [] } = useDeviceCategories();
+  const activeCategories = useMemo(
+    () => categories.filter((c) => c.is_active),
+    [categories],
+  );
 
   const [activeCategory, setActiveCategory] = useState("all");
   const { data: brands = [], isLoading, error, refetch } = useBrands(
@@ -77,13 +78,31 @@ export default function BrandsSettingsPage() {
   const [editingBrand, setEditingBrand] = useState<ShopBrand | null>(null);
   const [deletingBrand, setDeletingBrand] = useState<ShopBrand | null>(null);
 
-  const [formCategory, setFormCategory] = useState("mobile");
+  const [formCategory, setFormCategory] = useState("");
   const [formName, setFormName] = useState("");
   const [formActive, setFormActive] = useState(true);
   const [formSortOrder, setFormSortOrder] = useState(0);
 
+  const filterCategories = useMemo(() => {
+    const seen = new Set(activeCategories.map((c) => c.code));
+    const extras = categories.filter(
+      (c) => !seen.has(c.code) && (c.code === activeCategory || brands.some((b) => b.device_category === c.code)),
+    );
+    return [...activeCategories, ...extras];
+  }, [activeCategories, categories, activeCategory, brands]);
+
+  const editCategories = useMemo(() => {
+    if (!editingBrand) return activeCategories;
+    if (activeCategories.some((c) => c.code === editingBrand.device_category)) {
+      return activeCategories;
+    }
+    const inactiveCat = categories.find((c) => c.code === editingBrand.device_category);
+    return inactiveCat ? [...activeCategories, inactiveCat] : activeCategories;
+  }, [activeCategories, categories, editingBrand]);
+
   const openAddDialog = () => {
-    setFormCategory(activeCategory === "all" ? "mobile" : activeCategory);
+    const isFilterActive = activeCategories.some((c) => c.code === activeCategory);
+    setFormCategory(isFilterActive ? activeCategory : (activeCategories[0]?.code ?? ""));
     setFormName("");
     setFormActive(true);
     setFormSortOrder(brands.length * 10);
@@ -104,6 +123,10 @@ export default function BrandsSettingsPage() {
       toast.error(t("brands.nameRequired"));
       return;
     }
+    if (!formCategory) {
+      toast.error(t("brands.categoryRequired"));
+      return;
+    }
     try {
       await createMutation.mutateAsync({
         device_category: formCategory,
@@ -114,7 +137,7 @@ export default function BrandsSettingsPage() {
       toast.success(t("brands.added"));
       setAddDialogOpen(false);
     } catch (err: unknown) {
-      const msg = err instanceof ApiError ? err.message : t("brands.addFailed");
+      const msg = err instanceof ApiError ? errorMessage(tRoot, err) : t("brands.addFailed");
       toast.error(msg);
     }
   };
@@ -136,7 +159,7 @@ export default function BrandsSettingsPage() {
       toast.success(t("brands.saved"));
       setEditingBrand(null);
     } catch (err: unknown) {
-      const msg = err instanceof ApiError ? err.message : t("brands.updateFailed");
+      const msg = err instanceof ApiError ? errorMessage(tRoot, err) : t("brands.updateFailed");
       toast.error(msg);
     }
   };
@@ -148,15 +171,16 @@ export default function BrandsSettingsPage() {
       toast.success(t("brands.deleted"));
       setDeletingBrand(null);
     } catch (err: unknown) {
-      const msg = err instanceof ApiError ? err.message : t("brands.deleteFailed");
+      const msg = err instanceof ApiError ? errorMessage(tRoot, err) : t("brands.deleteFailed");
       toast.error(msg);
     }
   };
 
-  const getCategoryLabel = (cat: string) =>
-    CATEGORY_KEYS.includes(cat as (typeof CATEGORY_KEYS)[number])
-      ? t(`brands.categories.${cat}`)
-      : cat;
+  const getCategoryLabel = (code: string) => {
+    if (code === "all") return t("brands.categories.all");
+    const found = categories.find((c) => c.code === code);
+    return found ? categoryLabel(tRoot, found) : formatCategoryCode(code);
+  };
 
   const sortedBrands = [...brands].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name));
 
@@ -202,19 +226,31 @@ export default function BrandsSettingsPage() {
 
         {/* Category Filter Chips */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-          {CATEGORY_KEYS.map((cat) => {
-            const isSelected = activeCategory === cat;
+          <button
+            type="button"
+            onClick={() => setActiveCategory("all")}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
+              activeCategory === "all"
+                ? "bg-neutral-900 text-white shadow-sm"
+                : "bg-white text-neutral-600 border border-neutral-200 hover:bg-neutral-100"
+            }`}
+          >
+            {t("brands.categories.all")}
+          </button>
+          {filterCategories.map((cat) => {
+            const isSelected = activeCategory === cat.code;
             return (
               <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
+                key={cat.code}
+                type="button"
+                onClick={() => setActiveCategory(cat.code)}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
                   isSelected
                     ? "bg-neutral-900 text-white shadow-sm"
                     : "bg-white text-neutral-600 border border-neutral-200 hover:bg-neutral-100"
                 }`}
               >
-                {t(`brands.categories.${cat}`)}
+                {categoryLabel(tRoot, cat)}
               </button>
             );
           })}
@@ -320,9 +356,9 @@ export default function BrandsSettingsPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {CATEGORY_KEYS.filter((c) => c !== "all").map((cat) => (
-                      <SelectItem key={cat} value={cat}>
-                        {t(`brands.categories.${cat}`)}
+                    {activeCategories.map((cat) => (
+                      <SelectItem key={cat.code} value={cat.code}>
+                        {categoryLabel(tRoot, cat)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -386,9 +422,9 @@ export default function BrandsSettingsPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {CATEGORY_KEYS.filter((c) => c !== "all").map((cat) => (
-                      <SelectItem key={cat} value={cat}>
-                        {t(`brands.categories.${cat}`)}
+                    {editCategories.map((cat) => (
+                      <SelectItem key={cat.code} value={cat.code}>
+                        {categoryLabel(tRoot, cat)}
                       </SelectItem>
                     ))}
                   </SelectContent>

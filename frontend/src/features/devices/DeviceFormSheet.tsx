@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -8,13 +8,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Smartphone, Laptop, Tv, Wrench, Box, AlertCircle, CheckCircle2, Plus, Trash2, Loader2 } from "lucide-react";
+import { AlertCircle, Plus, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useCreateDevice, useUpdateDevice, useBrands, type Device, type DeviceIdentifier } from "./api";
-import { isValidIMEI, formatIMEI } from "@/lib/validation/imei";
+import {
+  useDeviceCategories,
+  categoryLabel,
+  categoryIcon,
+  formatCategoryCode,
+  type DeviceCategory,
+} from "./categories";
 import { ApiError } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/errors";
 import { ImeiCaptureField } from "./ImeiCaptureField";
 
 interface DeviceFormSheetProps {
@@ -25,21 +31,49 @@ interface DeviceFormSheetProps {
   onSaved?: (device: Device) => void;
 }
 
-const CATEGORIES = [
-  { value: "mobile", label: "Mobile", icon: Smartphone },
-  { value: "laptop", label: "Laptop", icon: Laptop },
-  { value: "tv", label: "TV", icon: Tv },
-  { value: "appliance", label: "Appliance", icon: Wrench },
-  { value: "other", label: "Other", icon: Box },
-] as const;
+function defaultIdentifierTypeForCategory(
+  cat?: Pick<DeviceCategory, "identifier_types"> | null,
+): "imei1" | "serial" {
+  return cat?.identifier_types?.includes("imei") ? "imei1" : "serial";
+}
 
 export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSaved }: DeviceFormSheetProps) {
   const t = useTranslations("devices");
   const tCommon = useTranslations("common");
+  const tRoot = useTranslations();
 
   const isEdit = Boolean(device);
 
-  const [category, setCategory] = useState<"mobile" | "laptop" | "tv" | "appliance" | "other">("mobile");
+  const { data: allCategories = [], isPending: isLoadingCategories } = useDeviceCategories();
+  const activeCategories = useMemo(
+    () => allCategories.filter((c) => c.is_active),
+    [allCategories],
+  );
+  const pickerCategories = useMemo(() => {
+    if (!device?.category) return activeCategories;
+    if (activeCategories.some((c) => c.code === device.category)) return activeCategories;
+    const existing = allCategories.find((c) => c.code === device.category);
+    const fallback: DeviceCategory = existing ?? {
+      id: device.category,
+      code: device.category,
+      name: formatCategoryCode(device.category),
+      is_system: false,
+      is_active: false,
+      sort_order: 999,
+      icon: "wrench",
+      identifier_types: ["serial", "model_no"],
+      supports_lock: false,
+      fault_chips: [],
+      condition_tags: [],
+      default_warranty_days: 30,
+      version: 1,
+      created_at: "",
+      updated_at: "",
+    };
+    return [...activeCategories, fallback];
+  }, [activeCategories, allCategories, device]);
+
+  const [category, setCategory] = useState<string>("");
   const [brandId, setBrandId] = useState<string>("other");
   const [brandText, setBrandText] = useState("");
   const [model, setModel] = useState("");
@@ -47,17 +81,18 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
   const [notes, setNotes] = useState("");
 
   const [identifiers, setIdentifiers] = useState<Array<DeviceIdentifier>>([
-    { type: "imei1", value: "", confirm_invalid: false },
+    { type: "serial", value: "", confirm_invalid: false },
   ]);
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
 
-  const { data: brands = [], isLoading: isLoadingBrands } = useBrands(category);
+  const { data: brands = [] } = useBrands(category || undefined);
 
   // Prepopulate form on open / device change
   useEffect(() => {
     if (device) {
+      const deviceCat = allCategories.find((c) => c.code === device.category);
       setCategory(device.category);
       setBrandId(device.brand_id ?? "other");
       setBrandText(device.brand_text ?? "");
@@ -78,36 +113,61 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
       } else {
         setIdentifiers([
           {
-            type: device.category === "mobile" ? "imei1" : "serial",
+            type: defaultIdentifierTypeForCategory(deviceCat),
             value: "",
             confirm_invalid: false,
           },
         ]);
       }
     } else {
-      setCategory("mobile");
+      const firstCat = activeCategories[0];
+      setCategory(firstCat?.code ?? "");
       setBrandId("");
       setBrandText("");
       setModel("");
       setColor("");
       setNotes("");
-      setIdentifiers([{ type: "imei1", value: "", confirm_invalid: false }]);
+      setIdentifiers([
+        {
+          type: defaultIdentifierTypeForCategory(firstCat),
+          value: "",
+          confirm_invalid: false,
+        },
+      ]);
     }
     setFormErrors({});
     setGeneralError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [device, open]);
 
+  // If categories finish loading after create sheet opens, default to the first active category
+  useEffect(() => {
+    if (open && !device && !category && activeCategories.length > 0) {
+      const firstCat = activeCategories[0];
+      setCategory(firstCat.code);
+      setIdentifiers((prev) => {
+        if (prev.length === 1 && !prev[0].value) {
+          return [{ type: defaultIdentifierTypeForCategory(firstCat), value: "", confirm_invalid: false }];
+        }
+        return prev;
+      });
+    }
+  }, [open, device, category, activeCategories]);
+
   // When category changes in create mode, adapt default identifier type
-  const handleCategoryChange = (newCat: "mobile" | "laptop" | "tv" | "appliance" | "other") => {
+  const handleCategoryChange = (newCat: string) => {
     setCategory(newCat);
     setBrandId("");
     setBrandText("");
     if (!isEdit) {
-      if (newCat === "mobile") {
-        setIdentifiers([{ type: "imei1", value: "", confirm_invalid: false }]);
-      } else {
-        setIdentifiers([{ type: "serial", value: "", confirm_invalid: false }]);
-      }
+      const catObj = pickerCategories.find((c) => c.code === newCat);
+      setIdentifiers([
+        {
+          type: defaultIdentifierTypeForCategory(catObj),
+          value: "",
+          confirm_invalid: false,
+        },
+      ]);
     }
   };
 
@@ -135,6 +195,11 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
     e.preventDefault();
     setFormErrors({});
     setGeneralError(null);
+
+    if (!category) {
+      setFormErrors({ category: t("categoryRequired") });
+      return;
+    }
 
     if (!model.trim()) {
       setFormErrors({ model: t("modelRequired") });
@@ -193,14 +258,18 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
           setGeneralError(t("imeiCheckDigitError"));
         } else if (err.code === "imei.invalid_format") {
           setGeneralError(t("imeiFormatError"));
-        } else if (err.fields) {
+        } else if (err.code === "device.category_invalid") {
+          const msg = errorMessage(tRoot, err);
+          setGeneralError(msg);
+          setFormErrors({ category: msg });
+        } else if (err.fields && Object.keys(err.fields).length > 0) {
           const srvErrors: Record<string, string> = {};
           for (const [k, v] of Object.entries(err.fields)) {
             srvErrors[k] = v[0] || err.message;
           }
           setFormErrors(srvErrors);
         } else {
-          setGeneralError(err.message);
+          setGeneralError(errorMessage(tRoot, err));
         }
       } else {
         setGeneralError(tCommon("errors.generic"));
@@ -208,12 +277,15 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
     }
   };
 
+  const selectedCategoryObj = pickerCategories.find((c) => c.code === category);
+  const HeaderIcon = categoryIcon(selectedCategoryObj?.icon);
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="rounded-t-3xl max-h-[92vh] overflow-y-auto px-6 py-6 sm:max-w-lg mx-auto">
         <SheetHeader className="text-left space-y-1 mb-5">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-1">
-            <Smartphone className="h-5 w-5" />
+            <HeaderIcon className="h-5 w-5" />
           </div>
           <SheetTitle className="text-xl font-bold tracking-tight">
             {isEdit ? t("editDeviceTitle") : t("newDeviceTitle")}
@@ -234,27 +306,36 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
           {/* Category Selector */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">{t("categoryLabel")}</Label>
-            <div className="grid grid-cols-5 gap-1.5">
-              {CATEGORIES.map((cat) => {
-                const Icon = cat.icon;
-                const isSelected = category === cat.value;
-                return (
-                  <button
-                    key={cat.value}
-                    type="button"
-                    onClick={() => handleCategoryChange(cat.value)}
-                    className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all text-xs font-medium gap-1 ${
-                      isSelected
-                        ? "border-primary bg-primary/10 text-primary ring-1 ring-primary"
-                        : "border-border hover:bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span className="truncate w-full text-center">{cat.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {isLoadingCategories && pickerCategories.length === 0 ? (
+              <div className="flex items-center gap-2 py-3 text-xs text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>{tCommon("loading")}</span>
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
+                {pickerCategories.map((cat) => {
+                  const Icon = categoryIcon(cat.icon);
+                  const isSelected = category === cat.code;
+                  const label = categoryLabel(tRoot, cat);
+                  return (
+                    <button
+                      key={cat.code}
+                      type="button"
+                      onClick={() => handleCategoryChange(cat.code)}
+                      className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all text-xs font-medium gap-1 min-w-0 ${
+                        isSelected
+                          ? "border-primary bg-primary/10 text-primary ring-1 ring-primary"
+                          : "border-border hover:bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate w-full text-center text-[11px]">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {formErrors.category && <p className="text-xs text-destructive">{formErrors.category}</p>}
           </div>
 
           {/* Brand Picker */}
