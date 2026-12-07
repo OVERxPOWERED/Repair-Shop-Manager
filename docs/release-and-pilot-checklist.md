@@ -1,6 +1,6 @@
 # Release and Pilot Checklist (human tasks for Phase 1)
 
-Owner does the items marked 🧑‍🔧. Tick only what you actually did and saw work. Then tell the agent so `COMPLETION.md` can be updated.
+Owner does the items marked 🧑‍🔧. Tick only what you actually did and saw work. Then tell the agent so `docs/PROJECT-STATE.md` and `docs/pilot-log.md` can be updated.
 
 ## A. Before building (agent or you)
 - [ ] 🧑‍🔧 Decide brand icon and splash (1024x1024 PNG icon, 2732x2732 splash). Capacitor default icons are still in use. Then run `npx @capacitor/assets generate` (adds a dev dependency; agent will ask before adding).

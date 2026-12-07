@@ -3,7 +3,7 @@ Yes. Now that the **information architecture is established**, we should treat U
 The goal should be to end up with a **complete visual design system + a coherent image set for every important screen**, where every screen looks like the same application.
 
 The roadmap below is the process I recommend we follow.
-> 📢 **Consolidated Master Roadmap:** The unified engineering, visual design, and product roadmap lives in [ROADMAP.md](../ROADMAP.md). This file remains as the detailed screen-by-screen UI generation catalog.
+> 📢 **Consolidated Master Roadmap:** The unified engineering, visual design, and product roadmap lives in [docs/ROADMAP-v4.md](../docs/ROADMAP-v4.md) (older specs: [docs/history/ROADMAP-v3.md](../docs/history/ROADMAP-v3.md)). This file remains as the detailed screen-by-screen UI generation catalog.
 
 ---
 

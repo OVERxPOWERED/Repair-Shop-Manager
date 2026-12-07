@@ -1,6 +1,6 @@
 # FixPro Developer Guide
 
-Everything a developer needs to understand, run, change and ship FixPro. Facts here were read from the code on 2026-10-04. Items marked **TODO(verify)** were not confirmed against running code. Rules live in `AGENTS.md`; the plan is `ROADMAP.md`; progress is `COMPLETION.md` and `docs/PROJECT-STATE.md`.
+Everything a developer needs to understand, run, change and ship FixPro. Facts here were read from the code on 2026-10-04. Items marked **TODO(verify)** were not confirmed against running code. Rules live in `AGENTS.md`; the plan is `docs/ROADMAP-v4.md`; progress is `docs/PROJECT-STATE.md` (older specs and tick-lists in `docs/history/`).
 
 ---
 
@@ -272,5 +272,5 @@ Secrets never go in the repo; gitleaks runs in CI (`.gitleaks.toml`).
 4. SMS DLT registration pending; OTP and notifications use the console provider outside tests.
 5. `docs/store-readiness.md` lists URLs (`api.fixpro.in`) that are not yet real.
 6. `Inventory` tab is a placeholder; Phase 2 paused.
-7. Real-printer behaviour and Bluetooth permission flow need verification on actual hardware (spikes were redone in 0.8 per COMPLETION; confirm on the shop printer).
+7. Real-printer behaviour and Bluetooth permission flow need verification on actual hardware (never tested on real hardware as of 2026-12-08; see `docs/ROADMAP-v4.md` Stage 0).
 8. Offline mode does not exist (planned for Phase 3). The app needs internet.

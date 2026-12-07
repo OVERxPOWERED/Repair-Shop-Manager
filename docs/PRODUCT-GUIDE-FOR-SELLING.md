@@ -62,7 +62,7 @@ Morning: open Home → check Pending and "Ready for pickup" → call those custo
 3. **Protects the owner**: staff roles, hidden margins, audit log, trash, locked invoices, encrypted lock codes.
 4. **One codebase on phone and web**; works on a ₹8,000 Android phone.
 5. **Data is theirs**: export anytime; account deletion supported.
-6. **Roadmap is real**: inventory, POS, Khata are specified in detail (see `ROADMAP.md`), not vapour.
+6. **Roadmap is real**: inventory, POS, Khata are specified in detail (see `docs/history/ROADMAP-v3.md`; order in `docs/ROADMAP-v4.md`), not vapour.
 
 ### Objections you will hear
 | Objection | Honest answer |
@@ -106,4 +106,4 @@ I cannot verify the market. Decide after you know your monthly cost (server + SM
 
 **Run locally:** `docker compose up -d db`, then in `backend/`: `pip install -r requirements-dev.txt && python manage.py migrate && python manage.py runserver`; in `frontend/`: `pnpm install && pnpm dev`. Mobile: `pnpm build && npx cap sync && npx cap run android`. Reviewer demo data: `python manage.py seed_demo_data --reviewer`.
 
-**Where things are:** product `docs/01-blueprint.md`, schema `docs/02-database-schema.md`, plan `ROADMAP.md`, status `docs/PROJECT-STATE.md` and `COMPLETION.md`, Hinglish end-user manual `docs/user-manual-hinglish.md`, manual test steps `MANUAL-TEST-GUIDE.md`, gaps and mistakes `docs/AUDIT-2026-10-26.md`.
+**Where things are:** product `docs/01-blueprint.md`, schema `docs/02-database-schema.md`, plan `docs/ROADMAP-v4.md`, status `docs/PROJECT-STATE.md`, Hinglish end-user manual `docs/user-manual-hinglish.md`, manual test steps `MANUAL-TEST-GUIDE.md`, gaps and mistakes `docs/AUDIT-2026-10-26.md`.

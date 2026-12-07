@@ -4,6 +4,12 @@ Record every significant technical or product decision here (newest first). The 
 
 ---
 
+## 2026-12-08: Roadmap v4, zero-cost Cloud Run hosting, archive v3 docs
+- **Decision:** `docs/ROADMAP-v4.md` is the active plan. `ROADMAP.md`, `COMPLETION.md`, `docs/03-roadmap-phase-0-1.md` and `Core_Features.md` moved to `docs/history/`; `Overview.md` moved to `docs/research/`. Pilot hosting moves from Render free to **Cloud Run (asia-south1) + Neon free + R2**, with the owner's Google AI Pro $10/month Cloud credit as a buffer. This replaces the "paid VPS before the second shop" rule: paid DB/VPS once 5 shops pay or free limits are reached. Login is Google Sign-In plus join code; SMS OTP deferred.
+- **Why:** owner has ₹0 budget until first sales and no pilot shop. Render free cold starts (50–90 s) make demos fail. Cloud Run Mumbai is in the free tier and the image already binds `$PORT`. A Compute Engine VM in Mumbai likely exceeds $10/month once disk and IPv4 are added `TODO(verify)`.
+- **Alternatives:** Render free with keep-awake (unreliable); Oracle Always Free ARM (capacity not guaranteed, halved in 2026); a GCE VM (likely over budget).
+- **Status:** accepted (owner approved Stage 0 on 2026-12-08).
+
 ## 2026-10-04: Security and Performance Hardening (Subphase 1.23)
 - **Decision:** Implemented exhaustive role-based permission verification, query bounds, request body size limits, and query plan indexing review.
 - **Key Enhancements:**

@@ -7,7 +7,7 @@
 A multi-tenant management product for mobile/computer/appliance repair shops in India: job sheets, customers, devices (IMEI), invoices (optional GST), payments (cash/UPI), printing (thermal + A4 PDF), staff roles, and later inventory/POS/khata, subscriptions, offline sync and a parts marketplace.
 Delivered as **Android + iOS + Web** from one Next.js codebase wrapped by Capacitor, with a Django REST backend. Built by one developer, phase by phase, hosted free during development.
 
-Full context: `docs/01-blueprint.md`. Data model: `docs/02-database-schema.md`. Weekly plan: `docs/03-roadmap-phase-0-1.md`.
+Full context: `docs/01-blueprint.md`. Data model: `docs/02-database-schema.md`. Active plan: `docs/ROADMAP-v4.md`.
 
 ## 2. Stack
 | Layer | Choice |
@@ -88,4 +88,4 @@ If a command above fails because tooling is not set up yet, say so and propose t
 - Run destructive commands (drop database, `rm -rf`, force-push) without explicit approval
 
 ## 9. Doc index
-`docs/01-blueprint.md` product and architecture · `docs/02-database-schema.md` data model · `docs/03-roadmap-phase-0-1.md` weekly plan · `docs/api-conventions.md` API contract · `docs/domain-glossary.md` repair-shop vocabulary · `docs/decisions.md` decision log · `docs/PROJECT-STATE.md` live status
+`docs/01-blueprint.md` product and architecture · `docs/02-database-schema.md` data model · `docs/ROADMAP-v4.md` active plan (older specs in `docs/history/`) · `docs/api-conventions.md` API contract · `docs/domain-glossary.md` repair-shop vocabulary · `docs/decisions.md` decision log · `docs/PROJECT-STATE.md` live status

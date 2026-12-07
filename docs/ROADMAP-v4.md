@@ -1,7 +1,7 @@
 # FixPro Roadmap v4 (active plan)
 
 > Product of **MAGNM**. Written 2026-12-08. This is the plan to follow from now on.
-> It replaces the order of work in the root `ROADMAP.md`. That file stays as a **spec library**: when a stage below says "spec: ROADMAP §2.x", read that section for model and endpoint detail. It is not a schedule.
+> It replaces the order of work in the old roadmap, now archived at `docs/history/ROADMAP-v3.md`. That file stays as a **spec library**: when a stage below says "spec: ROADMAP §2.x", read that section of `docs/history/ROADMAP-v3.md` for model and endpoint detail. It is not a schedule.
 > Background: `docs/REVIEW-2026-12-07.md` (market, pricing, gaps) and `docs/AUDIT-2026-10-26.md` (defect IDs H, M, L, G).
 > Assumption: about **40 focused hours a week**. Pilot feedback, not coding speed, sets the real pace.
 
@@ -25,7 +25,7 @@
 **We didn't until now.**
 - The root `ROADMAP.md` (6,241 lines) is a set of AI build scripts. It lists features in competitor-copying order, and its "done" ticks ran ahead of reality.
 - `docs/REVIEW-2026-12-07.md` §9 was an outline written before your answers.
-- **This file is now the roadmap.** Archiving `ROADMAP.md` and `COMPLETION.md` into `docs/history/` is a Stage 0 task, done only with your approval.
+- **This file is now the roadmap.** `ROADMAP.md` and `COMPLETION.md` were archived to `docs/history/` on 2026-12-08 (owner approved).
 
 ---
 

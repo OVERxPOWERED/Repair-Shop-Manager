@@ -20,109 +20,32 @@
 
 ## 🌟 Overview
 
-**Repair Shop Manager** is engineered specifically for the real-world operational challenges of mobile, computer, and electronics repair businesses. Designed to replace scattered paper registers, manual spreadsheets, and clunky legacy software, it delivers a unified, fast, and reliable management system across **Android, iOS, and Web**.
+**FixPro** (working name) is a repair-shop management app for Indian mobile, computer and electronics repair shops, built by **MAGNM**. One Next.js codebase runs as the web app and, through Capacitor, as the Android app. A Django REST API sits behind it.
 
-### Key Value Propositions
-* 🚀 **Zero App-Fatigue for Customers:** Customers don't need to install an app. They receive an instant live tracking link via SMS or WhatsApp, accessible with a single tap or by scanning a secure QR code on their printed receipt.
-* 🖨️ **Bilingual Thermal Printing:** A specialized raster-bitmap pipeline prints Hindi (Devanagari) and English text crisp and clean on 58mm/80mm Bluetooth and BLE thermal printers without font distortion.
-* 🇮🇳 **Built for Indian Business Realities:** Native UPI QR codes on bills (`upi://pay`), an optional GST engine with financial-year sequential numbering, Indian number formatting (Lakhs/Crores), and DLT-compliant transactional messaging.
-* 🛡️ **Ironclad Multi-Tenant Isolation:** Complete data separation by `shop_id`, field masking (hiding customer numbers and wholesale profit margins from technicians), and immutable issued invoices.
+> **Status (2026-12-08):** Phase 1 code complete, **not yet used by a real shop**. Real-device checks (thermal printer, IMEI scanning) are pending. Active plan: [`docs/ROADMAP-v4.md`](docs/ROADMAP-v4.md). Live status: [`docs/PROJECT-STATE.md`](docs/PROJECT-STATE.md).
 
 ---
 
-## 📋 Feature Showcase
+## ✅ Available now (built and tested in code)
 
-### 🛠️ Repair Operations & Job Intake
-* **Live Operational Dashboard:** Real-time metrics for *Today's Intake*, *Pending Repairs*, *Repaired Devices*, and *Delivered Orders*.
-* **Comprehensive Job Sheets:** Fast intake workflow capturing customer contact info, device category, brand, model, physical defects, condition notes, and estimated completion date.
-* **Triple IMEI & Serial Capture:** Input device identifiers via manual typing, camera barcode/QR scanning, or camera OCR text recognition with Luhn check-digit verification.
-* **Encrypted Security Credentials:** Safely record device unlock patterns or PINs with field-level encryption.
-* **Accessories Intake Checklist:** Track received SIM trays, power chargers, cases, and memory cards.
-* **Quick Intake Modes:**
-  * **Rough Reg:** Lightning-fast drop-off entry for high-volume walk-ins.
-  * **Quick Bill:** Instant counter invoice without requiring a full job sheet.
-  * **Old Buy:** Formal intake records for purchasing used or second-hand devices from customers.
-* **Stolen Device Verification:** Built-in shortcut for verifying device legitimacy and IMEI status via official portals.
+* **Job sheets:** intake wizard covering customer, device (category, brand, model, IMEI/serial), problem, encrypted pattern/PIN, condition and photos, accessories checklist, estimate and engineer assignment.
+* **IMEI capture:** manual entry with Luhn check, camera barcode scan, and OCR with mandatory confirmation. *(Real-device accuracy not yet measured.)*
+* **Workflow:** Received → Diagnosing → Awaiting approval → Awaiting parts → In repair → Repaired → Ready for pickup → Delivered (also Cancelled and Returned unrepaired), with history, assignment and lock-after-delivery.
+* **Billing:** line items, optional GST engine (CGST/SGST/IGST, HSN/SAC, financial-year numbering), immutable issued invoices with credit notes, and payments (advance, part, refund) by cash, UPI, card or bank. UPI QR on bills.
+* **Documents:** A4/A5 PDF via WeasyPrint. 58/80 mm Bluetooth thermal receipt printed as an image so Hindi renders. *(Thermal printing not yet tested on a real printer.)*
+* **Customers:** public tracking page plus QR (no customer app), `wa.me` WhatsApp share, editable message templates.
+* **Staff and safety:** Owner, Manager, Front Desk and Engineer roles; field masking of costs, margins and phone; shop join code; audit log; trash with restore; CSV/Excel export; account deletion.
+* **Languages:** English, Hindi, Hinglish (`hi-Latn`).
+* **Login:** Google Sign-In. Phone OTP is coded but not live until an SMS provider is approved.
 
-### 🧾 Invoicing, Payments & Khata (Ledger)
-* **Dual Printing Engine:** Instant printing for both Bluetooth/BLE thermal receipts (58mm/80mm) and server-generated A4/A5 PDF invoices with embedded Noto fonts.
-* **Optional GST Engine:** Per-shop toggle. Supports CGST/SGST (intra-state) or IGST (inter-state), HSN/SAC codes, and compliant annual numbering sequences. Generates clean non-tax bills when disabled.
-* **Hybrid Payment Options:** Record payments across Cash, UPI, Card, Bank Transfer, and Udhaar (credit tracking). Supports advance deposits, partial payments, and refunds.
-* **Dynamic UPI QR Codes:** Auto-generates standard UPI QR codes (`upi://pay?pa=...`) on printed slips and the customer web tracking page for zero-fee instant payments.
-* **Day-End Register Reconciliation:** Balances expected daily cash, UPI, and card collections against the physical cash drawer before closing shifts.
-* **Khata Profit & Expense Tracking:** Track daily and monthly net profit broken down across repairs, retail sales, rough entries, and quick bills, along with supplier payables and customer udhaar.
+## 🧭 Planned (not built yet; do not sell as available)
 
-### 📦 Inventory & Point of Sale (POS)
-* **Retail Counter:** Point-of-sale checkout for accessories and packaged goods.
-* **Automatic Stock Deduction:** Spare parts (screens, batteries, charging ICs) automatically decrement from inventory when a job sheet is completed.
-* **Smart Stock Alerts:** Proactive low-stock warnings and supplier price-drop notifications.
-* **Hardware Matcher (H/W Match):** Built-in compatibility lookup mapping which screens, batteries, and components fit various device models.
-* **Parts Demands:** Log and track unstocked items requested by walk-in customers.
+* **Stage 1:** appliance categories (TV, AC, fridge, washing machine, CCTV, printer, inverter...), on-site and pickup jobs, 3-step intake.
+* **Stage 3:** parts inventory with auto-deduct, udhaar / customer ledger, day-end cash close, expenses and khata, Quick Bill, old-phone purchase register, CSV import.
+* **Stage 4:** plans and subscriptions, admin console, Play Store production.
+* **After v1, on demand:** automatic WhatsApp/SMS credits, push notifications, branches, offline mode, iOS App Store, Tally/GSTR exports, shop website, marketplace.
 
-### 👥 Staff, Security & Multi-Store Management
-* **Role-Based Access Control (RBAC):** Configurable permissions across Owner/Admin, Manager, Front Desk, and Technician roles.
-* **Technician Privacy Controls:** Mask wholesale part costs, repair profit margins, and optionally customer phone numbers from technicians.
-* **Delivery Permissions:** Dedicated toggle to specify whether staff can mark orders as delivered.
-* **System Trash & Audit Trail:** 30-day soft-delete protection with full recovery and immutable audit logs for all sensitive actions.
-* **Multi-Store Ready:** Seamlessly manage multiple shop branches under a single parent organization.
-
----
-
-## ⚡ Core Modules
-
-<details open>
-<summary><h3>📱 1. Digital Job Sheet Engine (Intake to Delivery)</h3></summary>
-
-* **Fast Device Intake:** Record customer details, device category, brand, model, and physical defects.
-* **IMEI & Serial Capture:** Three input modes: Manual entry, Camera Barcode/QR scanning, and Camera OCR sticker scanning with Luhn algorithm check-digit verification.
-* **Pattern Lock & Security:** Visual pattern/PIN recorder stored with field-level encryption.
-* **Accessories Checklist:** Track received SIM trays, chargers, back covers, and memory cards.
-* **Lifecycle State Machine:** `Received` → `Diagnosing` → `Awaiting Approval` → `Awaiting Parts` → `In Repair` → `Repaired` → `Ready for Pickup` → `Delivered`.
-* **Delivery Safeguards:** "Lock Order after Delivery" toggle to freeze delivered jobs from unauthorized tampering.
-</details>
-
-<details open>
-<summary><h3>🧾 2. Invoicing, Payments & Dual Printing</h3></summary>
-
-* **Dual Printing Engine:**
-  * **Thermal (58mm / 80mm):** ESC/POS raster-bitmap printing for flawless Hindi and English font rendering over Bluetooth & BLE.
-  * **A4 / A5 PDF:** Server-generated via WeasyPrint with embedded Google Noto fonts and direct WhatsApp sharing.
-* **Flexible Billing Modes:** Full Job Sheet Invoices, **Quick Bill** (instant counter sale), **Rough Reg** (fast walk-in drop-off), and **Old Buy** (used phone purchase).
-* **Optional GST Engine:** Per-shop toggle. If enabled, calculates CGST/SGST or IGST, HSN/SAC codes, and auto-generates consecutive financial-year numbers (`INV/2026-27/0001`). If disabled, prints clean non-tax bills.
-* **Payments & Dynamic UPI QR:** Record Cash, UPI, Card, Bank, and Udhaar (credit). Every bill generates a zero-fee standard UPI QR (`upi://pay?pa=...`) for instant customer scanning.
-</details>
-
-<details>
-<summary><h3>📊 3. POS Counter, Inventory & Day-End Register</h3></summary>
-
-* **POS Sales & Stock Deduction:** Retail sales counter with automatic stock deduction when spare parts are used in repair jobs.
-* **Low-Stock & Price-Drop Alerts:** Proactive notifications when parts run low or supplier prices fluctuate.
-* **Close Register (Day End):** Reconcile expected cash, UPI, and card collections against physical cash drawer before shift lock.
-* **H/W Match & Part Finder:** Compatibility matrix mapping which screens, batteries, and ICs fit various phone models.
-</details>
-
-<details>
-<summary><h3>📚 4. Khata Ledger & Accounting</h3></summary>
-
-* **Profit & Revenue Analytics:** Real-time breakdown of daily and monthly net profit across repairs, retail sales, rough entries, and quick bills.
-* **Customer Udhaar (Dues):** Track outstanding customer dues with 1-tap reminders.
-* **Supplier & Expense Manager:** Track daily shop expenses, monthly fixed overheads (rent, electricity), and supplier payables.
-</details>
-
-<details>
-<summary><h3>🔐 5. Role-Based Access Control & Multi-Tenancy</h3></summary>
-
-* **Hierarchy:** `Organization` (Owner) → `Shops` (Branches) → `Memberships` (Staff).
-* **Granular Permissions:** Pre-configured roles for Owner, Manager, Front Desk, and Technicians/Engineers.
-* **Field Masking:** Sensitive wholesale parts costs, profit margins, and customer phone numbers can be masked from technicians.
-* **System Trash & Audit Log:** Soft-delete recovery within 30 days and immutable append-only logs for all sensitive actions.
-</details>
-
----
-
-## 🗺️ Master Development Roadmap
-
-For the comprehensive week-by-week engineering milestones, visual design system, screen catalog, and delivery phases, consult [**ROADMAP.md**](ROADMAP.md).
+See [`docs/ROADMAP-v4.md`](docs/ROADMAP-v4.md) for order, gates and dates. Older specs: [`docs/history/ROADMAP-v3.md`](docs/history/ROADMAP-v3.md).
 
 ---
 
@@ -135,7 +58,7 @@ For the comprehensive week-by-week engineering milestones, visual design system,
 
 ### 1. Backend Setup
 ```bash
-docker compose up -d db                      # Postgres 16 on localhost:5432
+docker compose up -d db                      # Postgres 16 on localhost:5432 (needs the Docker Compose plugin)
 cd backend
 uv venv --python 3.12 .venv && source .venv/bin/activate   # or python3.12 -m venv .venv
 pip install -r requirements-dev.txt
