@@ -3,11 +3,9 @@
 > Stage 0 of `docs/ROADMAP-v4.md`. Your Play account is **personal and created after 13 Nov 2023**. So before production you need a **closed test with at least 12 testers opted in for 14 consecutive days** ([Play Console help](https://support.google.com/googleplay/android-developer/answer/14151465)).
 > Start this early: the 14 days run while you pilot.
 
-## 0. Decide the package name first (permanent)
+## 0. Package name (decided 2026-12-08)
 
-The app ID is currently `in.fixpro.repairshop` (`frontend/android/app/build.gradle`, `frontend/capacitor.config.ts`). **Once uploaded to Play it can never change.** The product name is still open, so pick an ID that survives a rename, for example `com.magnm.repairshop`. Users never see the ID; they see the app name, which can change any time.
-
-When you have decided, an agent changes it in `build.gradle` (`applicationId`) and `capacitor.config.ts` (`appId`), and you add an Android OAuth client for the new ID (step 3).
+The app ID is **`com.magnm.repairshop`** (`android/app/build.gradle`, `capacitor.config.ts`, iOS bundle ID). It is permanent once uploaded to Play, and it is name-neutral, so the product can be renamed freely. Users see only the app name.
 
 ## 1. 🧑‍🔧 Create the upload key (once, keep forever)
 
@@ -33,8 +31,24 @@ cd android && ./gradlew bundleRelease
 
 ## 3. 🧑‍🔧 Google Sign-In for the Android app
 
-1. Google Cloud console → APIs & Services → Credentials → Create OAuth client ID → **Android**. Enter the package name and the **SHA-1 of the app signing key**. Play re-signs your app, so take the SHA-1 from Play Console → Test and release → App integrity → App signing key certificate. Add the upload key's SHA-1 too, for local release builds: `keytool -list -v -keystore fixpro-upload.jks -alias upload`.
-2. Add the new client ID to the backend `GOOGLE_CLIENT_IDS` (comma-separated) and redeploy.
+The app signs in natively through `@capgo/capacitor-social-login` (Android Credential Manager). The app sends Google the **web** client ID; Google checks that the installed app's **package name + signing SHA-1** are registered in the **same** Google Cloud project. The backend needs no change: the ID token's audience is the web client ID, which is already in `GOOGLE_CLIENT_IDS`.
+
+Use the existing project that holds the web client (project number `381773713180`, the digits at the start of the client ID). Console → top bar project picker → search that number.
+
+1. **Google Auth Platform → Audience** (older consoles: "OAuth consent screen"). If the status is **Testing**, only listed test users can sign in. Click **Publish app** → In production. With only the basic scopes (`openid`, `email`, `profile`) Google asks for no review `TODO(verify)` on the day. Fill the app name, support email and privacy policy link on the **Branding** page.
+2. **Clients → Create client → Android.** Package name `com.magnm.repairshop`. Create **one Android client per signing key**:
+
+   | Client name | SHA-1 from | When |
+   |---|---|---|
+   | `android-debug` | `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android` (on the owner's laptop: `32:9C:39:15:E9:3F:D1:6C:8A:1A:30:3E:F5:19:E7:70:17:C0:41:DC`) | now, to test the debug APK |
+   | `android-upload` | `keytool -list -v -keystore fixpro-upload.jks -alias upload` | after step 1 |
+   | `android-play` | Play Console → Test and release → App integrity → **App signing key certificate** | after the first upload to Play |
+
+   Without the `android-play` client, sign-in fails for everyone who installs from Play, even though local builds work.
+3. Do **not** put the Android client IDs anywhere in the code or in `GOOGLE_CLIENT_IDS`. They are matched by package + SHA-1 only.
+4. Check that the **web** client's Authorised JavaScript origins include `http://localhost:3000` and the Cloudflare Pages domain.
+
+**Test:** `cd frontend && pnpm build && npx cap sync android && npx cap run android` (phone with USB debugging), or install `android/app/build/outputs/apk/debug/app-debug.apk`. Tap Continue with Google → the Android account sheet appears → you land in the app. If it fails with "No credentials available" or "developer console is not set up correctly", the SHA-1/package is not registered or the consent screen is still in Testing: run `adb logcat | grep -iE "GoogleProvider|CapgoSocialLogin"`, which prints the package, SHA-1 and client ID the app used.
 
 ## 4. 🧑‍🔧 Play Console: closed test
 

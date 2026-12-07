@@ -1,4 +1,4 @@
-package in.fixpro.repairshop;
+package com.magnm.repairshop;
 
 import com.getcapacitor.BridgeActivity;
 

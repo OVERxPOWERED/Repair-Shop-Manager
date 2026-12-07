@@ -1,10 +1,59 @@
 /**
- * Native & Web Google Authentication Service.
- * Provides unified sign-in using Google Identity Services on Web and native fallback.
+ * Google sign-in.
+ * - Web: Google Identity Services (button + One Tap).
+ * - Android/iOS: native Credential Manager / Google Sign-In via @capgo/capacitor-social-login.
+ *   Google blocks its web sign-in inside app WebViews, so the native path is required there.
+ * Both return an ID token whose audience is the *web* client ID, which the backend verifies.
  */
 
+import { SocialLogin } from "@capgo/capacitor-social-login";
 import { env } from "@/lib/env";
 import { isNative } from "./platform";
+
+let nativeInitialized = false;
+
+async function signInNative(clientId: string): Promise<GoogleUserCredentials> {
+  if (!nativeInitialized) {
+    await SocialLogin.initialize({
+      google: {
+        webClientId: clientId,
+        // iOS needs its own client (not built yet); the server client is the web client.
+        iOSServerClientId: clientId,
+        ...(env.googleIosClientId ? { iOSClientId: env.googleIosClientId } : {}),
+        mode: "online",
+        // Only the ID token is needed; skip the extra authorize step that can hang on a stock BridgeActivity.
+        skipAuthOnlyAuthorizationAfterSignIn: true,
+      },
+    });
+    nativeInitialized = true;
+  }
+  let res;
+  try {
+    res = await SocialLogin.login({ provider: "google", options: {} });
+  } catch (err: any) {
+    const msg = String(err?.message ?? err ?? "");
+    if (/cancel/i.test(msg)) throw new Error("Sign in cancelled");
+    throw err instanceof Error ? err : new Error(msg);
+  }
+  const result: any = res?.result;
+  const idToken: string | null | undefined = result?.idToken;
+  if (!idToken) throw new Error("No credential returned by Google");
+  return {
+    idToken,
+    email: result?.profile?.email ?? undefined,
+    name: result?.profile?.name ?? undefined,
+    imageUrl: result?.profile?.imageUrl ?? undefined,
+  };
+}
+
+export async function signOutNativeGoogle(): Promise<void> {
+  if (!isNative() || !nativeInitialized) return;
+  try {
+    await SocialLogin.logout({ provider: "google" });
+  } catch {
+    // Not signed in natively; nothing to clear.
+  }
+}
 
 export type GoogleUserCredentials = {
   idToken: string;
@@ -79,6 +128,10 @@ export async function signInWithGoogle(): Promise<GoogleUserCredentials> {
     throw new Error("Google Client ID is not configured");
   }
 
+  if (isNative()) {
+    return signInNative(clientId);
+  }
+
   // Load Google Identity Services library
   await loadGisScript();
 
@@ -123,7 +176,8 @@ export async function renderGoogleButton(
   onError?: (err: Error) => void
 ): Promise<boolean> {
   const clientId = env.googleClientId;
-  if (!clientId || typeof window === "undefined") {
+  // Native apps use the plugin through signInWithGoogle(); the web button cannot work in a WebView.
+  if (!clientId || typeof window === "undefined" || isNative()) {
     return false;
   }
 

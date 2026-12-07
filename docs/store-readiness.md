@@ -104,4 +104,4 @@ python manage.py seed_demo_data --reviewer
 - **Android Version Code:** `1` (current in `android/app/build.gradle`)
 - **iOS Marketing Version:** `1.0` (current)
 - **iOS Build Number:** `1`
-- **Capacitor App ID:** `in.fixpro.repairshop`
+- **Capacitor App ID:** `com.magnm.repairshop`

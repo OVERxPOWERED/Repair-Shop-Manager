@@ -4,6 +4,12 @@ Record every significant technical or product decision here (newest first). The 
 
 ---
 
+## 2026-12-08: App ID `com.magnm.repairshop`; native Google sign-in plugin
+- **Decision:** the Android/iOS app ID changes from `in.fixpro.repairshop` to `com.magnm.repairshop` before the first Play upload (owner's choice). Native Google sign-in uses `@capgo/capacitor-social-login` pinned to `~8.7.13` (the 8.x line supports Capacitor 8; 9.x needs Capacitor 9). Only the Google provider is used; the Facebook and Twitter SDKs are not bundled; Apple is kept for a future iOS build.
+- **Why:** Google blocks its web sign-in inside app WebViews, so the Android app had no working login. The app ID is permanent on Play, so it must not carry a product name that is still undecided. The plugin is actively maintained (9.0.2 released 2026-12-06; 8.7.13 on 2026-11-19), MPL-2.0, and uses Android Credential Manager, Google's current API.
+- **Alternatives:** `@codetrix-studio/capacitor-google-auth` (last release 2024, Capacitor 6 only); `@capacitor-firebase/authentication` (pulls in Firebase for a feature that needs only an ID token); a hand-written Credential Manager plugin (more code to maintain).
+- **Status:** accepted 2026-12-08. Build verified; sign-in on a real phone not yet tested (needs the Android OAuth clients, see `docs/runbooks/android-release.md` §3).
+
 ## 2026-12-08: Roadmap v4, zero-cost Cloud Run hosting, archive v3 docs
 - **Decision:** `docs/ROADMAP-v4.md` is the active plan. `ROADMAP.md`, `COMPLETION.md`, `docs/03-roadmap-phase-0-1.md` and `Core_Features.md` moved to `docs/history/`; `Overview.md` moved to `docs/research/`. Pilot hosting moves from Render free to **Cloud Run (asia-south1) + Neon free + R2**, with the owner's Google AI Pro $10/month Cloud credit as a buffer. This replaces the "paid VPS before the second shop" rule: paid DB/VPS once 5 shops pay or free limits are reached. Login is Google Sign-In plus join code; SMS OTP deferred.
 - **Why:** owner has ₹0 budget until first sales and no pilot shop. Render free cold starts (50–90 s) make demos fail. Cloud Run Mumbai is in the free tier and the image already binds `$PORT`. A Compute Engine VM in Mumbai likely exceeds $10/month once disk and IPv4 are added `TODO(verify)`.

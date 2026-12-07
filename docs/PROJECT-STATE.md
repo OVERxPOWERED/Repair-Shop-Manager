@@ -11,7 +11,7 @@
 - Hosting today: Render free plus Neon free (sleeps). The move to Cloud Run Mumbai is in Stage 0.
 
 ## Done (newest first)
-- 2026-12-08 (branch `stage-0`, not merged): docs reset and archive; join-code hardening (M1); prod startup guards (M2, H2, H3) and the phone-OTP gate (H1); seed guard (L8); Cloud Run readiness (`release.sh`, collectstatic at build, `/api/v1/ping/`, M4); Drive backups; demo polish (M6, G5, main-screen M5); removed the untrue "Trusted by 500+ shops" badge; **fixed Android build** (Gradle 8.2.1 to 8.14.3) plus release signing; runbooks `deploy-cloud-run.md`, `android-release.md`; owner field log.
+- 2026-12-08 (branch `stage-0`, not merged): docs reset and archive; join-code hardening (M1); prod startup guards (M2, H2, H3) and the phone-OTP gate (H1); seed guard (L8); Cloud Run readiness (`release.sh`, collectstatic at build, `/api/v1/ping/`, M4); Drive backups; demo polish (M6, G5, main-screen M5); removed the untrue "Trusted by 500+ shops" badge; **fixed Android build** (Gradle 8.2.1 to 8.14.3) plus release signing; native Google sign-in plugin and app ID `com.magnm.repairshop`; runbooks `deploy-cloud-run.md`, `android-release.md`; owner field log.
 - 2026-12-08: `docs/ROADMAP-v4.md` written. Unmeasured hardware claims marked in `decisions.md` and the sales guide.
 - 2026-12-07: `docs/REVIEW-2026-12-07.md` (market, pricing, gaps).
 - 2026-10-26: `docs/AUDIT-2026-10-26.md` (defect IDs G, H, M, L).
@@ -22,11 +22,11 @@
 - [x] Cloud Run readiness plus deploy and backup runbook
 - [x] Demo polish: "Soon" tiles and rows removed (M6), header label (G5), main-screen strings (M5)
 - [x] Android release build **compiles and signs** (never launched on a device yet); signing config; Play runbook
-- [ ] **BLOCKER: Google Sign-In has no native Android path.** `src/native/google-auth.ts` only loads Google's web script, and Google blocks OAuth inside WebViews, so the Android app likely has no working login (phone OTP is off in prod). Fix: native Credential Manager sign-in through a maintained Capacitor plugin (needs owner approval for the dependency), then test on a real phone. Until then, demo in Chrome on the phone.
+- [x] Native Google sign-in on Android (`@capgo/capacitor-social-login` 8.7.x, Credential Manager); app ID now `com.magnm.repairshop`. Builds; **not yet tested on a phone**
+- [ ] 🧑‍🔧 Owner: publish the OAuth consent screen, create the Android OAuth clients (debug now, upload and Play later), then test sign-in on a phone (`docs/runbooks/android-release.md` §3)
 - [ ] Privacy/terms copy mentions push alerts and inventory, which are not built; rewrite together with the MAGNM details
-- [ ] Remaining hardcoded strings (M5): `more/settings/*` (profile, billing, jobs, brands, accessories, messaging, trash, export), `privacy`, `terms`, `features/home/HomeMock.tsx`, the customer form language names, plus an ESLint guard
+- [ ] Remaining hardcoded strings (M5): `more/settings/*` (profile, billing, jobs, brands, accessories, messaging, trash, export), `privacy`, `terms`, the customer form language names, plus an ESLint guard
 - [ ] Privacy policy and terms in MAGNM's name (**needs owner's legal name, address, contact email, grievance officer**)
-- [ ] Package name decision (permanent on Play) before the first upload (`docs/runbooks/android-release.md` §0)
 - [ ] 🧑‍🔧 Owner: Google Cloud project, $8 budget alert, claim the AI Pro credit, deploy (`docs/runbooks/deploy-cloud-run.md`)
 - [ ] 🧑‍🔧 Owner: confirm Neon region (`docs/release.md` says ap-southeast-1 Singapore)
 - [ ] 🧑‍🔧 Owner: IMEI scan test on own phone, borrowed printer test (`docs/pilot-log.md` §A)
@@ -58,3 +58,4 @@ Stage 1: multi-trade with appliances, on-site and pickup jobs, 3-step intake (RO
 | 2026-12-08 | `pnpm typecheck && pnpm lint && pnpm test && pnpm build` | clean, 1166 keys x 3 locales, 150 passed, static export OK |
 | 2026-12-08 | `docker build` + run prod image with `PORT=8099`, no migrations | boots, static served, `/health/` 503 on unreachable DB as designed |
 | 2026-12-08 | `./gradlew bundleRelease` (Gradle 8.14.3) | AAB built; signed with a throwaway key, `jarsigner -verify` OK |
+| 2026-12-08 | after sign-in plugin: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`, `./gradlew assembleDebug bundleRelease` | clean, 150 passed; APK package `com.magnm.repairshop`; no Facebook classes |

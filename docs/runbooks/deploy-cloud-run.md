@@ -23,7 +23,7 @@
 ## 1. 🧑‍🔧 Google Cloud account, credit and budget alert (once)
 
 1. Install the CLI. On Arch: `yay -S google-cloud-cli` (AUR), or follow cloud.google.com/sdk/docs/install. Then run `gcloud auth login`.
-2. Create a project: `gcloud projects create magnm-fixpro --name="FixPro"`. The ID must be globally unique, so pick another if this one is taken. Then run `gcloud config set project magnm-fixpro`.
+2. **Reuse the project you already made for Google Sign-In** (project number `381773713180`; find its project ID with `gcloud projects list`). Then run `gcloud config set project <that-project-id>`. One project keeps sign-in, Cloud Run and billing together. Only if you prefer a separate one: `gcloud projects create magnm-fixpro --name="FixPro"`. In the commands below, replace `magnm-fixpro` with your project ID.
 3. Create a **billing account** in the console (Billing → Create account). Google asks for a card. Then link it: `gcloud billing projects link magnm-fixpro --billing-account=XXXXXX-XXXXXX-XXXXXX`.
 4. **Claim the AI Pro credit:** open https://me.developers.google.com/benefits → Google Cloud credit → choose this billing account → tick "Always use this billing account".
 5. **Budget alert (do not skip):** Billing → Budgets & alerts → Create.

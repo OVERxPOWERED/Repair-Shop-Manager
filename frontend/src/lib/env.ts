@@ -4,4 +4,5 @@ export const env = {
   devPages: process.env.NEXT_PUBLIC_ENABLE_DEV_PAGES === "true",
   sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN ?? "",
   googleClientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "",
+  googleIosClientId: process.env.NEXT_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? "",
 };

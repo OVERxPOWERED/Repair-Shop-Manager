@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { getPref, setPref, removePref } from "@/native/preferences";
 import { getSecret, removeSecret, setSecret } from "@/native/secure-storage";
+import { signOutNativeGoogle } from "@/native/google-auth";
 
 export type Tokens = { access: string; refresh: string };
 export type User = { id: string; phone: string | null; name: string; email: string | null; preferred_locale: string };
@@ -129,6 +130,8 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   },
 
   signOut: async () => {
+    // Clear the native Google session too, so the next sign-in shows the account picker.
+    await signOutNativeGoogle();
     await removeSecret(TOKENS_KEY);
     await removePref(USER_KEY);
     await removePref(SHOPS_KEY);

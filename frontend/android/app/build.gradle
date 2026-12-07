@@ -8,10 +8,10 @@ if (keystorePropsFile.exists()) {
 }
 
 android {
-    namespace = "in.fixpro.repairshop"
+    namespace = "com.magnm.repairshop"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "in.fixpro.repairshop"
+        applicationId "com.magnm.repairshop"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Bump versionCode on every Play upload (it must always increase).

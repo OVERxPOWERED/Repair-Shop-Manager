@@ -18,7 +18,7 @@ Everything a developer needs to understand, run, change and ship FixPro. Facts h
  GitHub Actions: CI, nightly cron calls, backups
 ```
 
-- One Next.js codebase (`output: 'export'`, no server features) wrapped by Capacitor (`appId: in.fixpro.repairshop`, `webDir: out`).
+- One Next.js codebase (`output: 'export'`, no server features) wrapped by Capacitor (`appId: com.magnm.repairshop`, `webDir: out`).
 - Django 5.2 + DRF + SimpleJWT + PostgreSQL 16. Python 3.12.
 - Hosting during pilot: Render free web service (`render.yaml`) + Neon Postgres. Free tier sleeps, so the first request is slow (`lib/server-wake.ts` handles this). **Rule: move to a paid VPS before onboarding a second shop.**
 
