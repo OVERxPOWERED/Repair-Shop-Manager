@@ -370,8 +370,8 @@
       "shopTypes": {
         "mobile": "Mobile Repair",
         "computer": "Computer / Laptop / IT",
-        "appliance": "Home Appliances",
-        "multi": "Multi-Service / Electronics"
+        "tv_appliance": "Home Appliances",
+        "other": "Multi-Service / Electronics"
       },
       "invalidLogoFile": "Kripya valid image file (PNG ya JPEG) select karein.",
       "logoUpdated": "Shop logo successfully update ho gaya!",

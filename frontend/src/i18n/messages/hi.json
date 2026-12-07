@@ -370,8 +370,8 @@
       "shopTypes": {
         "mobile": "मोबाइल रिपेयर",
         "computer": "कंप्यूटर / लैपटॉप / IT",
-        "appliance": "घरेलू उपकरण (Appliances)",
-        "multi": "मल्टी-सर्विस / इलेक्ट्रॉनिक्स"
+        "tv_appliance": "घरेलू उपकरण (Appliances)",
+        "other": "मल्टी-सर्विस / इलेक्ट्रॉनिक्स"
       },
       "invalidLogoFile": "कृपया एक मान्य इमेज फ़ाइल (PNG या JPEG) चुनें।",
       "logoUpdated": "दुकान का लोगो सफलतापूर्वक अपडेट हो गया!",

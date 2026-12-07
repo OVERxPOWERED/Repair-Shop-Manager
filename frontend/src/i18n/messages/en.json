@@ -370,8 +370,8 @@
       "shopTypes": {
         "mobile": "Mobile Repair",
         "computer": "Computer / Laptop / IT",
-        "appliance": "Home Appliances",
-        "multi": "Multi-Service / Electronics"
+        "tv_appliance": "Home Appliances",
+        "other": "Multi-Service / Electronics"
       },
       "invalidLogoFile": "Please select a valid image file (PNG or JPEG).",
       "logoUpdated": "Shop logo updated successfully!",

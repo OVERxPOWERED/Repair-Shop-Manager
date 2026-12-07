@@ -35,7 +35,8 @@ import {
   type ShopSettings,
 } from "@/features/settings/api";
 
-const SHOP_TYPE_KEYS = ["mobile", "computer", "appliance", "multi"] as const;
+// Must match backend Shop.ShopTypeChoices (apps/tenancy/models.py).
+const SHOP_TYPE_KEYS = ["mobile", "computer", "tv_appliance", "other"] as const;
 
 export default function ShopProfilePage() {
   const router = useRouter();
