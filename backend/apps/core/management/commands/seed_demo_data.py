@@ -6,8 +6,9 @@ Populates realistic demo repair shop data for local testing, performance profili
 import random
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
@@ -114,10 +115,27 @@ class Command(BaseCommand):
         parser.add_argument(
             "--reviewer",
             action="store_true",
-            help="Seed official App Store / Google Play reviewer account (+919999999999, OTP 123456)",
+            help="Seed the store reviewer demo shop (+919999999999; OTP comes from OTP_TEST_NUMBERS)",
+        )
+        parser.add_argument(
+            "--email",
+            type=str,
+            default="",
+            help="Seed the demo shop into an existing Google-login account (sign in once first). For sales demos.",
+        )
+        parser.add_argument(
+            "--allow-production",
+            action="store_true",
+            help="Required outside DEBUG. Only for the reviewer or sales demo shop on a production database.",
         )
 
     def handle(self, *args, **options):
+        # Audit L8: never seed by accident into a production database.
+        if not settings.DEBUG and not getattr(settings, "IS_TESTING", False) and not options["allow_production"]:
+            raise CommandError(
+                "Refusing to seed demo data outside DEBUG. If this is the reviewer or sales demo shop on a "
+                "production database, re-run with --allow-production."
+            )
         if options["reviewer"]:
             job_count = options["jobs"] if options["jobs"] != 100 else 25
             shop_name = "FixPro Reviewer Demo"
@@ -127,15 +145,31 @@ class Command(BaseCommand):
             shop_name = options["shop_name"]
             owner_phone = options["phone"]
 
-        self.stdout.write(f"Seeding demo data with {job_count} jobs for '{shop_name}' ({owner_phone})...")
+        email = options["email"].strip().lower()
+        if email and options["reviewer"]:
+            raise CommandError("Use either --reviewer or --email, not both.")
+        if email:
+            owner_user = User.objects.filter(email__iexact=email).first()
+            if owner_user is None:
+                raise CommandError(f"No account with email {email}. Sign in once with Google, then re-run.")
+        else:
+            owner_user = User.objects.filter(phone=owner_phone).first()
+
+        # Demo data must never be mixed into a real shop owner's account.
+        if owner_user and Membership.objects.filter(user=owner_user).exclude(shop__name=shop_name).exists():
+            raise CommandError(
+                "This account already belongs to other shops. Use a dedicated demo account or --shop-name of its "
+                "existing demo shop."
+            )
+
+        who = email or owner_phone
+        self.stdout.write(f"Seeding demo data with {job_count} jobs for '{shop_name}' ({who})...")
 
         seed_system_roles()
 
         with transaction.atomic():
-            owner_user, _ = User.objects.get_or_create(
-                phone=owner_phone,
-                defaults={"name": "Demo Owner", "preferred_locale": "en", "is_active": True},
-            )
+            if owner_user is None:
+                owner_user = User.objects.create_user(phone=owner_phone, name="Demo Owner", preferred_locale="en")
 
             org = Organization.objects.filter(owner_user=owner_user).first()
             if not org:
@@ -150,7 +184,7 @@ class Command(BaseCommand):
                     organization=org,
                     name=shop_name,
                     shop_type="mobile",
-                    phone=owner_phone,
+                    phone=owner_user.phone or owner_phone,
                     city="Indore",
                     state_code="23",
                     pincode="452001",
@@ -188,7 +222,9 @@ class Command(BaseCommand):
                 for _i in range(needed):
                     fn = random.choice(FIRST_NAMES)
                     ln = random.choice(LAST_NAMES)
-                    phone = f"+9198{random.randint(10000000, 99999999)}"
+                    # +91 5555xxxxxx is not an Indian mobile range (mobiles start with 6-9), so a demo
+                    # WhatsApp/SMS tap can never reach a real person.
+                    phone = f"+915555{random.randint(100000, 999999)}"
                     new_custs.append(
                         Customer(
                             shop=shop,
