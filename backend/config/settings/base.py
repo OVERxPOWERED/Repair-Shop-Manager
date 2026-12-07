@@ -224,6 +224,9 @@ def _parse_otp_test_numbers(raw: str) -> dict[str, str]:
 
 
 OTP_TEST_NUMBERS = _parse_otp_test_numbers(os.environ.get("OTP_TEST_NUMBERS", ""))
+# False when no real SMS provider is configured in production (prod.py). Phone OTP for
+# non-test numbers then fails loudly instead of pretending an SMS was sent (audit H1).
+PHONE_OTP_ENABLED = True
 GOOGLE_CLIENT_IDS = [cid.strip() for cid in os.environ.get("GOOGLE_CLIENT_IDS", "").split(",") if cid.strip()]
 
 LOGGING = {

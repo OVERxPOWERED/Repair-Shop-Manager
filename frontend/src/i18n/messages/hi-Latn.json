@@ -74,7 +74,8 @@
       "not_found": "Koi pending OTP challenge nahi mila; naya OTP request karein.",
       "expired": "OTP expire ho gaya hai; naya OTP request karein.",
       "locked": "Bahut saare incorrect attempts; naya OTP request karein.",
-      "invalid": "Incorrect OTP code."
+      "invalid": "Incorrect OTP code.",
+      "sms_unavailable": "SMS login abhi available nahi hai. Kripya Google se sign in karein."
     },
     "staff": {
       "cannot_modify_self": "Aap apni khud ki membership change nahi kar sakte.",
@@ -155,7 +156,8 @@
     "comingSoonBadge": "Soon",
     "orDivider": "Ya",
     "phoneComingSoonToast": "Phone login jaldi hi available hoga. Kripya Google se continue karein.",
-    "smsDevNotice": "SMS OTP abhi test mode me hai. Direct login ke liye Google use karein."
+    "smsDevNotice": "SMS OTP abhi test mode me hai. Direct login ke liye Google use karein.",
+    "welcomeTrustBadge": "Aapka data sirf aapki shop tak private"
   },
   "onboarding": {
     "title": "Apni Repair Shop Setup Karein",

@@ -72,9 +72,7 @@ def configure_join_code(
 @transaction.atomic
 def request_join_with_code(user, code: str) -> Membership:
     clean_code = normalize_join_code(code)
-    shop = (
-        Shop.objects.filter(join_code__iexact=clean_code, deleted_at__isnull=True).first() if clean_code else None
-    )
+    shop = Shop.objects.filter(join_code__iexact=clean_code, deleted_at__isnull=True).first() if clean_code else None
     is_usable = (
         shop is not None
         and shop.join_code_enabled

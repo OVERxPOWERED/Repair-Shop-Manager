@@ -42,10 +42,12 @@ For Google Play Console and Apple App Store Review teams:
 | Property | Value |
 |---|---|
 | **Demo Phone Number** | `+919999999999` |
-| **Fixed Verification OTP** | `123456` |
+| **Fixed Verification OTP** | **Secret.** Set it in `OTP_TEST_NUMBERS` on the server and write it **only** in the Play Console "App access" notes. Never commit it. Production refuses guessable codes such as `123456` (audit H2) |
 | **Assigned Role** | Shop Owner |
-| **Pre-populated Shop** | `FixPro Reviewer Demo` |
-| **Reviewer Note** | *Enter the mobile number `9999999999` and submit OTP `123456`. The demo account is fully provisioned with sample customers, repair devices with valid IMEI numbers, open jobs across all workflow states, and thermal print previews. No credit card or active telecom SMS is required.* |
+| **Pre-populated Shop** | `FixPro Reviewer Demo`: a separate shop with fake data only. Never add the reviewer number to a real shop |
+| **Reviewer Note (template)** | *On the welcome screen tap "Continue with phone", enter `9999999999` and the code given in these notes. The demo shop has sample customers, devices, jobs in every workflow state and print previews. No SMS is sent.* |
+
+Rotate the reviewer code after each review cycle.
 
 To seed/reseed the reviewer demo data in local or staging environments:
 ```bash

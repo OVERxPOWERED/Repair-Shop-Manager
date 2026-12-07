@@ -28,13 +28,13 @@ services:
       - key: APP_VERSION
         sync: false
       - key: OTP_TEST_NUMBERS
-        sync: false          # pilot only: owner's number with a NON-trivial code until DLT SMS works
+        sync: false          # store reviewer demo number only; prod refuses guessable codes (audit H2)
       - key: FIELD_ENCRYPTION_KEYS
         sync: false          # comma-separated 32-byte Fernet keys
       - key: GOOGLE_CLIENT_IDS
         sync: false
       - key: MEDIA_BUCKET
-        sync: false
+        sync: false          # required in prod (audit H3); or ALLOW_LOCAL_MEDIA=true for a throwaway demo
       - key: MEDIA_S3_ENDPOINT
         sync: false
       - key: MEDIA_S3_KEY_ID

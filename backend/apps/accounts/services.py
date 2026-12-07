@@ -33,6 +33,12 @@ def hash_otp(phone: str, code: str) -> str:
 def send_otp(*, phone: str, purpose: str = LOGIN, device_id: str | None = None, ip: str | None = None) -> OTPChallenge:
     now = timezone.now()
     fixed_code = settings.OTP_TEST_NUMBERS.get(phone)
+    if fixed_code is None and not settings.PHONE_OTP_ENABLED:
+        raise DomainError(
+            "SMS login is not available yet. Please sign in with Google.",
+            code="otp.sms_unavailable",
+            status=503,
+        )
     with transaction.atomic():
         latest = OTPChallenge.objects.select_for_update().filter(phone=phone).order_by("-created_at").first()
         if latest is not None:

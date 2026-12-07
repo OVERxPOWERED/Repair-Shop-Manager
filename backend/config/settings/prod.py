@@ -81,3 +81,36 @@ CRON_SECRET = os.environ.get("CRON_SECRET", "")
 
 if not FIELD_ENCRYPTION_KEYS:  # noqa: F405
     raise ImproperlyConfigured("Set FIELD_ENCRYPTION_KEYS to one or more comma-separated Fernet keys.")
+
+# --- Startup guards: refuse unsafe production configuration (audit M2, H2, H3, H1) ---
+
+# M2: keys that appear in this repository (dev/test settings, old .env.example) are public.
+PUBLIC_SAMPLE_FERNET_KEYS = {
+    "z0Tw0E-Yel8Nh9WgdNz1bs-5N5XAo9dQWVi8VeeYZ-U=",
+    "E_lBh8R2Ng4NQ54ShWa8rjAInVoWMrnBfWOoJZIYGW0=",
+}
+if PUBLIC_SAMPLE_FERNET_KEYS.intersection(FIELD_ENCRYPTION_KEYS):  # noqa: F405
+    raise ImproperlyConfigured(
+        "FIELD_ENCRYPTION_KEYS contains a sample key published in the repository. Generate a new one with: "
+        'python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"'
+    )
+
+# H2: a fixed OTP is a password. Refuse guessable or published codes (e.g. the old reviewer code 123456).
+WEAK_OTP_CODES = {"123456", "654321", "000000", "111111", "123123", "112233", "121212", "999999", "012345"}
+for _phone, _code in OTP_TEST_NUMBERS.items():  # noqa: F405
+    if len(_code) < 6 or _code in WEAK_OTP_CODES or len(set(_code)) < 4:
+        raise ImproperlyConfigured(
+            f"OTP_TEST_NUMBERS code for {_phone[:5]}... is guessable. Use 6+ digits with at least 4 different digits, "
+            "keep it out of the repository, and give it to store reviewers only in the review notes."
+        )
+
+# H3: production disk is ephemeral (Render, Cloud Run). Without a bucket, job photos are lost on restart.
+if not MEDIA_BUCKET and os.environ.get("ALLOW_LOCAL_MEDIA", "").lower() != "true":
+    raise ImproperlyConfigured(
+        "Set MEDIA_BUCKET (and MEDIA_S3_*) so photos and PDFs survive restarts, "
+        "or set ALLOW_LOCAL_MEDIA=true only for a throwaway demo."
+    )
+
+# H1: the console provider sends nothing. Phone OTP stays off until a real SMS provider is configured.
+if SMS_PROVIDER.endswith("ConsoleSmsProvider"):  # noqa: F405
+    PHONE_OTP_ENABLED = False

@@ -74,7 +74,8 @@
       "not_found": "No pending OTP challenge found; request a new one.",
       "expired": "OTP has expired; request a new one.",
       "locked": "Too many incorrect attempts; request a new OTP.",
-      "invalid": "Incorrect OTP code."
+      "invalid": "Incorrect OTP code.",
+      "sms_unavailable": "SMS login is not available yet. Please sign in with Google."
     },
     "staff": {
       "cannot_modify_self": "You cannot change your own membership.",
@@ -155,7 +156,8 @@
     "comingSoonBadge": "Coming Soon",
     "orDivider": "Or",
     "phoneComingSoonToast": "Phone login will be available soon. Please continue with Google.",
-    "smsDevNotice": "SMS OTP is in development mode. For real zero-cost login, please use Google Sign-In."
+    "smsDevNotice": "SMS OTP is in development mode. For real zero-cost login, please use Google Sign-In.",
+    "welcomeTrustBadge": "Your data stays private to your shop"
   },
   "onboarding": {
     "title": "Setup Your Repair Shop",

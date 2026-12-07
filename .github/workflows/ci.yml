@@ -45,8 +45,10 @@ jobs:
           SECRET_KEY: ci-deploy-check-0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJ
           ALLOWED_HOSTS: api.example.com
           DATABASE_URL: postgres://fixpro_user:fixpro_dev_password@localhost:5432/fixpro_db
-          FIELD_ENCRYPTION_KEYS: E_lBh8R2Ng4NQ54ShWa8rjAInVoWMrnBfWOoJZIYGW0=
-        run: python manage.py check --deploy --fail-level WARNING
+          MEDIA_BUCKET: ci-media
+        run: |
+          export FIELD_ENCRYPTION_KEYS="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
+          python manage.py check --deploy --fail-level WARNING
       - run: pytest
       - run: pip-audit -r requirements.txt
 
