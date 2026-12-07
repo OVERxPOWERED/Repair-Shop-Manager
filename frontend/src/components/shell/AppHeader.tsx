@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Wrench, ChevronDown, Bell } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useAuthStore, useCurrentShop } from "@/lib/auth/store";
 import { ShopSwitcher } from "./ShopSwitcher";
 
@@ -10,6 +11,7 @@ export function AppHeader() {
   const currentShop = useCurrentShop();
   const { shops, user } = useAuthStore();
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const t = useTranslations("nav");
 
   const hasMultipleShops = shops.length > 1;
 
@@ -22,9 +24,15 @@ export function AppHeader() {
         .join("")
     : "FP";
 
-  const shopTypeLabel = currentShop?.shop_type
-    ? `${currentShop.shop_type.charAt(0).toUpperCase() + currentShop.shop_type.slice(1)} Repair Shop`
-    : "Repair Shop";
+  // Translated per shop type (audit G5: was "Tv_appliance Repair Shop", English only)
+  const SHOP_TYPE_KEYS = {
+    mobile: "shopTypeHeader.mobile",
+    computer: "shopTypeHeader.computer",
+    tv_appliance: "shopTypeHeader.tv_appliance",
+    other: "shopTypeHeader.other",
+  } as const;
+  const shopType = currentShop?.shop_type as keyof typeof SHOP_TYPE_KEYS | undefined;
+  const shopTypeLabel = t(shopType && shopType in SHOP_TYPE_KEYS ? SHOP_TYPE_KEYS[shopType] : "shopTypeHeader.other");
 
   return (
     <>

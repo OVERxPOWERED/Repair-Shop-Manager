@@ -4,6 +4,7 @@ import React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Store, Check, Plus } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   Sheet,
   SheetContent,
@@ -22,6 +23,7 @@ interface ShopSwitcherProps {
 export function ShopSwitcher({ open, onOpenChange }: ShopSwitcherProps) {
   const queryClient = useQueryClient();
   const { shops, shopId, selectShop } = useAuthStore();
+  const t = useTranslations("nav");
 
   const handleSelect = async (newShopId: string) => {
     if (newShopId === shopId) {
@@ -37,9 +39,9 @@ export function ShopSwitcher({ open, onOpenChange }: ShopSwitcherProps) {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="rounded-t-3xl max-w-md mx-auto p-5 pb-8">
         <SheetHeader className="text-left pb-3 border-b border-neutral-100">
-          <SheetTitle className="text-lg font-bold">Switch Shop</SheetTitle>
+          <SheetTitle className="text-lg font-bold">{t("switchShop")}</SheetTitle>
           <SheetDescription className="text-xs text-neutral-500">
-            Select a branch or workshop to manage
+            {t("switchShopHint")}
           </SheetDescription>
         </SheetHeader>
 
@@ -93,7 +95,7 @@ export function ShopSwitcher({ open, onOpenChange }: ShopSwitcherProps) {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-100 text-neutral-500">
               <Plus className="h-5 w-5" />
             </div>
-            <span>Add another shop</span>
+            <span>{t("addAnotherShop")}</span>
           </Link>
         </div>
       </SheetContent>

@@ -111,7 +111,7 @@ export function StatusChangeSheet({
           </div>
         ) : allowedTransitions.length === 0 ? (
           <div className="py-6 text-center text-xs text-neutral-500">
-            No further status transitions available from current state.
+            {t("noTransitions")}
           </div>
         ) : !selectedTarget ? (
           <div className="space-y-2">
@@ -186,7 +186,7 @@ export function StatusChangeSheet({
               <Input
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Add optional note for history..."
+                placeholder={t("statusNotePlaceholder")}
                 className="rounded-xl text-xs"
               />
             </div>

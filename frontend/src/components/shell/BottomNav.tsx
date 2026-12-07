@@ -8,7 +8,7 @@ import {
   LayoutDashboard,
   Wrench,
   Users,
-  Package,
+  Receipt,
   Grid,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -21,7 +21,7 @@ export function BottomNav() {
     { href: "/home/", label: t("home"), icon: LayoutDashboard },
     { href: "/jobs/", label: t("jobs"), icon: Wrench },
     { href: "/customers/", label: t("customers"), icon: Users },
-    { href: "/inventory/", label: t("inventory"), icon: Package },
+    { href: "/invoices/", label: t("invoices"), icon: Receipt },
     { href: "/more/", label: t("more"), icon: Grid },
   ];
 

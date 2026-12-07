@@ -118,7 +118,7 @@ export default function ReportsPage() {
               onClick={() => router.back()}
               className="rounded-xl mt-2 text-xs"
             >
-              Go Back
+              {t("goBack")}
             </Button>
           </div>
         </main>
@@ -254,7 +254,7 @@ export default function ReportsPage() {
               {Object.keys(report.jobs.by_status).length > 0 && (
                 <div className="pt-2 border-t border-neutral-100 space-y-2">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
-                    Jobs by Current Status
+                    {t("jobsByStatus")}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {Object.entries(report.jobs.by_status).map(([st, cnt]) => (

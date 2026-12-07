@@ -18,7 +18,18 @@
     "jobs": "जॉब्स",
     "customers": "ग्राहक",
     "inventory": "सामान",
-    "more": "अधिक"
+    "more": "अधिक",
+    "shopTypeHeader": {
+      "mobile": "मोबाइल रिपेयर शॉप",
+      "computer": "कंप्यूटर और लैपटॉप रिपेयर",
+      "tv_appliance": "TV और अप्लायंस रिपेयर",
+      "other": "इलेक्ट्रॉनिक्स रिपेयर शॉप"
+    },
+    "invoices": "बिल",
+    "inventoryComingBody": "पार्ट्स स्टॉक पर काम चल रहा है। आपकी राय तय करेगी कि पहले क्या आएगा।",
+    "switchShop": "दुकान बदलें",
+    "switchShopHint": "संभालने के लिए दुकान या ब्रांच चुनें",
+    "addAnotherShop": "एक और दुकान जोड़ें"
   },
   "states": {
     "empty": "कोई रिकॉर्ड नहीं मिला",
@@ -113,7 +124,8 @@
     },
     "join_code": {
       "invalid": "यह कोड सही नहीं है या इसकी अवधि खत्म हो गई है। अपने दुकान मालिक से नया कोड मांगें।"
-    }
+    },
+    "retry": "फिर से कोशिश करें"
   },
   "auth": {
     "welcome": "FixPro में आपका स्वागत है",
@@ -245,7 +257,13 @@
     "noRecentJobs": "कोई मरम्मत कार्य नहीं",
     "noRecentJobsDesc": "फ्रंट डेस्क पर बनाई गई जॉब शीट्स यहाँ दिखाई देंगी।",
     "viewAll": "सभी देखें",
-    "liveCounter": "जॉब शीट के साथ लाइव संख्याएँ"
+    "liveCounter": "जॉब शीट के साथ लाइव संख्याएँ",
+    "allJobs": "सभी जॉब",
+    "customers": "ग्राहक",
+    "checkImei": "IMEI जांचें",
+    "todaysCollection": "आज का कलेक्शन",
+    "viewReports": "रिपोर्ट देखें",
+    "joinRequestsHint": "आवेदकों को देखें और स्टाफ व टीम में रोल दें।"
   },
   "more": {
     "title": "अधिक",
@@ -311,7 +329,16 @@
     "deletionScheduledTitle": "खाता हटाना लंबित है",
     "deletionScheduledDesc": "अनुरोध {requestedAt} को किया गया था। खाता {scheduledFor} को अनाम कर दिया जाएगा। 7 दिनों के भीतर लॉगिन करने पर यह स्वतः रद्द हो जाएगा।",
     "cancelDeletion": "हटाने का अनुरोध रद्द करें",
-    "cancelDeletionSuccess": "खाता हटाने का अनुरोध सफलतापूर्वक रद्द कर दिया गया।"
+    "cancelDeletionSuccess": "खाता हटाने का अनुरोध सफलतापूर्वक रद्द कर दिया गया।",
+    "reportsSubtitle": "इनटेक, रेवेन्यू, कलेक्शन और मुनाफा",
+    "profileSubtitle": "संपर्क, पता और लोगो",
+    "billingSettingsSubtitle": "टैक्स, इनवॉइस प्रीफिक्स, शर्तें और UPI",
+    "jobSettingsSubtitle": "डिलीवरी लॉक, वारंटी और ट्रैकिंग",
+    "brandsSubtitle": "डिवाइस कंपनियां और ब्रांड",
+    "accessoriesSubtitle": "ग्राहक के डिवाइस के साथ मिली चीज़ें",
+    "messagingSubtitle": "SMS और WhatsApp मैसेज टेक्स्ट",
+    "devicesLoadFailed": "डिवाइस लोड नहीं हो सके।",
+    "noActiveDevices": "कोई सक्रिय डिवाइस नहीं मिला।"
   },
   "settings": {
     "title": "सेटिंग्स",
@@ -650,7 +677,10 @@
       "webOptionTitle": "संचार साथी पोर्टल खोलें",
       "webOptionDesc": "आधिकारिक CEIR पोर्टल पर सीधे ब्लैकलिस्ट स्थिति की जांच करें।",
       "enterImeiPlaceholder": "जांच के लिए 15-अंकीय IMEI दर्ज करें..."
-    }
+    },
+    "serialNo": "सीरियल नंबर",
+    "checkDigitOk": "चेक डिजिट सही",
+    "checkDigitFail": "चेक डिजिट गलत"
   },
   "jobs": {
     "status": {
@@ -767,7 +797,16 @@
       "close": "बंद करें",
       "prev": "पिछला",
       "next": "अगला"
-    }
+    },
+    "updating": "अपडेट हो रहा है...",
+    "notFoundTitle": "जॉब शीट नहीं मिली",
+    "backToJobs": "जॉब्स पर वापस",
+    "print": "प्रिंट",
+    "lockedAfterDelivery": "डिलीवरी के बाद जॉब लॉक है।",
+    "lockDetailsProtected": "लॉक की जानकारी अनुमति से सुरक्षित है।",
+    "noHistory": "अभी कोई स्टेटस इतिहास नहीं",
+    "noTransitions": "इस स्टेटस से आगे कोई बदलाव संभव नहीं।",
+    "statusNotePlaceholder": "इतिहास के लिए वैकल्पिक नोट लिखें..."
   },
   "intake": {
     "title": "नई जॉब शीट",
@@ -933,7 +972,8 @@
       "passwordInvalid": "पासवर्ड खाली नहीं हो सकता (अधिकतम 64 अक्षर)",
       "estimateInvalid": "अनुमानित राशि 0 या उससे अधिक होनी चाहिए",
       "expectedDatePast": "अपेक्षित तिथि बीती हुई नहीं हो सकती"
-    }
+    },
+    "colourPlaceholder": "उदा. काला"
   },
   "billing": {
     "common": {
@@ -1036,7 +1076,8 @@
       "qtyPositive": "मात्रा कम से कम 1 होनी चाहिए",
       "discountExceedsGross": "छूट कुल राशि से अधिक नहीं हो सकती",
       "amountPositive": "भुगतान राशि शून्य से अधिक होनी चाहिए"
-    }
+    },
+    "loadingQr": "QR लोड हो रहा है..."
   },
   "invoices": {
     "listTitle": "इनवॉइस और बिल",
@@ -1190,7 +1231,9 @@
     "preparingPdf": "PDF तैयार हो रहा है...",
     "shareSuccess": "सफलतापूर्वक शेयर किया गया",
     "shareFailed": "दस्तावेज़ शेयर करने में विफल",
-    "downloadFallback": "दस्तावेज़ डाउनलोड हो गया"
+    "downloadFallback": "दस्तावेज़ डाउनलोड हो गया",
+    "receivedTemplateHint": "जमा रसीद की पुष्टि और ट्रैकिंग लिंक",
+    "readyTemplateHint": "डिवाइस रिपेयर की सूचना और बाकी रकम"
   },
   "printer": {
     "title": "थर्मल प्रिंटर",
@@ -1236,7 +1279,10 @@
     "printThermalBtn": "थर्मल रसीद प्रिंट करें",
     "printSuccess": "रसीद प्रिंटर पर भेजी गई",
     "printFailed": "रसीद प्रिंट नहीं हो सकी",
-    "thermalPrintTitle": "थर्मल रसीद प्रिंट करें"
+    "thermalPrintTitle": "थर्मल रसीद प्रिंट करें",
+    "receiptNotFound": "रसीद का डेटा नहीं मिला",
+    "back": "वापस",
+    "printReceipt": "रसीद प्रिंट करें"
   },
   "trash": {
     "title": "ट्रैश और पुनर्प्राप्ति",
@@ -1303,6 +1349,8 @@
     "partsCost": "पार्ट्स और मजदूरी लागत",
     "grossProfit": "सकल लाभ",
     "accessRestricted": "पहुँच प्रतिबंधित",
-    "noPermission": "आपके पास दुकान की रिपोर्ट्स देखने की अनुमति नहीं है।"
+    "noPermission": "आपके पास दुकान की रिपोर्ट्स देखने की अनुमति नहीं है।",
+    "goBack": "वापस जाएं",
+    "jobsByStatus": "मौजूदा स्टेटस के अनुसार जॉब"
   }
 }

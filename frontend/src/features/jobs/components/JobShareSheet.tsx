@@ -308,7 +308,7 @@ export function JobShareSheet({
                         {tShare("whatsAppJobReceived")}
                       </p>
                       <p className="text-[11px] text-neutral-500">
-                        Intake receipt confirmation & tracking link
+                        {tShare("receivedTemplateHint")}
                       </p>
                     </div>
                   </div>
@@ -346,7 +346,7 @@ export function JobShareSheet({
                         )}
                       </div>
                       <p className="text-[11px] text-neutral-500">
-                        Device repaired notice with balance due
+                        {tShare("readyTemplateHint")}
                       </p>
                     </div>
                   </div>

@@ -13,7 +13,7 @@ export default function InventoryPage() {
       <EmptyState
         icon={Package}
         title={t("inventory")}
-        body="Coming in the next update. Track spare parts, low stock reorders, suppliers, and purchase history."
+        body={t("inventoryComingBody")}
       />
     </div>
   );

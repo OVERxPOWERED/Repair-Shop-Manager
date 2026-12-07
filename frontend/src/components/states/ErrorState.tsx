@@ -49,7 +49,7 @@ export function ErrorState({ error, onRetry }: ErrorStateProps) {
           className="mt-5 h-11 px-5 rounded-2xl border-neutral-200 text-xs font-bold flex items-center gap-2"
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          <span>Retry</span>
+          <span>{t("retry")}</span>
         </Button>
       )}
     </div>

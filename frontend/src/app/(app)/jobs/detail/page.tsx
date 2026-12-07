@@ -263,14 +263,14 @@ function JobDetailContent() {
       <div className="flex-1 p-8 text-center space-y-4">
         <AlertCircle className="w-12 h-12 mx-auto text-rose-500" />
         <h2 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
-          Job Sheet Not Found
+          {t("notFoundTitle")}
         </h2>
         <p className="text-xs font-medium text-neutral-600 dark:text-neutral-300 max-w-xs mx-auto">
           The requested repair job could not be found or you may not have permission to view it.
         </p>
         <Link href="/jobs/">
           <Button size="sm" variant="outline" className="rounded-xl mt-2">
-            Back to Jobs
+            {t("backToJobs")}
           </Button>
         </Link>
       </div>
@@ -305,7 +305,7 @@ function JobDetailContent() {
             size="sm"
             onClick={() => setIsShareSheetOpen(true)}
             className="rounded-xl h-8 px-2.5 text-xs font-semibold gap-1.5 border-neutral-300 dark:border-neutral-700"
-            title="Print"
+            title={t("print")}
           >
             <Printer className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Print</span>
@@ -359,7 +359,7 @@ function JobDetailContent() {
         {job.is_locked && (
           <div className="mt-3 flex items-center gap-1.5 p-2 rounded-xl bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs font-medium">
             <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-            <span>Job order is locked after delivery.</span>
+            <span>{t("lockedAfterDelivery")}</span>
           </div>
         )}
       </div>
@@ -596,7 +596,7 @@ function JobDetailContent() {
             </div>
           ) : (
             <p className="text-xs text-neutral-400 italic">
-              Lock details protected by permissions.
+              {t("lockDetailsProtected")}
             </p>
           )}
         </div>
@@ -673,7 +673,7 @@ function JobDetailContent() {
             <Skeleton className="h-10 w-full rounded-xl" />
           </div>
         ) : history.length === 0 ? (
-          <p className="text-xs text-neutral-400 italic">No transition history available</p>
+          <p className="text-xs text-neutral-400 italic">{t("noHistory")}</p>
         ) : (
           <div className="space-y-3 pl-2 border-l-2 border-neutral-100 dark:border-neutral-800 ml-1">
             {history.map((hist) => (

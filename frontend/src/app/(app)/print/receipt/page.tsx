@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import QRCode from "qrcode";
+import { useTranslations } from "next-intl";
 import { Printer, ChevronLeft, Loader2 } from "lucide-react";
 
 import { useJob } from "@/features/jobs/api";
@@ -19,6 +20,7 @@ import {
 
 function ReceiptPrintContent() {
   const router = useRouter();
+  const t = useTranslations("printer");
   const searchParams = useSearchParams();
   const type = searchParams.get("type") || "test";
   const id = searchParams.get("id");
@@ -91,9 +93,9 @@ function ReceiptPrintContent() {
   if (!model) {
     return (
       <div className="p-8 text-center space-y-3">
-        <p className="text-sm font-bold text-neutral-800">Receipt data not found</p>
+        <p className="text-sm font-bold text-neutral-800">{t("receiptNotFound")}</p>
         <Button variant="outline" size="sm" onClick={() => router.back()}>
-          Go Back
+          {t("back")}
         </Button>
       </div>
     );
@@ -111,7 +113,7 @@ function ReceiptPrintContent() {
           className="flex items-center gap-1 text-xs font-semibold text-neutral-600 hover:text-neutral-900"
         >
           <ChevronLeft className="w-4 h-4" />
-          <span>Back</span>
+          <span>{t("back")}</span>
         </button>
 
         <Button
@@ -121,7 +123,7 @@ function ReceiptPrintContent() {
           className="rounded-xl text-xs h-8 gap-1.5 font-bold bg-neutral-900 text-white"
         >
           <Printer className="w-3.5 h-3.5" />
-          <span>Print Receipt</span>
+          <span>{t("printReceipt")}</span>
         </Button>
       </div>
 

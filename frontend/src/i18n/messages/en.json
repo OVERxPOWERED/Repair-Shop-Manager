@@ -18,7 +18,18 @@
     "jobs": "Jobs",
     "customers": "Customers",
     "inventory": "Inventory",
-    "more": "More"
+    "more": "More",
+    "shopTypeHeader": {
+      "mobile": "Mobile Repair Shop",
+      "computer": "Computer & Laptop Repair",
+      "tv_appliance": "TV & Appliance Repair",
+      "other": "Electronics Repair Shop"
+    },
+    "invoices": "Bills",
+    "inventoryComingBody": "Parts stock is being built. Your feedback decides what comes first.",
+    "switchShop": "Switch Shop",
+    "switchShopHint": "Select a shop or branch to manage",
+    "addAnotherShop": "Add another shop"
   },
   "states": {
     "empty": "No records found",
@@ -113,7 +124,8 @@
     },
     "join_code": {
       "invalid": "This code is not valid or has expired. Ask your shop owner for a new code."
-    }
+    },
+    "retry": "Retry"
   },
   "auth": {
     "welcome": "Welcome to FixPro",
@@ -245,7 +257,13 @@
     "noRecentJobs": "No repair jobs yet",
     "noRecentJobsDesc": "Job sheets created at the front desk will show up here.",
     "viewAll": "View all",
-    "liveCounter": "Live counts arrive with job sheets"
+    "liveCounter": "Live counts arrive with job sheets",
+    "allJobs": "All Jobs",
+    "customers": "Customers",
+    "checkImei": "Check IMEI",
+    "todaysCollection": "Today's Collection",
+    "viewReports": "View Reports",
+    "joinRequestsHint": "Review applicants and assign roles in Staff & Team."
   },
   "more": {
     "title": "More",
@@ -311,7 +329,16 @@
     "deletionScheduledTitle": "Account Deletion Pending",
     "deletionScheduledDesc": "Deletion was requested on {requestedAt}. Your account will be permanently anonymized on {scheduledFor}. Logging in during this 7-day grace period cancels the request.",
     "cancelDeletion": "Cancel Deletion Request",
-    "cancelDeletionSuccess": "Account deletion request cancelled successfully."
+    "cancelDeletionSuccess": "Account deletion request cancelled successfully.",
+    "reportsSubtitle": "Intake, revenue, collections and profit",
+    "profileSubtitle": "Contact, address & logo",
+    "billingSettingsSubtitle": "Taxes, invoice prefix, terms & UPI",
+    "jobSettingsSubtitle": "Delivery lock, warranty & tracking",
+    "brandsSubtitle": "Device manufacturers and brands",
+    "accessoriesSubtitle": "Items received with customer devices",
+    "messagingSubtitle": "Automated SMS & WhatsApp copy",
+    "devicesLoadFailed": "Failed to load devices.",
+    "noActiveDevices": "No active devices found."
   },
   "settings": {
     "title": "Settings",
@@ -650,7 +677,10 @@
       "webOptionTitle": "Open Sanchar Saathi Portal",
       "webOptionDesc": "Check blacklist status directly on the official CEIR portal.",
       "enterImeiPlaceholder": "Enter 15-digit IMEI to check..."
-    }
+    },
+    "serialNo": "Serial No.",
+    "checkDigitOk": "Check digit OK",
+    "checkDigitFail": "Check digit wrong"
   },
   "jobs": {
     "status": {
@@ -767,7 +797,16 @@
       "close": "Close",
       "prev": "Previous",
       "next": "Next"
-    }
+    },
+    "updating": "Updating...",
+    "notFoundTitle": "Job Sheet Not Found",
+    "backToJobs": "Back to Jobs",
+    "print": "Print",
+    "lockedAfterDelivery": "Job order is locked after delivery.",
+    "lockDetailsProtected": "Lock details protected by permissions.",
+    "noHistory": "No status history yet",
+    "noTransitions": "No further status changes are possible from here.",
+    "statusNotePlaceholder": "Add an optional note for history..."
   },
   "intake": {
     "title": "New Job Sheet",
@@ -933,7 +972,8 @@
       "passwordInvalid": "Password cannot be empty (max 64 characters)",
       "estimateInvalid": "Estimate must be 0 or greater",
       "expectedDatePast": "Target completion date cannot be in the past"
-    }
+    },
+    "colourPlaceholder": "e.g. Black"
   },
   "billing": {
     "common": {
@@ -1036,7 +1076,8 @@
       "qtyPositive": "Quantity must be at least 1",
       "discountExceedsGross": "Discount cannot exceed the gross amount",
       "amountPositive": "Payment amount must be greater than zero"
-    }
+    },
+    "loadingQr": "Loading QR..."
   },
   "invoices": {
     "listTitle": "Invoices",
@@ -1190,7 +1231,9 @@
     "preparingPdf": "Preparing PDF...",
     "shareSuccess": "Shared successfully",
     "shareFailed": "Failed to share document",
-    "downloadFallback": "Document downloaded"
+    "downloadFallback": "Document downloaded",
+    "receivedTemplateHint": "Intake receipt confirmation & tracking link",
+    "readyTemplateHint": "Device repaired notice with balance due"
   },
   "printer": {
     "title": "Thermal Printer",
@@ -1236,7 +1279,10 @@
     "printThermalBtn": "Print Thermal Receipt",
     "printSuccess": "Receipt sent to printer",
     "printFailed": "Failed to print receipt",
-    "thermalPrintTitle": "Print Thermal Receipt"
+    "thermalPrintTitle": "Print Thermal Receipt",
+    "receiptNotFound": "Receipt data not found",
+    "back": "Back",
+    "printReceipt": "Print Receipt"
   },
   "trash": {
     "title": "Trash & Restore",
@@ -1303,6 +1349,8 @@
     "partsCost": "Parts & Labor Cost",
     "grossProfit": "Gross Profit",
     "accessRestricted": "Access Restricted",
-    "noPermission": "You do not have permission to view store reports."
+    "noPermission": "You do not have permission to view store reports.",
+    "goBack": "Go Back",
+    "jobsByStatus": "Jobs by Current Status"
   }
 }

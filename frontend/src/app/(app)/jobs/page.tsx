@@ -175,7 +175,7 @@ function JobsContent() {
             {isFetchingJobs && (
               <div className="flex items-center justify-end py-1 text-xs font-medium text-neutral-600 dark:text-neutral-300 gap-1.5">
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Updating...</span>
+                <span>{t("updating")}</span>
               </div>
             )}
             {jobs.map((job) => (

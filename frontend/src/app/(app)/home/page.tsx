@@ -4,15 +4,10 @@ import React from "react";
 import Link from "next/link";
 import {
   Wrench,
+  ClipboardList,
   Calendar,
   Plus,
-  FileText,
-  Receipt,
-  Smartphone,
-  Cpu,
-  ShoppingBag,
   ShieldCheck,
-  Store,
   ChevronRight,
   Mail,
   RefreshCw,
@@ -149,7 +144,7 @@ export default function HomePage() {
                 {pendingStaffRequests.length} Pending Staff Join Request{pendingStaffRequests.length > 1 ? "s" : ""}
               </p>
               <p className="text-[11px] text-blue-800/80 dark:text-blue-300/80">
-                Review applicants and assign roles in Staff & Team.
+                {t("joinRequestsHint")}
               </p>
             </div>
           </div>
@@ -230,7 +225,7 @@ export default function HomePage() {
             </div>
             <div>
               <p className="text-[11px] font-bold text-neutral-600 dark:text-neutral-300 uppercase tracking-wider">
-                Today&apos;s Collection
+                {t("todaysCollection")}
               </p>
               <p className="text-lg font-black text-neutral-900 dark:text-white tabular-nums">
                 {formatPaise(summary.collected_today_paise)}
@@ -238,13 +233,13 @@ export default function HomePage() {
             </div>
           </div>
           <div className="flex items-center gap-1 text-xs font-semibold text-neutral-600 dark:text-neutral-300">
-            <span>View Reports</span>
+            <span>{t("viewReports")}</span>
             <ChevronRight className="w-4 h-4" />
           </div>
         </Link>
       )}
 
-      {/* 3. Quick Operations Grid (8 Tiles) */}
+      {/* 3. Quick actions: only features that work today (audit M6) */}
       <div>
         <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 mb-2.5">
           {t("quickActions")}
@@ -259,92 +254,31 @@ export default function HomePage() {
             <span className="text-[11px] font-bold leading-tight">{t("addJob")}</span>
           </Link>
 
-          {/* Tile 2: Rough Reg */}
-          <button
-            type="button"
-            disabled
-            className="relative col-span-1 aspect-square rounded-2xl bg-white dark:bg-card border border-neutral-200/90 dark:border-border text-neutral-400 flex flex-col items-center justify-center p-2 text-center cursor-not-allowed"
+          {/* Tile 2: All jobs */}
+          <Link
+            href="/jobs/"
+            className="relative col-span-1 aspect-square rounded-2xl bg-white dark:bg-card border border-neutral-200/90 dark:border-border text-neutral-800 dark:text-neutral-200 hover:border-sky-500 flex flex-col items-center justify-center p-2 text-center shadow-sm active:scale-95 transition-all"
           >
-            <FileText className="w-5 h-5 mb-1 text-neutral-400" />
-            <span className="text-[11px] font-medium leading-tight">Rough Reg</span>
-            <span className="absolute top-1.5 right-1.5 px-1 py-0.2 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 text-[9px] font-semibold uppercase">
-              Soon
-            </span>
-          </button>
-
-          {/* Tile 3: Quick Bill */}
-          <button
-            type="button"
-            disabled
-            className="relative col-span-1 aspect-square rounded-2xl bg-white dark:bg-card border border-neutral-200/90 dark:border-border text-neutral-400 flex flex-col items-center justify-center p-2 text-center cursor-not-allowed"
+            <ClipboardList className="w-5 h-5 mb-1 text-sky-600 dark:text-sky-400" />
+            <span className="text-[11px] font-bold leading-tight">{t("allJobs")}</span>
+          </Link>
+          {/* Tile 3: Customers */}
+          <Link
+            href="/customers/"
+            className="relative col-span-1 aspect-square rounded-2xl bg-white dark:bg-card border border-neutral-200/90 dark:border-border text-neutral-800 dark:text-neutral-200 hover:border-sky-500 flex flex-col items-center justify-center p-2 text-center shadow-sm active:scale-95 transition-all"
           >
-            <Receipt className="w-5 h-5 mb-1 text-neutral-400" />
-            <span className="text-[11px] font-medium leading-tight">Quick Bill</span>
-            <span className="absolute top-1.5 right-1.5 px-1 py-0.2 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 text-[9px] font-semibold uppercase">
-              Soon
-            </span>
-          </button>
+            <Users className="w-5 h-5 mb-1 text-sky-600 dark:text-sky-400" />
+            <span className="text-[11px] font-bold leading-tight">{t("customers")}</span>
+          </Link>
 
-          {/* Tile 4: Old Buy */}
-          <button
-            type="button"
-            disabled
-            className="relative col-span-1 aspect-square rounded-2xl bg-white dark:bg-card border border-neutral-200/90 dark:border-border text-neutral-400 flex flex-col items-center justify-center p-2 text-center cursor-not-allowed"
-          >
-            <Smartphone className="w-5 h-5 mb-1 text-neutral-400" />
-            <span className="text-[11px] font-medium leading-tight">Old Buy</span>
-            <span className="absolute top-1.5 right-1.5 px-1 py-0.2 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 text-[9px] font-semibold uppercase">
-              Soon
-            </span>
-          </button>
-
-          {/* Tile 5: H/W Match */}
-          <button
-            type="button"
-            disabled
-            className="relative col-span-1 aspect-square rounded-2xl bg-white dark:bg-card border border-neutral-200/90 dark:border-border text-neutral-400 flex flex-col items-center justify-center p-2 text-center cursor-not-allowed"
-          >
-            <Cpu className="w-5 h-5 mb-1 text-neutral-400" />
-            <span className="text-[11px] font-medium leading-tight">H/W Match</span>
-            <span className="absolute top-1.5 right-1.5 px-1 py-0.2 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 text-[9px] font-semibold uppercase">
-              Soon
-            </span>
-          </button>
-
-          {/* Tile 6: Demands */}
-          <button
-            type="button"
-            disabled
-            className="relative col-span-1 aspect-square rounded-2xl bg-white dark:bg-card border border-neutral-200/90 dark:border-border text-neutral-400 flex flex-col items-center justify-center p-2 text-center cursor-not-allowed"
-          >
-            <ShoppingBag className="w-5 h-5 mb-1 text-neutral-400" />
-            <span className="text-[11px] font-medium leading-tight">Demands</span>
-            <span className="absolute top-1.5 right-1.5 px-1 py-0.2 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 text-[9px] font-semibold uppercase">
-              Soon
-            </span>
-          </button>
-
-          {/* Tile 7: Stolen Check */}
+          {/* Tile 4: Check IMEI (opens the government KYM / CEIR shortcut) */}
           <button
             type="button"
             onClick={() => setStolenCheckOpen(true)}
             className="relative col-span-1 aspect-square rounded-2xl bg-white dark:bg-card border border-neutral-200/90 dark:border-border text-neutral-800 dark:text-neutral-200 hover:border-sky-500 hover:bg-sky-50/30 dark:hover:bg-sky-950/20 flex flex-col items-center justify-center p-2 text-center shadow-sm active:scale-95 transition-all"
           >
             <ShieldCheck className="w-5 h-5 mb-1 text-sky-600 dark:text-sky-400" />
-            <span className="text-[11px] font-bold leading-tight">Stolen Check</span>
-          </button>
-
-          {/* Tile 8: Dealers */}
-          <button
-            type="button"
-            disabled
-            className="relative col-span-1 aspect-square rounded-2xl bg-white dark:bg-card border border-neutral-200/90 dark:border-border text-neutral-400 flex flex-col items-center justify-center p-2 text-center cursor-not-allowed"
-          >
-            <Store className="w-5 h-5 mb-1 text-neutral-400" />
-            <span className="text-[11px] font-medium leading-tight">Dealers</span>
-            <span className="absolute top-1.5 right-1.5 px-1 py-0.2 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 text-[9px] font-semibold uppercase">
-              Soon
-            </span>
+            <span className="text-[11px] font-bold leading-tight">{t("checkImei")}</span>
           </button>
         </div>
       </div>

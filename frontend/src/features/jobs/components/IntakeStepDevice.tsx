@@ -335,7 +335,7 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
               <Input
                 ref={colorInputRef}
                 type="text"
-                placeholder="Black"
+                placeholder={t("colourPlaceholder")}
                 value={draft.device.color}
                 onChange={(e) => updateDevice({ color: e.target.value })}
                 enterKeyHint="next"

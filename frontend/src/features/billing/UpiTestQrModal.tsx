@@ -93,7 +93,7 @@ export function UpiTestQrModal({
             />
           ) : (
             <div className="w-52 h-52 flex items-center justify-center text-neutral-300 text-xs">
-              Loading QR...
+              {t("loadingQr")}
             </div>
           )}
         </div>

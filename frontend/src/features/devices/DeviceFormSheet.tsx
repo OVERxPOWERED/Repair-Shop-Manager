@@ -346,7 +346,7 @@ export function DeviceFormSheet({ open, onOpenChange, customerId, device, onSave
                       <SelectContent>
                         <SelectItem value="imei1">IMEI 1</SelectItem>
                         <SelectItem value="imei2">IMEI 2</SelectItem>
-                        <SelectItem value="serial">Serial No.</SelectItem>
+                        <SelectItem value="serial">{t("serialNo")}</SelectItem>
                         <SelectItem value="meid">MEID</SelectItem>
                       </SelectContent>
                     </Select>

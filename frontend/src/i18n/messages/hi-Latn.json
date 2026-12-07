@@ -18,7 +18,18 @@
     "jobs": "Jobs",
     "customers": "Customers",
     "inventory": "Inventory",
-    "more": "More"
+    "more": "More",
+    "shopTypeHeader": {
+      "mobile": "Mobile Repair Shop",
+      "computer": "Computer & Laptop Repair",
+      "tv_appliance": "TV & Appliance Repair",
+      "other": "Electronics Repair Shop"
+    },
+    "invoices": "Bills",
+    "inventoryComingBody": "Parts stock par kaam chal raha hai. Aapka feedback decide karega ki pehle kya aayega.",
+    "switchShop": "Shop badlein",
+    "switchShopHint": "Manage karne ke liye shop ya branch chunein",
+    "addAnotherShop": "Ek aur shop jodein"
   },
   "states": {
     "empty": "Koi record nahi mila",
@@ -113,7 +124,8 @@
     },
     "join_code": {
       "invalid": "Yeh code sahi nahi hai ya expire ho gaya hai. Apne shop owner se naya code maangein."
-    }
+    },
+    "retry": "Dobara try karein"
   },
   "auth": {
     "welcome": "FixPro mein aapka swagat hai",
@@ -245,7 +257,13 @@
     "noRecentJobs": "Koi repair jobs nahi hain",
     "noRecentJobsDesc": "Front desk par bani job sheets yahan dikhengi.",
     "viewAll": "Sabhi dekhein",
-    "liveCounter": "Job sheet ke saath live counts"
+    "liveCounter": "Job sheet ke saath live counts",
+    "allJobs": "Saare Jobs",
+    "customers": "Customers",
+    "checkImei": "IMEI Check",
+    "todaysCollection": "Aaj ka Collection",
+    "viewReports": "Reports dekhein",
+    "joinRequestsHint": "Applicants dekhein aur Staff & Team mein role dein."
   },
   "more": {
     "title": "More",
@@ -311,7 +329,16 @@
     "deletionScheduledTitle": "Account Deletion Pending",
     "deletionScheduledDesc": "Deletion request {requestedAt} ko ki gayi thi. Account {scheduledFor} ko permanently anonymize hoga. 7 dino ke andar login karne par cancel ho jayega.",
     "cancelDeletion": "Deletion Request Cancel Karein",
-    "cancelDeletionSuccess": "Account deletion request cancel ho gaya."
+    "cancelDeletionSuccess": "Account deletion request cancel ho gaya.",
+    "reportsSubtitle": "Intake, revenue, collection aur profit",
+    "profileSubtitle": "Contact, address aur logo",
+    "billingSettingsSubtitle": "Tax, invoice prefix, terms aur UPI",
+    "jobSettingsSubtitle": "Delivery lock, warranty aur tracking",
+    "brandsSubtitle": "Device companies aur brands",
+    "accessoriesSubtitle": "Customer ke device ke saath mili cheezein",
+    "messagingSubtitle": "SMS aur WhatsApp message text",
+    "devicesLoadFailed": "Devices load nahi ho paaye.",
+    "noActiveDevices": "Koi active device nahi mila."
   },
   "settings": {
     "title": "Settings",
@@ -650,7 +677,10 @@
       "webOptionTitle": "Sanchar Saathi Portal Kholein",
       "webOptionDesc": "Direct official CEIR portal par blacklist status check karein.",
       "enterImeiPlaceholder": "Check karne ke liye 15-digit IMEI enter karein..."
-    }
+    },
+    "serialNo": "Serial No.",
+    "checkDigitOk": "Check digit sahi",
+    "checkDigitFail": "Check digit galat"
   },
   "jobs": {
     "status": {
@@ -767,7 +797,16 @@
       "close": "Band Karein",
       "prev": "Pichhla",
       "next": "Agla"
-    }
+    },
+    "updating": "Update ho raha hai...",
+    "notFoundTitle": "Job sheet nahi mili",
+    "backToJobs": "Jobs par wapas",
+    "print": "Print",
+    "lockedAfterDelivery": "Delivery ke baad job lock hai.",
+    "lockDetailsProtected": "Lock details permission se protected hain.",
+    "noHistory": "Abhi koi status history nahi",
+    "noTransitions": "Is status se aage koi change possible nahi.",
+    "statusNotePlaceholder": "History ke liye optional note likhein..."
   },
   "intake": {
     "title": "Nayi Job Sheet",
@@ -933,7 +972,8 @@
       "passwordInvalid": "Password khali nahi ho sakta (max 64 characters)",
       "estimateInvalid": "Estimate 0 ya usse zyada hona chahiye",
       "expectedDatePast": "Target date beete hue samay ki nahi ho sakti"
-    }
+    },
+    "colourPlaceholder": "e.g. Black"
   },
   "billing": {
     "common": {
@@ -1036,7 +1076,8 @@
       "qtyPositive": "Quantity kam se kam 1 honi chahiye",
       "discountExceedsGross": "Discount gross amount se zyada nahi ho sakta",
       "amountPositive": "Payment amount zero se zyada hona chahiye"
-    }
+    },
+    "loadingQr": "QR load ho raha hai..."
   },
   "invoices": {
     "listTitle": "Invoices aur Bills",
@@ -1190,7 +1231,9 @@
     "preparingPdf": "PDF prepare ho raha hai...",
     "shareSuccess": "Successfully share ho gaya",
     "shareFailed": "Document share nahi ho paya",
-    "downloadFallback": "Document download ho gaya"
+    "downloadFallback": "Document download ho gaya",
+    "receivedTemplateHint": "Device jama receipt aur tracking link",
+    "readyTemplateHint": "Device repair notice aur baaki amount"
   },
   "printer": {
     "title": "Thermal Printer",
@@ -1236,7 +1279,10 @@
     "printThermalBtn": "Thermal Receipt Print Karein",
     "printSuccess": "Receipt printer par bhej di gayi",
     "printFailed": "Receipt print nahi ho saki",
-    "thermalPrintTitle": "Thermal Receipt Print Karein"
+    "thermalPrintTitle": "Thermal Receipt Print Karein",
+    "receiptNotFound": "Receipt ka data nahi mila",
+    "back": "Wapas",
+    "printReceipt": "Receipt print karein"
   },
   "trash": {
     "title": "Trash & Restore",
@@ -1303,6 +1349,8 @@
     "partsCost": "Parts & Labor Cost",
     "grossProfit": "Gross Profit",
     "accessRestricted": "Access Restricted",
-    "noPermission": "Aapke paas shop reports dekhne ki permission nahi hai."
+    "noPermission": "Aapke paas shop reports dekhne ki permission nahi hai.",
+    "goBack": "Wapas jaayein",
+    "jobsByStatus": "Current status ke hisaab se jobs"
   }
 }

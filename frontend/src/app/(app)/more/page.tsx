@@ -16,15 +16,11 @@ import {
   ShieldCheck,
   Receipt,
   FileText,
-  ShoppingBag,
-  CreditCard,
   BarChart3,
-  Building,
   Store,
   Trash2,
   Loader2,
   AlertCircle,
-  HelpCircle,
   Printer,
   FileSpreadsheet,
   Wrench,
@@ -246,17 +242,9 @@ export default function MorePage() {
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px] font-semibold text-neutral-500 border-neutral-200">
-                v1.14
-              </Badge>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
             </div>
           </button>
-          <MenuRow icon={Receipt} title={t("pos")} soon />
-          <MenuRow icon={CreditCard} title={t("quickBill")} soon />
-          <MenuRow icon={FileText} title={t("roughRegister")} soon />
-          <MenuRow icon={Smartphone} title={t("oldBuy")} soon />
-          <MenuRow icon={BarChart3} title={t("salesHistory")} soon />
         </div>
       </div>
 
@@ -266,8 +254,6 @@ export default function MorePage() {
           {t("financeAndReports")}
         </h2>
         <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm overflow-hidden divide-y divide-neutral-100">
-          <MenuRow icon={Building} title={t("khata")} soon />
-          <MenuRow icon={Receipt} title={t("expenses")} soon />
           <button
             type="button"
             onClick={() => router.push("/more/reports/")}
@@ -279,17 +265,13 @@ export default function MorePage() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-neutral-900">{t("reports")}</p>
-                <p className="text-[11px] text-neutral-500">Intake, revenue, collections and profit</p>
+                <p className="text-[11px] text-neutral-500">{t("reportsSubtitle")}</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px] font-semibold text-neutral-500 border-neutral-200">
-                v1.21
-              </Badge>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
             </div>
           </button>
-          <MenuRow icon={ShieldCheck} title={t("gstReports")} soon />
         </div>
       </div>
 
@@ -314,9 +296,6 @@ export default function MorePage() {
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px] font-semibold text-neutral-500 border-neutral-200">
-                v0.16
-              </Badge>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
             </div>
           </button>
@@ -335,13 +314,9 @@ export default function MorePage() {
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px] font-semibold text-neutral-500 border-neutral-200">
-                v0.16
-              </Badge>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
             </div>
           </button>
-          <MenuRow icon={CreditCard} title={t("salary")} soon />
         </div>
       </div>
 
@@ -362,13 +337,10 @@ export default function MorePage() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-neutral-900">{t("shopProfile")}</p>
-                <p className="text-[11px] text-neutral-500">Contact, address & logo</p>
+                <p className="text-[11px] text-neutral-500">{t("profileSubtitle")}</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px] font-semibold text-neutral-500 border-neutral-200">
-                v1.21
-              </Badge>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
             </div>
           </button>
@@ -384,13 +356,10 @@ export default function MorePage() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-neutral-900">Billing & GST</p>
-                <p className="text-[11px] text-neutral-500">Taxes, invoice prefix, terms & UPI</p>
+                <p className="text-[11px] text-neutral-500">{t("billingSettingsSubtitle")}</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px] font-semibold text-neutral-500 border-neutral-200">
-                v1.21
-              </Badge>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
             </div>
           </button>
@@ -406,13 +375,10 @@ export default function MorePage() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-neutral-900">Jobs & Workflow</p>
-                <p className="text-[11px] text-neutral-500">Delivery lock, warranty & tracking</p>
+                <p className="text-[11px] text-neutral-500">{t("jobSettingsSubtitle")}</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px] font-semibold text-neutral-500 border-neutral-200">
-                v1.21
-              </Badge>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
             </div>
           </button>
@@ -428,13 +394,10 @@ export default function MorePage() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-neutral-900">Brand Catalog</p>
-                <p className="text-[11px] text-neutral-500">Device manufacturers and brands</p>
+                <p className="text-[11px] text-neutral-500">{t("brandsSubtitle")}</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px] font-semibold text-neutral-500 border-neutral-200">
-                v1.21
-              </Badge>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
             </div>
           </button>
@@ -450,13 +413,10 @@ export default function MorePage() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-neutral-900">Accessories Checklist</p>
-                <p className="text-[11px] text-neutral-500">Items received with customer devices</p>
+                <p className="text-[11px] text-neutral-500">{t("accessoriesSubtitle")}</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px] font-semibold text-neutral-500 border-neutral-200">
-                v1.21
-              </Badge>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
             </div>
           </button>
@@ -472,18 +432,14 @@ export default function MorePage() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-neutral-900">Messaging & Templates</p>
-                <p className="text-[11px] text-neutral-500">Automated SMS & WhatsApp copy</p>
+                <p className="text-[11px] text-neutral-500">{t("messagingSubtitle")}</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px] font-semibold text-neutral-500 border-neutral-200">
-                v1.21
-              </Badge>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
             </div>
           </button>
 
-          <MenuRow icon={Building} title={t("branches")} soon />
         </div>
       </div>
 
@@ -508,9 +464,6 @@ export default function MorePage() {
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px] font-semibold text-neutral-500 border-neutral-200">
-                v1.20
-              </Badge>
               <ChevronRight className="w-4 h-4 text-neutral-400" />
             </div>
           </button>
@@ -752,7 +705,7 @@ export default function MorePage() {
             ) : devicesError ? (
               <div className="py-6 text-center text-neutral-500 text-xs flex flex-col items-center">
                 <AlertCircle className="w-6 h-6 text-rose-500 mb-1" />
-                <span>Failed to load devices.</span>
+                <span>{t("devicesLoadFailed")}</span>
                 <Button
                   variant="outline"
                   size="sm"
@@ -764,7 +717,7 @@ export default function MorePage() {
               </div>
             ) : devices.length === 0 ? (
               <div className="py-6 text-center text-neutral-400 text-xs">
-                No active devices found.
+                {t("noActiveDevices")}
               </div>
             ) : (
               devices.map((dev) => {

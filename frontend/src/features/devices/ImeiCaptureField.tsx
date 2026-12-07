@@ -360,12 +360,12 @@ export function ImeiCaptureField({
                     {cand.luhnValid ? (
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        Luhn OK
+                        {t("checkDigitOk")}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
                         <AlertTriangle className="w-3.5 h-3.5" />
-                        Check digit fail
+                        {t("checkDigitFail")}
                       </span>
                     )}
                   </div>
