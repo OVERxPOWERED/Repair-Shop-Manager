@@ -13,6 +13,7 @@
 - How work is done: `agy` (Gemini 4 Hydrogen high) implements from briefs in `.agents/tasks/`; Claude reviews, runs the checks and commits.
 
 ## Done (newest first)
+- 2026-12-08 Web app deployed to Vercel (`fixpro-web`, https://fixpro-web-one.vercel.app) from `stage-0`; runbook `docs/runbooks/deploy-web-vercel.md`. Owner decided: Vercel for the web app, Render kept for the API, Cloud Run deferred. Sign-in on the site needs the owner's CORS + Google origin settings (runbook).
 - 2026-12-08 `phase-1` (all by agy, reviewed by Claude):
   - 1.6 3-step intake + review (walk-in phone job: 3 taps + Create); 1.7 printouts per category (all identifiers, humanised tags, lock never printed). Legal pages: removed iOS/inventory/push claims (also on `stage-0`).
   - 1.8a end-to-end tests (Playwright, local backend, throwaway DB): appliance onboarding → on-site AC job → visits → categories → Hindi. **Found and fixed 5 app bugs**: phone login page bounced to welcome; no address field for a new customer in intake; job detail date bug; language not saved; contrast.

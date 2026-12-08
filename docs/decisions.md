@@ -122,3 +122,7 @@ Record every significant technical or product decision here (newest first). The 
 - Alternatives:
 - Status: proposed | accepted | superseded by <link>
 ```
+
+## 2026-12-08: Web app on Vercel, API stays on Render
+Owner's choice, replacing the Cloud Run move for now (no card yet). The static export is deployed as prebuilt files to the Vercel project `fixpro-web`. Vercel Hobby cron runs at most daily, so it cannot keep Render awake; UptimeRobot (5 min) does that. Revisit before paying shops: Vercel Hobby is non-commercial only, and Render's free disk loses uploaded photos on restart.
+
