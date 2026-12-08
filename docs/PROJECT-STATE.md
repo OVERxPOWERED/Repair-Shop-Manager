@@ -50,7 +50,8 @@
 - SMS OTP deferred on purpose (no DLT, no budget). Login is Google Sign-In plus the join code.
 
 ## Known issues
-- Phone test APK for 0.6 is the 02:12 build in `frontend/android/app/build/outputs/apk/debug/` (works with Render/`main`). Do not rebuild it from `phase-1` until the `phase-1` backend is deployed.
+- Phone test APK for 0.6: the 06:07 debug build in `frontend/android/app/build/outputs/apk/debug/`, built from `stage-0` (4d13030, which backports the job-detail crash, phone-login and language fixes) against Render/`main`. Do not rebuild it from `phase-1` until the `phase-1` backend is deployed.
+- CI e2e job (`.github/workflows/ci.yml`) starts no backend or database, so the signed-in specs will fail on GitHub (true on `main` already). Needs a Postgres service + `runserver` step; not fixed yet.
 - Merge `phase-1` as one unit (it contains `stage-0`); several Phase 0 demo fixes exist only on `phase-1`.
 - Device search by IMEI now strips only spaces and dashes (a pasted `35/123456/…` no longer matches). Minor.
 - Play production access needs the 12-tester, 14-day closed test first.
