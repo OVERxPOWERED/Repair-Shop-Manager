@@ -40,7 +40,7 @@ export default function TermsOfServicePage() {
               FixPro Terms of Service / सेवा की शर्तें
             </h2>
             <p className="text-xs text-neutral-500 mt-1">
-              Governing use of FixPro across Android, iOS and Web platforms.
+              Governing use of FixPro on Android and the web.
             </p>
           </div>
 
@@ -51,7 +51,7 @@ export default function TermsOfServicePage() {
                 1. Platform Usage
               </h3>
               <p>
-                FixPro provides workshop management software including digital repair sheets, billing, inventory, and automated customer updates. By registering an account, you agree to these Terms.
+                FixPro provides workshop management software including digital repair sheets, billing, payments and customer tracking links. By registering an account, you agree to these Terms.
               </p>
             </section>
 

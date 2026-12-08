@@ -58,7 +58,7 @@ export default function PrivacyPolicyPage() {
                 <li><strong>Account Data:</strong> Technician/shop owner phone number (E.164 format) and display name.</li>
                 <li><strong>Customer Repair Records:</strong> Customer phone number, name, device model, serial number/IMEI, and intake diagnosis.</li>
                 <li><strong>Tax & Invoicing Data:</strong> Shop GSTIN, trade address, invoice line items, and payment receipts.</li>
-                <li><strong>Device & Session Tokens:</strong> IP address, device platform, and app version for multi-device security and push alerts.</li>
+                <li><strong>Device & Session Tokens:</strong> IP address, device platform, and app version for account security across devices.</li>
               </ul>
             </section>
 
