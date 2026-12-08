@@ -2,6 +2,7 @@
 Document generation services using WeasyPrint and Segno.
 """
 
+import re
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
@@ -17,10 +18,61 @@ from apps.billing.models import Invoice
 from apps.billing.payments import job_paid_paise
 from apps.core.amount_words import amount_in_words
 from apps.core.money import paise_to_rupees_str
+from apps.devices.models import DeviceCategory, DeviceIdentifier
 from apps.jobs.models import Job
 from apps.tenancy.models import Shop
 
 IST = ZoneInfo("Asia/Kolkata")
+_SNAKE_CASE_KEY_RE = re.compile(r"^[a-z0-9_]+$")
+_IDENTIFIER_ORDER = (
+    DeviceIdentifier.Type.IMEI1,
+    DeviceIdentifier.Type.IMEI2,
+    DeviceIdentifier.Type.SERIAL,
+    DeviceIdentifier.Type.MEID,
+)
+_IDENTIFIER_ORDER_INDEX = {ident_type: idx for idx, ident_type in enumerate(_IDENTIFIER_ORDER)}
+_IDENTIFIER_LABELS = {
+    DeviceIdentifier.Type.IMEI1: "IMEI 1",
+    DeviceIdentifier.Type.IMEI2: "IMEI 2",
+    DeviceIdentifier.Type.SERIAL: "Serial No.",
+    DeviceIdentifier.Type.MEID: "MEID",
+}
+
+
+def tag_label(value: str) -> str:
+    """Humanize snake_case keys (e.g. screen_cracked -> Screen cracked); preserve free text."""
+    if not value:
+        return ""
+    if not _SNAKE_CASE_KEY_RE.fullmatch(value):
+        return value
+    spaced = value.replace("_", " ").strip()
+    if not spaced:
+        return value
+    return spaced[0].upper() + spaced[1:]
+
+
+def device_category_label(shop: Shop, category_code: str) -> str:
+    """Resolve the shop's DeviceCategory name for a code, falling back to title-cased code."""
+    if not category_code:
+        return ""
+    name = DeviceCategory.objects.filter(shop=shop, code=category_code).values_list("name", flat=True).first()
+    if name:
+        return name
+    return category_code.replace("_", " ").title()
+
+
+def _device_identifier_rows(device) -> list[dict[str, str]]:
+    """Return non-deleted identifier display rows ordered IMEI 1, IMEI 2, Serial No., MEID."""
+    rows = list(device.identifiers.filter(deleted_at__isnull=True))
+    rows.sort(key=lambda ident: _IDENTIFIER_ORDER_INDEX.get(ident.type, len(_IDENTIFIER_ORDER)))
+    return [
+        {
+            "type": ident.type,
+            "label": _IDENTIFIER_LABELS.get(ident.type, ident.type.upper()),
+            "value": ident.value,
+        }
+        for ident in rows
+    ]
 
 
 def render_pdf(template: str, context: dict) -> bytes:
@@ -85,24 +137,9 @@ def get_logo_url(logo_key: str | None) -> str | None:
         return default_storage.url(logo_key)
 
 
-def invoice_pdf(invoice: Invoice, size: str = "a4") -> bytes:
-    """
-    Renders an invoice to PDF (A4 or A5).
-    For issued/cancelled invoices:
-      - Uses immutable frozen shop & customer snapshots.
-      - Caches the generated PDF in storage under shops/{shop_id}/invoices/{id}-{size}.pdf.
-      - Sets invoice.pdf_key.
-    For drafts:
-      - Renders live with a prominent DRAFT watermark and does not cache.
-    """
+def build_invoice_context(invoice: Invoice, size: str = "a4") -> dict:
+    """Build the template context for rendering an invoice PDF (A4 or A5)."""
     target_size = size.lower() if size.lower() in ("a4", "a5") else "a4"
-    storage_path = f"shops/{invoice.shop_id}/invoices/{invoice.id}-{target_size}.pdf"
-
-    # For issued invoices, check if already cached in storage
-    if invoice.status == Invoice.Status.ISSUED and default_storage.exists(storage_path):
-        with default_storage.open(storage_path, "rb") as f:
-            return f.read()
-
     is_issued = invoice.status in (Invoice.Status.ISSUED, Invoice.Status.CANCELLED)
 
     # 1. Shop details
@@ -191,20 +228,22 @@ def invoice_pdf(invoice: Invoice, size: str = "a4") -> bytes:
     if invoice.job:
         job = invoice.job
         dev_name = ""
+        cat_label = ""
+        identifiers: list[dict[str, str]] = []
         if job.device:
             brand = job.device.brand.name if job.device.brand else (job.device.brand_text or "")
             dev_name = f"{brand} {job.device.model}".strip()
+            cat_label = device_category_label(invoice.shop, job.device.category)
+            identifiers = _device_identifier_rows(job.device)
 
-        imei_val = ""
-        if job.device:
-            first_id = job.device.identifiers.first()
-            if first_id:
-                imei_val = first_id.value
+        first_identifier = identifiers[0] if identifiers else None
 
         job_info = {
             "job_no": job.job_no,
             "device_name": dev_name,
-            "imei": imei_val,
+            "category_label": cat_label,
+            "identifiers": identifiers,
+            "first_identifier": first_identifier,
         }
         if job.tracking_token:
             base_url = getattr(settings, "PUBLIC_TRACKING_BASE_URL", "https://track.fixpro.in").rstrip("/")
@@ -233,7 +272,7 @@ def invoice_pdf(invoice: Invoice, size: str = "a4") -> bytes:
     )
     is_inter_state = invoice.igst_paise > 0
 
-    context = {
+    return {
         "is_a5": target_size == "a5",
         "is_draft": invoice.status == Invoice.Status.DRAFT,
         "title": title,
@@ -267,6 +306,26 @@ def invoice_pdf(invoice: Invoice, size: str = "a4") -> bytes:
         "terms": invoice.terms,
     }
 
+
+def invoice_pdf(invoice: Invoice, size: str = "a4") -> bytes:
+    """
+    Renders an invoice to PDF (A4 or A5).
+    For issued/cancelled invoices:
+      - Uses immutable frozen shop & customer snapshots.
+      - Caches the generated PDF in storage under shops/{shop_id}/invoices/{id}-{size}.pdf.
+      - Sets invoice.pdf_key.
+    For drafts:
+      - Renders live with a prominent DRAFT watermark and does not cache.
+    """
+    target_size = size.lower() if size.lower() in ("a4", "a5") else "a4"
+    storage_path = f"shops/{invoice.shop_id}/invoices/{invoice.id}-{target_size}.pdf"
+
+    # For issued invoices, check if already cached in storage
+    if invoice.status == Invoice.Status.ISSUED and default_storage.exists(storage_path):
+        with default_storage.open(storage_path, "rb") as f:
+            return f.read()
+
+    context = build_invoice_context(invoice, size=target_size)
     pdf_bytes = render_pdf("documents/invoice.html", context)
 
     # Cache if issued
@@ -280,9 +339,9 @@ def invoice_pdf(invoice: Invoice, size: str = "a4") -> bytes:
     return pdf_bytes
 
 
-def job_receipt_pdf(job: Job, size: str = "a4") -> bytes:
+def build_job_receipt_context(job: Job, size: str = "a4") -> dict:
     """
-    Renders a job intake receipt PDF (A4 or A5).
+    Build the template context for rendering a job intake receipt PDF (A4 or A5).
     Strict security rule: never includes lock value (PIN/pattern/password).
     """
     target_size = size.lower() if size.lower() in ("a4", "a5") else "a4"
@@ -305,15 +364,18 @@ def job_receipt_pdf(job: Job, size: str = "a4") -> bytes:
 
     dev_name = ""
     dev_color = ""
-    identifiers = []
+    cat_label = ""
+    identifiers: list[dict[str, str]] = []
     if job.device:
         brand = job.device.brand.name if job.device.brand else (job.device.brand_text or "")
         dev_name = f"{brand} {job.device.model}".strip()
         dev_color = job.device.color or ""
-        for ident in job.device.identifiers.all():
-            identifiers.append({"type": ident.type, "value": ident.value})
+        cat_label = device_category_label(shop, job.device.category)
+        identifiers = _device_identifier_rows(job.device)
 
     device_data = {
+        "category": job.device.category if job.device else "",
+        "category_label": cat_label,
         "name": dev_name,
         "color": dev_color,
         "identifiers": identifiers,
@@ -349,6 +411,20 @@ def job_receipt_pdf(job: Job, size: str = "a4") -> bytes:
         tracking_url = f"{base_url}/t/{job.tracking_token}/"
         tracking_qr_svg = qr_svg(tracking_url)
 
+    # Lock presence only (never decrypt or expose lock value)
+    lock_type_labels = {
+        Job.LockType.PIN: "PIN",
+        Job.LockType.PATTERN: "Pattern",
+        Job.LockType.PASSWORD: "Password",
+    }
+    if job.lock_type in lock_type_labels:
+        lock_label = f"{lock_type_labels[job.lock_type]} provided"
+    elif job.lock_value_enc:
+        lock_label = "Provided"
+    else:
+        lock_label = ""
+
+    raw_tags = job.condition_tags or []
     job_data = {
         "job_no": job.job_no,
         "received_at_formatted": received_at_formatted,
@@ -363,7 +439,9 @@ def job_receipt_pdf(job: Job, size: str = "a4") -> bytes:
         "visit_notes": job.visit_notes,
         "fault_description": job.fault_description,
         "device_condition": job.device_condition,
-        "condition_tags": job.condition_tags or [],
+        "condition_tags": raw_tags,
+        "condition_tag_labels": [tag_label(t) for t in raw_tags],
+        "lock_label": lock_label,
         "accessories": [acc.name for acc in job.accessories.all()],
         "estimate_formatted": format_money_inr(estimate),
         "advance_formatted": format_money_inr(paid_paise),
@@ -376,7 +454,7 @@ def job_receipt_pdf(job: Job, size: str = "a4") -> bytes:
         "3. Physical damage or liquid ingress post-delivery voids all repair warranties."
     )
 
-    context = {
+    return {
         "is_a5": target_size == "a5",
         "shop": shop_data,
         "customer": customer_data,
@@ -386,4 +464,11 @@ def job_receipt_pdf(job: Job, size: str = "a4") -> bytes:
         "terms": terms,
     }
 
+
+def job_receipt_pdf(job: Job, size: str = "a4") -> bytes:
+    """
+    Renders a job intake receipt PDF (A4 or A5).
+    Strict security rule: never includes lock value (PIN/pattern/password).
+    """
+    context = build_job_receipt_context(job, size=size)
     return render_pdf("documents/job_receipt.html", context)

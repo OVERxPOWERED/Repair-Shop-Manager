@@ -1,4 +1,5 @@
 {% extends "documents/base.html" %}
+{% load document_tags %}
 
 {% block title %}Repair Intake Receipt - Job #{{ job.job_no }}{% endblock %}
 
@@ -66,6 +67,9 @@
         <div style="font-size: 8pt; font-weight: 700; text-transform: uppercase; color: #6b7280; letter-spacing: 0.5px; margin-bottom: 3px;">
           DEVICE DETAILS
         </div>
+        {% if device.category_label %}
+          <div class="small muted" style="font-weight: 700; margin-bottom: 1px;">{{ device.category_label }}</div>
+        {% endif %}
         <div style="font-size: 10.5pt; font-weight: 700; color: #111827;">
           {{ device.name }}
         </div>
@@ -75,9 +79,12 @@
         {% if device.identifiers %}
           <div class="small font-mono muted" style="margin-top: 2px;">
             {% for iden in device.identifiers %}
-              <div>{{ iden.type|upper }}: <strong>{{ iden.value }}</strong></div>
+              <div>{{ iden.label }}: <strong>{{ iden.value }}</strong></div>
             {% endfor %}
           </div>
+        {% endif %}
+        {% if job.lock_label %}
+          <div class="small muted" style="margin-top: 2px;">Lock: {{ job.lock_label }}</div>
         {% endif %}
       </td>
     </tr>
@@ -137,7 +144,7 @@
           <div style="margin-top: 6px;">
             {% for tag in job.condition_tags %}
               <span style="display: inline-block; background-color: #f3f4f6; color: #4b5563; font-size: 7.5pt; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-right: 4px; margin-bottom: 2px;">
-                {{ tag }}
+                {{ tag|tag_label }}
               </span>
             {% endfor %}
           </div>

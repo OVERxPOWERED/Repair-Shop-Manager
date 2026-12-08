@@ -80,10 +80,14 @@ describe("Receipt Models & Builders", () => {
 
       const textDump = JSON.stringify(model.lines);
       expect(textDump).toContain("LG Front Load 7kg");
-      expect(textDump).toContain("washing machine");
+      expect(textDump).toContain("Washing machine");
+      expect(textDump).not.toContain("washing_machine");
+      expect(textDump).toContain("IMEI 1:");
       expect(textDump).toContain("867823049182341");
+      expect(textDump).toContain("Serial:");
+      expect(textDump).toContain("SN9872134");
       expect(textDump).toContain("Display glass cracked");
-      expect(textDump).toContain("body_dented, rust_on_body");
+      expect(textDump).toContain("Body dented, Rust on body");
       expect(textDump).toContain("SIM Tray");
       expect(textDump).toContain("₹4,500.00");
       expect(textDump).toContain("₹1,000.00");
@@ -100,6 +104,77 @@ describe("Receipt Models & Builders", () => {
       const textDump = JSON.stringify(model.lines);
       expect(textDump).toContain("वॉशिंग मशीन");
       expect(textDump).toContain("बॉडी में डेंट, बॉडी पर जंग");
+    });
+
+    it("never prints raw snake_case category code even if passed as categoryLabel", () => {
+      const model = jobReceiptModel(mockJob, mockShop, undefined, {
+        categoryLabel: "washing_machine",
+      });
+      const textDump = JSON.stringify(model.lines);
+      expect(textDump).toContain("Washing machine");
+      expect(textDump).not.toContain("washing_machine");
+    });
+
+    it("builds AC job receipt with serial only, no IMEI, no lock, and Devanagari free-text tag unchanged", () => {
+      const acJob: Job = {
+        ...mockJob,
+        device: {
+          id: "dev-ac",
+          category: "ac",
+          brand_name: "Voltas",
+          model: "1.5 Ton Split",
+          color: "White",
+          identifiers: [{ type: "serial", value: "AC-SN-998877" }],
+        },
+        condition_tags: ["filter_dirty", "गैस भरवानी है"],
+        lock_type: "none",
+        is_locked: false,
+      };
+
+      const model = jobReceiptModel(acJob, mockShop, undefined, {
+        categoryLabel: "AC",
+      });
+      const textDump = JSON.stringify(model.lines);
+
+      expect(textDump).toContain("Voltas 1.5 Ton Split");
+      expect(textDump).toContain('"right":"AC"');
+      expect(textDump).toContain("Serial:");
+      expect(textDump).toContain("AC-SN-998877");
+      expect(textDump).not.toContain("IMEI");
+      expect(textDump).toContain("Filter dirty, गैस भरवानी है");
+      expect(textDump.toLowerCase()).not.toContain("lock");
+    });
+
+    it("builds phone job receipt with IMEI 1 and IMEI 2 in order", () => {
+      const phoneJob: Job = {
+        ...mockJob,
+        device: {
+          id: "dev-phone",
+          category: "mobile",
+          brand_name: "Samsung",
+          model: "Galaxy S24",
+          color: "Black",
+          identifiers: [
+            { type: "imei2", value: "352000000000002", is_valid_luhn: true },
+            { type: "imei1", value: "351000000000001", is_valid_luhn: true },
+          ],
+        },
+        condition_tags: ["screen_cracked"],
+      };
+
+      const model = jobReceiptModel(phoneJob, mockShop, undefined, {
+        categoryLabel: "Mobile",
+      });
+      const textDump = JSON.stringify(model.lines);
+
+      expect(textDump).toContain("Mobile");
+      expect(textDump).toContain("IMEI 1:");
+      expect(textDump).toContain("351000000000001");
+      expect(textDump).toContain("IMEI 2:");
+      expect(textDump).toContain("352000000000002");
+      expect(textDump.indexOf("IMEI 1:")).toBeLessThan(textDump.indexOf("IMEI 2:"));
+      expect(textDump).not.toContain("Serial:");
+      expect(textDump).toContain("Screen cracked");
     });
 
     it("STRICT SECURITY: never includes lock values (PIN/pattern/password)", () => {

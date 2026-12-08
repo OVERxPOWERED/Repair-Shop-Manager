@@ -76,11 +76,15 @@
             REPAIR REFERENCE
           </div>
           <div class="small">Job Sheet: <strong>#{{ job.job_no }}</strong></div>
-          {% if job.device_name %}
-            <div class="small">Device: <strong>{{ job.device_name }}</strong></div>
+          {% if job.device_name or job.category_label %}
+            <div class="small">
+              Device:
+              {% if job.device_name %}<strong>{{ job.device_name }}</strong>{% endif %}
+              {% if job.category_label %}<span class="muted">{% if job.device_name %} ({{ job.category_label }}){% else %}<strong>{{ job.category_label }}</strong>{% endif %}</span>{% endif %}
+            </div>
           {% endif %}
-          {% if job.imei %}
-            <div class="small">IMEI/SN: <span class="font-mono">{{ job.imei }}</span></div>
+          {% if job.first_identifier %}
+            <div class="small">{{ job.first_identifier.label }}: <span class="font-mono">{{ job.first_identifier.value }}</span></div>
           {% endif %}
         {% endif %}
       </td>

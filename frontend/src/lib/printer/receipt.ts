@@ -49,6 +49,26 @@ export interface JobReceiptOptions {
   conditionTagLabels?: string[];
 }
 
+const SNAKE_CASE_KEY_RE = /^[a-z0-9_]+$/;
+
+const IDENTIFIER_DISPLAY_ORDER: Array<{
+  type: "imei1" | "imei2" | "serial" | "meid";
+  label: string;
+}> = [
+  { type: "imei1", label: "IMEI 1:" },
+  { type: "imei2", label: "IMEI 2:" },
+  { type: "serial", label: "Serial:" },
+  { type: "meid", label: "MEID:" },
+];
+
+export function humaniseTagOrCode(value: string): string {
+  if (!value) return "";
+  if (!SNAKE_CASE_KEY_RE.test(value)) return value;
+  const spaced = value.replace(/_/g, " ").trim();
+  if (!spaced) return value;
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
 export function jobReceiptModel(
   job: Job,
   shop?: ShopReceiptInfo | null,
@@ -64,26 +84,31 @@ export function jobReceiptModel(
   });
 
   const deviceName = `${job.device.brand_name || ""} ${job.device.model}`.trim();
-  const primaryImei = job.device.identifiers?.find((i) => i.type.startsWith("imei"))?.value;
-  const serialNo = job.device.identifiers?.find((i) => i.type === "serial")?.value;
 
   const estimatePaise = job.estimate_paise || 0;
   const paidPaise = job.paid_paise || 0;
   const balancePaise =
     job.balance_paise ?? Math.max(0, (job.total_paise && job.total_paise > 0 ? job.total_paise : estimatePaise) - paidPaise);
 
-  const categoryText = options?.categoryLabel || job.device.category.replace(/_/g, " ");
+  const rawCategory = options?.categoryLabel?.trim() || job.device.category || "";
+  const categoryText = rawCategory ? humaniseTagOrCode(rawCategory) : "";
 
   const lines: ReceiptLine[] = [
     { left: "DEVICE DETAILS", bold: true },
     { left: "Device:", right: deviceName },
-    { left: "Category:", right: categoryText },
   ];
 
-  if (primaryImei) {
-    lines.push({ left: "IMEI:", right: primaryImei });
-  } else if (serialNo) {
-    lines.push({ left: "Serial:", right: serialNo });
+  if (categoryText) {
+    lines.push({ left: "Category:", right: categoryText });
+  }
+
+  const identifiers = job.device.identifiers || [];
+  for (const { type, label } of IDENTIFIER_DISPLAY_ORDER) {
+    for (const ident of identifiers) {
+      if (ident.type === type && ident.value) {
+        lines.push({ left: label, right: ident.value });
+      }
+    }
   }
 
   if (job.fault_description) {
@@ -97,8 +122,8 @@ export function jobReceiptModel(
   if (job.condition_tags && job.condition_tags.length > 0) {
     const tagList = (
       options?.conditionTagLabels && options.conditionTagLabels.length > 0
-        ? options.conditionTagLabels
-        : job.condition_tags
+        ? options.conditionTagLabels.map(humaniseTagOrCode)
+        : job.condition_tags.map(humaniseTagOrCode)
     ).join(", ");
     lines.push({ left: "Condition Tags:", right: tagList });
   }

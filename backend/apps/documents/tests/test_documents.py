@@ -17,6 +17,7 @@ from decimal import Decimal
 
 import pytest
 from django.core.files.storage import default_storage
+from django.template.loader import render_to_string
 from django.utils import timezone
 from pypdf import PdfReader
 
@@ -26,7 +27,14 @@ from apps.billing.services import create_draft_from_job, issue_invoice
 from apps.core.crypto import encrypt_str
 from apps.customers.models import Customer
 from apps.devices.models import Device, DeviceIdentifier
-from apps.documents.services import invoice_pdf, job_receipt_pdf
+from apps.documents.services import (
+    build_invoice_context,
+    build_job_receipt_context,
+    device_category_label,
+    invoice_pdf,
+    job_receipt_pdf,
+    tag_label,
+)
 from apps.jobs.models import Job, JobAccessory, JobLineItem
 from apps.tenancy.models import Membership, Role
 
@@ -373,3 +381,182 @@ def test_invoice_and_receipt_endpoints_permissions_and_scoping(world, client_for
 
     res_rec_anon = unauth_client.get(f"/api/v1/jobs/{job.id}/receipt.pdf")
     assert res_rec_anon.status_code == 401
+
+
+def test_phone_job_receipt_context_and_html(world):
+    """Phone job receipt shows category, IMEI 1 + IMEI 2 in order, humanized tags, and lock presence without secret."""
+    shop = world.shop_a
+    cust = Customer.objects.create(shop=shop, name="Anil Verma", phone="+919800001122")
+    dev = Device.objects.create(
+        shop=shop,
+        customer=cust,
+        category="mobile",
+        brand_text="Samsung",
+        model="Galaxy S24",
+    )
+    DeviceIdentifier.objects.create(shop=shop, device=dev, type=DeviceIdentifier.Type.IMEI2, value="352222222222222")
+    DeviceIdentifier.objects.create(shop=shop, device=dev, type=DeviceIdentifier.Type.IMEI1, value="351111111111111")
+    deleted_sn = DeviceIdentifier.objects.create(
+        shop=shop, device=dev, type=DeviceIdentifier.Type.SERIAL, value="DELETED-SN-999"
+    )
+    deleted_sn.delete()
+
+    job = Job.objects.create(
+        shop=shop,
+        customer=cust,
+        device=dev,
+        job_no=3001,
+        fault_description="Cracked display",
+        condition_tags=["screen_cracked", "body_dented"],
+        lock_type=Job.LockType.PIN,
+        lock_value_enc=encrypt_str("8520"),
+        estimate_paise=450000,
+        assigned_to=world.membership_owner_a,
+        received_at=timezone.now(),
+    )
+
+    ctx = build_job_receipt_context(job, size="a4")
+    html = render_to_string("documents/job_receipt.html", ctx)
+
+    assert ctx["device"]["category_label"] == "Mobile"
+    assert ctx["device"]["identifiers"] == [
+        {"type": "imei1", "label": "IMEI 1", "value": "351111111111111"},
+        {"type": "imei2", "label": "IMEI 2", "value": "352222222222222"},
+    ]
+    assert ctx["job"]["lock_label"] == "PIN provided"
+
+    assert "Mobile" in html
+    assert "Samsung Galaxy S24" in html
+    assert "IMEI 1:" in html
+    assert "351111111111111" in html
+    assert "IMEI 2:" in html
+    assert "352222222222222" in html
+    assert html.index("IMEI 1:") < html.index("IMEI 2:")
+    assert "DELETED-SN-999" not in html
+    assert "Screen cracked" in html
+    assert "screen_cracked" not in html
+    assert "Body dented" in html
+    assert "Lock: PIN provided" in html
+    assert "8520" not in html
+
+    # Pattern and Password lock labels also never expose secret values
+    job.lock_type = Job.LockType.PATTERN
+    job.lock_value_enc = encrypt_str("1-4-7-8-9")
+    job.save(update_fields=["lock_type", "lock_value_enc"])
+    pattern_html = render_to_string("documents/job_receipt.html", build_job_receipt_context(job))
+    assert "Lock: Pattern provided" in pattern_html
+    assert "1-4-7-8-9" not in pattern_html
+
+    job.lock_type = Job.LockType.PASSWORD
+    job.lock_value_enc = encrypt_str("Sup3rSecret!")
+    job.save(update_fields=["lock_type", "lock_value_enc"])
+    pw_html = render_to_string("documents/job_receipt.html", build_job_receipt_context(job))
+    assert "Lock: Password provided" in pw_html
+    assert "Sup3rSecret!" not in pw_html
+
+
+def test_ac_job_receipt_context_and_html(world):
+    """AC job receipt shows category 'AC', Serial No. row, no IMEI row, and free-text Devanagari tag unchanged."""
+    shop = world.shop_a
+    cust = Customer.objects.create(shop=shop, name="Suresh Patel", phone="+919800003344")
+    dev = Device.objects.create(
+        shop=shop,
+        customer=cust,
+        category="ac",
+        brand_text="Voltas",
+        model="1.5 Ton Split",
+    )
+    DeviceIdentifier.objects.create(shop=shop, device=dev, type=DeviceIdentifier.Type.SERIAL, value="AC-SN-445566")
+    job = Job.objects.create(
+        shop=shop,
+        customer=cust,
+        device=dev,
+        job_no=3002,
+        fault_description="Not cooling properly",
+        condition_tags=["filter_dirty", "गैस भरवानी है"],
+        lock_type=Job.LockType.NONE,
+        estimate_paise=250000,
+        assigned_to=world.membership_owner_a,
+        received_at=timezone.now(),
+    )
+
+    ctx = build_job_receipt_context(job, size="a4")
+    html = render_to_string("documents/job_receipt.html", ctx)
+
+    assert ctx["device"]["category_label"] == "AC"
+    assert ctx["device"]["identifiers"] == [
+        {"type": "serial", "label": "Serial No.", "value": "AC-SN-445566"},
+    ]
+    assert ctx["job"]["lock_label"] == ""
+
+    assert "AC" in html
+    assert "Voltas 1.5 Ton Split" in html
+    assert "Serial No.:" in html
+    assert "AC-SN-445566" in html
+    assert "IMEI" not in html
+    assert "Filter dirty" in html
+    assert "गैस भरवानी है" in html
+    assert "Lock:" not in html
+
+
+def test_ac_invoice_context_and_html(world):
+    """Invoice context and HTML for an AC job include the Serial No. row and category label."""
+    shop = world.shop_a
+    cust = Customer.objects.create(shop=shop, name="Meena Joshi", phone="+919800005566")
+    dev = Device.objects.create(
+        shop=shop,
+        customer=cust,
+        category="ac",
+        brand_text="Daikin",
+        model="Inverter 1.5T",
+    )
+    DeviceIdentifier.objects.create(
+        shop=shop, device=dev, type=DeviceIdentifier.Type.MEID, value="MEID-SHOULD-BE-SECOND"
+    )
+    DeviceIdentifier.objects.create(shop=shop, device=dev, type=DeviceIdentifier.Type.SERIAL, value="DAIKIN-SN-7788")
+    job = Job.objects.create(
+        shop=shop,
+        customer=cust,
+        device=dev,
+        job_no=3003,
+        fault_description="Gas refill and servicing",
+        estimate_paise=300000,
+        assigned_to=world.membership_owner_a,
+        received_at=timezone.now(),
+    )
+    JobLineItem.objects.create(
+        shop=shop,
+        job=job,
+        kind=JobLineItem.Kind.LABOUR,
+        description="AC Gas Refill & General Service",
+        hsn_sac="998719",
+        quantity=Decimal("1"),
+        unit_price_paise=300000,
+        tax_rate_bp=1800,
+        position=0,
+    )
+    from apps.jobs.services import recalculate_job_totals
+
+    job = recalculate_job_totals(job)
+    invoice = create_draft_from_job(job, actor=world.owner_a)
+
+    ctx = build_invoice_context(invoice, size="a4")
+    html = render_to_string("documents/invoice.html", ctx)
+
+    assert ctx["job"]["category_label"] == "AC"
+    assert ctx["job"]["first_identifier"] == {
+        "type": "serial",
+        "label": "Serial No.",
+        "value": "DAIKIN-SN-7788",
+    }
+    assert "Daikin Inverter 1.5T" in html
+    assert "(AC)" in html
+    assert "Serial No.:" in html
+    assert "DAIKIN-SN-7788" in html
+    assert "IMEI/SN" not in html
+
+    # Fallback helpers sanity check
+    assert device_category_label(shop, "custom_air_cooler") == "Custom Air Cooler"
+    assert tag_label("screen_cracked") == "Screen cracked"
+    assert tag_label("गैस भरवानी है") == "गैस भरवानी है"
+    assert tag_label("AC 1.5 ton") == "AC 1.5 ton"
