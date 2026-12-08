@@ -559,7 +559,7 @@ export default function CategoriesSettingsPage() {
           <form onSubmit={handleSave} className="space-y-4">
             {/* Category Name */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-neutral-700">
+              <Label htmlFor="category-name" className="text-xs font-semibold text-neutral-700">
                 {tCategories("nameLabel")}
               </Label>
               {editingCategory?.is_system ? (
@@ -573,6 +573,7 @@ export default function CategoriesSettingsPage() {
               ) : (
                 <>
                   <Input
+                    id="category-name"
                     value={formName}
                     onChange={(e) => {
                       setFormName(e.target.value);

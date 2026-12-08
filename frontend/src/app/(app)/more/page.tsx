@@ -29,7 +29,7 @@ import {
   PackageCheck,
   MessageSquare,
 } from "lucide-react";
-import { useAuthStore, useCurrentShop, usePermission } from "@/lib/auth/store";
+import { useAuthStore, useCurrentShop, usePermission, type MyShop, type User as AuthUser } from "@/lib/auth/store";
 import { useLocaleStore } from "@/i18n/store";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 import { api, ApiError } from "@/lib/api/client";
@@ -69,7 +69,7 @@ export default function MorePage() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const { user, signOut } = useAuthStore();
+  const { user, setSession, signOut } = useAuthStore();
   const currentShop = useCurrentShop();
   const canEditSettings = usePermission("shop.settings");
   const { locale, setLocale } = useLocaleStore();
@@ -148,6 +148,27 @@ export default function MorePage() {
       queryClient.invalidateQueries({ queryKey: ["auth", "devices"] });
     },
   });
+
+  const handleSelectLocale = async (loc: Locale) => {
+    setLocale(loc);
+    setLanguageDialogOpen(false);
+    if (user) {
+      try {
+        const res = await api<{ user: AuthUser; shops: MyShop[]; pending_invites?: number }>("/auth/me/", {
+          method: "PATCH",
+          body: { preferred_locale: loc },
+          shop: false,
+        });
+        await setSession({
+          user: res.user,
+          shops: res.shops,
+          pendingInvites: res.pending_invites ?? useAuthStore.getState().pendingInvites,
+        });
+      } catch {
+        // Local locale already applied; ignore network error
+      }
+    }
+  };
 
   // Handle single device logout
   const handleLogout = async () => {
@@ -688,10 +709,7 @@ export default function MorePage() {
                 <button
                   key={loc}
                   type="button"
-                  onClick={() => {
-                    setLocale(loc);
-                    setLanguageDialogOpen(false);
-                  }}
+                  onClick={() => handleSelectLocale(loc)}
                   className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl border text-sm font-semibold transition-all ${
                     isSelected
                       ? "border-neutral-900 bg-neutral-900 text-white shadow-sm"

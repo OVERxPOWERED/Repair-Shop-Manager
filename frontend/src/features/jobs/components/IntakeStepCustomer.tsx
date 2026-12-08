@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Search, UserCheck, Plus, Phone, User as UserIcon } from "lucide-react";
+import { Search, UserCheck, Plus, Phone, User as UserIcon, MapPin } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useCustomers, type Customer } from "@/features/customers/api";
 import { useIntakeStore } from "../intake-store";
@@ -15,6 +16,7 @@ interface IntakeStepCustomerProps {
 
 export function IntakeStepCustomer({ errors, onNext }: IntakeStepCustomerProps) {
   const t = useTranslations("intake");
+  const tCustomers = useTranslations("customers");
   const draft = useIntakeStore((s) => s.draft);
   const updateCustomer = useIntakeStore((s) => s.updateCustomer);
   const phoneInputRef = React.useRef<HTMLInputElement>(null);
@@ -88,7 +90,7 @@ export function IntakeStepCustomer({ errors, onNext }: IntakeStepCustomerProps) 
               className={`py-2 text-xs font-semibold rounded-lg transition-all ${
                 mode === "search"
                   ? "bg-white dark:bg-neutral-900 text-neutral-950 dark:text-neutral-50 shadow-sm"
-                  : "text-neutral-500 hover:text-neutral-800"
+                  : "text-neutral-700 dark:text-neutral-300 hover:text-neutral-900"
               }`}
             >
               {t("searchExistingCustomer")}
@@ -99,7 +101,7 @@ export function IntakeStepCustomer({ errors, onNext }: IntakeStepCustomerProps) 
               className={`py-2 text-xs font-semibold rounded-lg transition-all ${
                 mode === "new"
                   ? "bg-white dark:bg-neutral-900 text-neutral-950 dark:text-neutral-50 shadow-sm"
-                  : "text-neutral-500 hover:text-neutral-800"
+                  : "text-neutral-700 dark:text-neutral-300 hover:text-neutral-900"
               }`}
             >
               {t("addNewCustomer")}
@@ -172,12 +174,16 @@ export function IntakeStepCustomer({ errors, onNext }: IntakeStepCustomerProps) 
           ) : (
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1">
+                <label
+                  htmlFor="intake-customer-name"
+                  className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1"
+                >
                   {t("customerName")} *
                 </label>
                 <div className="relative">
                   <UserIcon className="w-4 h-4 text-neutral-400 absolute left-3 top-3.5" />
                   <Input
+                    id="intake-customer-name"
                     type="text"
                     placeholder={t("customerNamePlaceholder")}
                     value={draft.customer.name}
@@ -202,12 +208,16 @@ export function IntakeStepCustomer({ errors, onNext }: IntakeStepCustomerProps) 
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1">
+                <label
+                  htmlFor="intake-customer-phone"
+                  className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1"
+                >
                   {t("customerPhone")} *
                 </label>
                 <div className="relative">
                   <Phone className="w-4 h-4 text-neutral-400 absolute left-3 top-3.5" />
                   <Input
+                    id="intake-customer-phone"
                     ref={phoneInputRef}
                     type="tel"
                     inputMode="tel"
@@ -231,6 +241,26 @@ export function IntakeStepCustomer({ errors, onNext }: IntakeStepCustomerProps) 
                     {errors.phone}
                   </p>
                 )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="intake-customer-address"
+                  className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1"
+                >
+                  {tCustomers("addressLabel")}
+                </label>
+                <div className="relative">
+                  <MapPin className="w-4 h-4 text-neutral-400 absolute left-3 top-3.5" />
+                  <Textarea
+                    id="intake-customer-address"
+                    rows={2}
+                    placeholder={tCustomers("addressPlaceholder")}
+                    value={draft.customer.address || ""}
+                    onChange={(e) => updateCustomer({ address: e.target.value })}
+                    className="pl-9 text-sm rounded-xl"
+                  />
+                </div>
               </div>
             </div>
           )}

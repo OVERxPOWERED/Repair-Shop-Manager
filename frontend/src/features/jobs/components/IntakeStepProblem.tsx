@@ -88,10 +88,14 @@ export function IntakeStepProblem({ errors, onNext }: IntakeStepProblemProps) {
 
       {/* Fault Description */}
       <div>
-        <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1">
+        <label
+          htmlFor="intake-fault-description"
+          className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1"
+        >
           {t("faultDescription")} *
         </label>
         <Textarea
+          id="intake-fault-description"
           rows={3}
           placeholder={t("faultDescriptionPlaceholder")}
           value={draft.faultDescription || ""}

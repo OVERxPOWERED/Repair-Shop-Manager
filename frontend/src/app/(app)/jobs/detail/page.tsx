@@ -795,7 +795,7 @@ function JobDetailContent() {
                     {t(`status.${hist.to_status}`)}
                   </span>
                   <span className="text-[10px] text-neutral-400">
-                    {formatDateTime(hist.created_at, locale)}
+                    {formatDateTime(hist.changed_at ?? hist.created_at ?? "", locale)}
                   </span>
                 </div>
                 <p className="text-[11px] text-neutral-500">By {hist.changed_by_name}</p>

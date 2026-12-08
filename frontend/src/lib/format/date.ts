@@ -3,22 +3,28 @@ import { intlLocale, type Locale } from "@/i18n/config";
 const TZ = "Asia/Kolkata";
 
 export function formatDate(iso: string, locale: Locale): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat(intlLocale[locale], {
     day: "numeric",
     month: "short",
     year: "numeric",
     timeZone: TZ,
-  }).format(new Date(iso));
+  }).format(d);
 }
 
 export function formatDateTime(iso: string, locale: Locale): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat(intlLocale[locale], {
     day: "numeric",
     month: "short",
     hour: "numeric",
     minute: "2-digit",
     timeZone: TZ,
-  }).format(new Date(iso));
+  }).format(d);
 }
 
 /** Today's date in IST as YYYY-MM-DD (for API date filters). */

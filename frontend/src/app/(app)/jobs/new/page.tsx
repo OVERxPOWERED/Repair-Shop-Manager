@@ -242,6 +242,7 @@ export default function NewJobPage() {
         payload.new_customer = {
           name: draft.customer.name.trim(),
           phone: draft.customer.phone.trim(),
+          ...(draft.customer.address?.trim() ? { address: draft.customer.address.trim() } : {}),
         };
       }
 
@@ -396,7 +397,7 @@ export default function NewJobPage() {
             variant="ghost"
             size="sm"
             onClick={clearDraft}
-            className="h-8 px-2.5 text-xs text-neutral-400 hover:text-red-500 font-medium"
+            className="h-8 px-2.5 text-xs text-neutral-600 dark:text-neutral-300 hover:text-red-600 font-medium"
           >
             <RotateCcw className="w-3.5 h-3.5 mr-1" />
             {t("reset")}
@@ -488,7 +489,7 @@ export default function NewJobPage() {
             <Button
               type="button"
               onClick={handleNext}
-              className="flex-1 h-13 rounded-2xl text-sm font-bold bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-500/20 active:scale-[0.98] transition-all"
+              className="flex-1 h-13 rounded-2xl text-sm font-bold bg-sky-700 hover:bg-sky-800 text-white shadow-lg shadow-sky-700/20 active:scale-[0.98] transition-all"
             >
               {t("next")}
               <ChevronRight className="w-4 h-4 ml-1" />
@@ -498,7 +499,7 @@ export default function NewJobPage() {
               type="button"
               disabled={isSubmitting}
               onClick={handleSubmit}
-              className="flex-1 h-13 rounded-2xl text-sm font-bold bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-500/25 active:scale-[0.98] transition-all"
+              className="flex-1 h-13 rounded-2xl text-sm font-bold bg-sky-700 hover:bg-sky-800 text-white shadow-lg shadow-sky-700/25 active:scale-[0.98] transition-all"
             >
               {isSubmitting ? (
                 <div className="flex items-center gap-2">

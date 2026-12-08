@@ -175,9 +175,10 @@ export type JobStatusHistoryItem = {
   from_status: JobStatus;
   to_status: JobStatus;
   note: string;
-  cancel_reason: string;
+  cancel_reason?: string;
   changed_by_name: string;
-  created_at: string;
+  changed_at: string;
+  created_at?: string;
 };
 
 export type JobTransitions = {
