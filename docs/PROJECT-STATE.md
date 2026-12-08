@@ -3,7 +3,7 @@
 > Live status file. Keep it short (about 60 lines) and factual. Update it at the end of every task.
 > Active plan: `docs/ROADMAP-v4.md` (phases and subphases; IDs below refer to it). History before 2026-12-08: `docs/history/PROJECT-STATE-2026-10.md`.
 
-**Phase:** 0 (owner steps left) and 1 (nearly done) · **Branches:** `stage-0` (Phase 0, unmerged) → `phase-1` (built on top of it, unmerged) · **Last updated:** 2026-12-08
+**Phase:** 0 (owner steps left) and 1 (code done; gate 1.8 needs the owner) · **Branches:** `stage-0` (Phase 0, unmerged) → `phase-1` (built on top of it, unmerged) · **Last updated:** 2026-12-08
 
 ## Where we are
 - Core repair flow exists: job sheets, IMEI, workflow, GST/non-GST invoices, payments, UPI QR, PDF, thermal print code, tracking page, roles, audit, trash, exports, en/hi/hi-Latn.
@@ -14,6 +14,7 @@
 
 ## Done (newest first)
 - 2026-12-08 `phase-1` (all by agy, reviewed by Claude):
+  - 1.6 3-step intake + review (walk-in phone job: 3 taps + Create); 1.7 printouts per category (all identifiers, humanised tags, lock never printed). Legal pages: removed iOS/inventory/push claims (also on `stage-0`).
   - 1.8a end-to-end tests (Playwright, local backend, throwaway DB): appliance onboarding → on-site AC job → visits → categories → Hindi. **Found and fixed 5 app bugs**: phone login page bounced to welcome; no address field for a new customer in intake; job detail date bug; language not saved; contrast.
   - 0.9 demo shop: `seed_demo_data --trade tv_appliance|mobile|computer|other`, built through real services (history, line items, invoices, payments today, visits today); fixed jobs showing another customer's device.
   - 1.4 + 1.5b: serial/model capture by category; serial search; on-site/pickup intake, Visits today filter, Visit card with Maps and Call, Home row.
@@ -36,7 +37,8 @@
 
 ## Phase 1 (branch `phase-1`)
 - [x] 1.1 category table · [x] 1.2 category-driven app + settings · [x] 1.3 trade defaults (seeding by shop type; onboarding values fixed) · [x] 1.4 serial/model · [x] 1.5 service mode (backend + screens)
-- [ ] 1.6 3-step intake · [ ] 1.7 printouts per category (🟡 agy) · [ ] 1.8 gate: 🧑‍🔧 owner runs the AC on-site + phone walk-in flow on the Android build (e2e already passes in Chrome)
+- [x] 1.6 3-step intake · [x] 1.7 printouts per category
+- [ ] 1.8 gate: 🧑‍🔧 owner runs the AC on-site + phone walk-in flow on the Android build (e2e passes in Chrome). Needs the `phase-1` backend deployed first: Render runs `main`, which lacks categories and visits.
 
 ## Rules and constraints
 - Tenant isolation, integer paise, immutable invoices, i18n: `AGENTS.md` §5.
@@ -48,6 +50,7 @@
 - SMS OTP deferred on purpose (no DLT, no budget). Login is Google Sign-In plus the join code.
 
 ## Known issues
+- Phone test APK for 0.6 is the 02:12 build in `frontend/android/app/build/outputs/apk/debug/` (works with Render/`main`). Do not rebuild it from `phase-1` until the `phase-1` backend is deployed.
 - Merge `phase-1` as one unit (it contains `stage-0`); several Phase 0 demo fixes exist only on `phase-1`.
 - Device search by IMEI now strips only spaces and dashes (a pasted `35/123456/…` no longer matches). Minor.
 - Play production access needs the 12-tester, 14-day closed test first.
@@ -55,9 +58,9 @@
 ## Verification log
 | Date | Command | Result |
 |---|---|---|
-| 2026-12-08 | `pytest -q` (backend, phase-1) | 473 passed |
-| 2026-12-08 | `pnpm e2e` (Playwright, local servers, throwaway DB) | 5 passed |
-| 2026-12-08 | `pnpm typecheck && pnpm lint && pnpm test && pnpm build` (phase-1) | clean, 1653 keys x 3 locales, 171 passed, static export OK |
+| 2026-12-08 | `pytest -q` (backend, phase-1) | 476 passed |
+| 2026-12-08 | `pnpm e2e` (Playwright, local servers, throwaway DB) | 6 passed |
+| 2026-12-08 | `pnpm typecheck && pnpm lint && pnpm test && pnpm build` (phase-1) | clean, 1664 keys x 3 locales, 185 passed, static export OK |
 | 2026-12-08 | `pnpm typecheck && pnpm lint && pnpm test` (after 0.4) | clean, 1351 keys x 3 locales, 150 passed |
 | 2026-12-08 | `pnpm build`, `./gradlew assembleDebug bundleRelease` (after sign-in plugin) | static export OK; APK package `com.magnm.repairshop`; signed AAB passes `jarsigner -verify` |
 | 2026-12-08 | prod Docker image with `PORT=8099`, no migrations | boots, static served |

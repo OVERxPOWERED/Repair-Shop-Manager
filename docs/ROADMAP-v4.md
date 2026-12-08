@@ -25,7 +25,7 @@
 | Phase | Dates (plan) | Status |
 |---|---|---|
 | 0 Truth, safety, always-on | 8 – 19 Dec 2026 | 🟡 code done except 0.8, 0.10; waiting on owner steps 0.6, 0.7, 0.10–0.13 |
-| 1 Multi-trade | 22 Dec – 16 Jan | 🟡 started early (8 Dec): 1.1–1.5 done on `phase-1`; 1.6–1.8 left |
+| 1 Multi-trade | 22 Dec – 16 Jan | 🟡 started early (8 Dec): 1.1–1.7 done on `phase-1`; gate 1.8 needs the owner and a deployed backend |
 | 2 Founding pilot | 29 Dec – 13 Feb (overlaps) | ⬜ needs the Demo-Ready Gate and pilot shops |
 | 3 Money features | 12 Jan – 13 Mar | ⬜ |
 | 4 Charge money | 15 – 27 Mar | ⬜ |
