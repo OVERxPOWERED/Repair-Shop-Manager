@@ -3,7 +3,7 @@
 > Live status file. Keep it short (about 60 lines) and factual. Update it at the end of every task.
 > Active plan: `docs/ROADMAP-v4.md` (phases and subphases; IDs below refer to it). History before 2026-12-08: `docs/history/PROJECT-STATE-2026-10.md`.
 
-**Phase:** 0 (owner steps left) and 1 started · **Branches:** `stage-0` (Phase 0, unmerged) → `phase-1` (built on top of it, unmerged) · **Last updated:** 2026-12-08
+**Phase:** 0 (owner steps left) and 1 (nearly done) · **Branches:** `stage-0` (Phase 0, unmerged) → `phase-1` (built on top of it, unmerged) · **Last updated:** 2026-12-08
 
 ## Where we are
 - Core repair flow exists: job sheets, IMEI, workflow, GST/non-GST invoices, payments, UPI QR, PDF, thermal print code, tracking page, roles, audit, trash, exports, en/hi/hi-Latn.
@@ -13,23 +13,30 @@
 - How work is done: `agy` (Gemini 4 Hydrogen high) implements from briefs in `.agents/tasks/`; Claude reviews, runs the checks and commits.
 
 ## Done (newest first)
-- 2026-12-08 `phase-1`: 1.1 brief written; agy implementing the device category table (backend).
-- 2026-12-08 `stage-0`: 0.4 finished (settings screens and customer form translated by agy, 1351 keys); profile screen sent shop types the backend rejects (`appliance`, `multi`), fixed to `tv_appliance`, `other`; roadmap restructured into phases and subphases.
-- 2026-12-08 `stage-0`: 0.1–0.3, 0.5: docs reset, security fixes (H1, H2, H3, M1, M2, L8), Cloud Run readiness, Drive backups, demo polish, Android build fixed, release signing, native Google sign-in, app ID `com.magnm.repairshop`, runbooks.
-- 2026-12-07: `docs/REVIEW-2026-12-07.md`. 2026-10-26: `docs/AUDIT-2026-10-26.md`.
+- 2026-12-08 `phase-1` (all by agy, reviewed by Claude):
+  - 1.8a end-to-end tests (Playwright, local backend, throwaway DB): appliance onboarding → on-site AC job → visits → categories → Hindi. **Found and fixed 5 app bugs**: phone login page bounced to welcome; no address field for a new customer in intake; job detail date bug; language not saved; contrast.
+  - 0.9 demo shop: `seed_demo_data --trade tv_appliance|mobile|computer|other`, built through real services (history, line items, invoices, payments today, visits today); fixed jobs showing another customer's device.
+  - 1.4 + 1.5b: serial/model capture by category; serial search; on-site/pickup intake, Visits today filter, Visit card with Maps and Call, Home row.
+  - 1.5a: `Job.service_mode`, visit address/date/slot/notes, visit fee line item, IST filters, tracking shows date/slot only.
+  - 1.2: categories, fault chips, condition tags and lock section from the server; Settings → Device categories.
+  - 1.1: per-shop `DeviceCategory` table (19 seeded, active set by trade), validation, API, data migration (checked on a dev-DB clone).
+  - Fixed: onboarding sent `appliance` and the server rejected **every appliance-shop signup** (also on `stage-0`).
+- 2026-12-08 `stage-0`: 0.4 settings screens translated; profile shop-type values fixed; roadmap phases and subphases.
+- 2026-12-08 `stage-0`: 0.1–0.3, 0.5: docs reset, security fixes, Cloud Run readiness, Drive backups, Android build, release signing, native Google sign-in, app ID `com.magnm.repairshop`, runbooks.
 
 ## Phase 0 open items
 - [ ] 0.6 🧑‍🔧 publish the OAuth consent screen, add the Android client (debug SHA-1), test sign-in on the phone (`docs/runbooks/android-release.md` §3). **Blocker for demos until it works.**
 - [ ] 0.7 🧑‍🔧 IMEI scan on 10+ boxes, borrowed printer test (`docs/pilot-log.md` §A)
-- [ ] 0.8 fix what 0.6/0.7 find · 0.9 demo shop data
+- [ ] 0.8 fix what 0.6/0.7 find
+- [x] 0.9 demo shop data (on `phase-1`; needs the category table)
 - [ ] 0.10 privacy and terms in MAGNM's name; remove push/inventory claims (**needs owner's legal details**)
 - [ ] 0.11 🧑‍🔧 UptimeRobot on `https://fixpro-api.onrender.com/static/admin/css/base.css` every 5 min (no card needed)
 - [ ] 0.12 🧑‍🔧 card → Cloud Run per `docs/runbooks/deploy-cloud-run.md`, then suspend Render, then merge
 - [ ] 0.13 🧑‍🔧 upload key, signed AAB, Play closed test (12+ testers, 14 days)
 
 ## Phase 1 (branch `phase-1`)
-- [ ] 1.1 device category table (backend) — 🟡 agy
-- [ ] 1.2 category config + settings UI and intake reading it · 1.3 trade-based defaults · 1.4 serial/model identifiers · 1.5 service mode (on-site, pickup) · 1.6 3-step intake · 1.7 outputs per category · 1.8 gate
+- [x] 1.1 category table · [x] 1.2 category-driven app + settings · [x] 1.3 trade defaults (seeding by shop type; onboarding values fixed) · [x] 1.4 serial/model · [x] 1.5 service mode (backend + screens)
+- [ ] 1.6 3-step intake · [ ] 1.7 printouts per category (🟡 agy) · [ ] 1.8 gate: 🧑‍🔧 owner runs the AC on-site + phone walk-in flow on the Android build (e2e already passes in Chrome)
 
 ## Rules and constraints
 - Tenant isolation, integer paise, immutable invoices, i18n: `AGENTS.md` §5.
@@ -41,14 +48,16 @@
 - SMS OTP deferred on purpose (no DLT, no budget). Login is Google Sign-In plus the join code.
 
 ## Known issues
-- `phase-1`: between 1.1 and 1.2, computer and appliance shops cannot create devices from the current form (it defaults to `mobile`, which is inactive for them). Never merge `phase-1` before 1.2 is done.
-- Brands settings screen lists categories the backend does not know (`tablet`, `watch`, `television`); fixed by 1.2.
+- Merge `phase-1` as one unit (it contains `stage-0`); several Phase 0 demo fixes exist only on `phase-1`.
+- Device search by IMEI now strips only spaces and dashes (a pasted `35/123456/…` no longer matches). Minor.
 - Play production access needs the 12-tester, 14-day closed test first.
 
 ## Verification log
 | Date | Command | Result |
 |---|---|---|
-| 2026-12-08 | `pytest -q` (backend) | 438 passed |
+| 2026-12-08 | `pytest -q` (backend, phase-1) | 473 passed |
+| 2026-12-08 | `pnpm e2e` (Playwright, local servers, throwaway DB) | 5 passed |
+| 2026-12-08 | `pnpm typecheck && pnpm lint && pnpm test && pnpm build` (phase-1) | clean, 1653 keys x 3 locales, 171 passed, static export OK |
 | 2026-12-08 | `pnpm typecheck && pnpm lint && pnpm test` (after 0.4) | clean, 1351 keys x 3 locales, 150 passed |
 | 2026-12-08 | `pnpm build`, `./gradlew assembleDebug bundleRelease` (after sign-in plugin) | static export OK; APK package `com.magnm.repairshop`; signed AAB passes `jarsigner -verify` |
 | 2026-12-08 | prod Docker image with `PORT=8099`, no migrations | boots, static served |

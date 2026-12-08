@@ -24,8 +24,8 @@
 
 | Phase | Dates (plan) | Status |
 |---|---|---|
-| 0 Truth, safety, always-on | 8 – 19 Dec 2026 | 🟡 code nearly done; waiting on owner steps 0.6, 0.7, 0.10–0.13 |
-| 1 Multi-trade | 22 Dec – 16 Jan | ⬜ |
+| 0 Truth, safety, always-on | 8 – 19 Dec 2026 | 🟡 code done except 0.8, 0.10; waiting on owner steps 0.6, 0.7, 0.10–0.13 |
+| 1 Multi-trade | 22 Dec – 16 Jan | 🟡 started early (8 Dec): 1.1–1.5 done on `phase-1`; 1.6–1.8 left |
 | 2 Founding pilot | 29 Dec – 13 Feb (overlaps) | ⬜ needs the Demo-Ready Gate and pilot shops |
 | 3 Money features | 12 Jan – 13 Mar | ⬜ |
 | 4 Charge money | 15 – 27 Mar | ⬜ |
@@ -149,12 +149,12 @@ Goal: nothing false in the app or docs, nothing unsafe in production, and a demo
 | 0.1 | Docs reset: audit, review, this roadmap; archive v3; short PROJECT-STATE; honest README | Docs list only what exists | 1 d | 👀 | ✅ |
 | 0.2 | Security fixes H1, H2, H3, M1, M2, L2, L8 | Prod refuses sample keys, weak reviewer codes and a missing bucket; join code 8 chars with a throttle; tests pass | 2 d | 👀 | ✅ |
 | 0.3 | Cloud Run readiness: `release.sh`, database-free `/ping/`, collectstatic at build, deploy runbook, Drive backups | Image boots on `$PORT` without migrations | 1 d | 👀 | ✅ |
-| 0.4 | Demo polish: remove "Soon" tiles, fix the header label, translate the main screens, then the **settings screens** | No English text in hi/hi-Latn on any screen except privacy/terms | 2 d | 🤖 | 🟡 settings screens with agy |
+| 0.4 | Demo polish: remove "Soon" tiles, fix the header label, translate the main screens, then the **settings screens** | No English text in hi/hi-Latn on any screen except privacy/terms | 2 d | 🤖 | ✅ |
 | 0.5 | Android: Gradle fix, release signing, app ID `com.magnm.repairshop`, **native Google sign-in** | `bundleRelease` builds | 1 d | 👀 | ✅ |
 | 0.6 | Google sign-in console setup: publish the consent screen, Android client with the debug SHA-1 | Sign-in works on your phone against Render | 15 min | 🧑‍🔧 | ⏸ |
 | 0.7 | Hardware truth: IMEI scan on 10+ real boxes; print on a borrowed Bluetooth printer (English + Hindi) | Results logged in `docs/pilot-log.md` §A | 1 d | 🧑‍🔧 | ⏸ |
 | 0.8 | Fix whatever 0.6 and 0.7 find (sign-in, print layout, scan confirm step) | Re-test passes and is logged | 1–3 d | 🤖 | ⬜ |
-| 0.9 | Demo shop: convincing fake data, seeded with `seed_demo_data --email <your gmail>` | A new phone shows a believable shop in 2 minutes | 0.5 d | 🤖 | ⬜ |
+| 0.9 | Demo shop: convincing fake data, seeded with `seed_demo_data --email <your gmail> --trade <trade>` | A new phone shows a believable shop in 2 minutes | 0.5 d | 🤖 | ✅ (on `phase-1`) |
 | 0.10 | Privacy policy and terms in MAGNM's name; remove claims about unbuilt features (push, inventory) | Public URL works; matches what the app does | 0.5 d | 🤖 after 🧑‍🔧 details | ⏸ needs MAGNM details |
 | 0.11 | Interim always-on **without a card**: an UptimeRobot (free, no card) check every 5 min on `https://fixpro-api.onrender.com/static/admin/css/base.css` (served by WhiteNoise, never touches the database, so Neon can still sleep), so Render stays awake | First request after an hour idle answers in under 3 s | 15 min | 🧑‍🔧 + 👀 | ⬜ |
 | 0.12 | Real always-on: Cloud Run Mumbai, billing with the **$8 alert**, AI Pro credit, fresh Neon database, R2 photos, backups, restore test; then suspend Render and merge `stage-0` | `docs/runbooks/deploy-cloud-run.md` done end to end | 1 d | 🧑‍🔧 card, then 👀 deploys | ⏸ card later |
