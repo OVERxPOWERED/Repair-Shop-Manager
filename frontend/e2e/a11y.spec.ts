@@ -35,7 +35,7 @@ test.describe("Accessibility Audits (Axe WCAG AA)", () => {
     expect(criticalViolations).toEqual([]);
   });
 
-  test("authenticated flow: home, jobs list, job detail, and intake step 1", async ({ page }) => {
+  test("authenticated flow: home, jobs list, job detail, and 3-step intake", async ({ page }) => {
     // 1. Log in to establish authenticated session
     await signInWithTestPhone(page, "Ramesh Kumar");
     await onboardShop(page, { name: "Apex Mobile Clinic" });
@@ -62,16 +62,53 @@ test.describe("Accessibility Audits (Axe WCAG AA)", () => {
     );
     expect(jobsViolations).toEqual([]);
 
-    // 4. Scan Intake Step 1 Page
+    // 4. Scan Intake 3-step flow (Step 1, Step 2, Step 3, Review)
     await page.goto("/jobs/new/");
     await page.waitForLoadState("networkidle");
-    const intakeResults = await new AxeBuilder({ page })
+    const step1Results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
-    const intakeViolations = intakeResults.violations.filter(
-      (v) => v.impact === "serious" || v.impact === "critical"
-    );
-    expect(intakeViolations).toEqual([]);
+    expect(
+      step1Results.violations.filter((v) => v.impact === "serious" || v.impact === "critical")
+    ).toEqual([]);
+
+    // Advance to Step 2
+    await page.getByRole("button", { name: /new customer/i }).click();
+    await page.getByLabel(/customer name/i).fill("Asha Verma");
+    await page.getByLabel(/mobile number/i).fill("5555011122");
+    await page.locator("#intake-device-model").fill("Galaxy A54");
+    await page.getByRole("button", { name: /^next$/i }).click();
+    await expect(page.getByText(/step 2 of 3/i)).toBeVisible();
+
+    const step2Results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      step2Results.violations.filter((v) => v.impact === "serious" || v.impact === "critical")
+    ).toEqual([]);
+
+    // Advance to Step 3
+    await page.getByRole("button", { name: /display \/ screen/i }).click();
+    await page.getByRole("button", { name: /^next$/i }).click();
+    await expect(page.getByText(/step 3 of 3/i)).toBeVisible();
+
+    const step3Results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      step3Results.violations.filter((v) => v.impact === "serious" || v.impact === "critical")
+    ).toEqual([]);
+
+    // Advance to Review
+    await page.getByRole("button", { name: /^review$/i }).click();
+    await expect(page.getByRole("button", { name: /create job sheet/i })).toBeVisible();
+
+    const reviewResults = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      reviewResults.violations.filter((v) => v.impact === "serious" || v.impact === "critical")
+    ).toEqual([]);
 
     // 5. Scan Job Detail Page (with empty/mock id)
     await page.goto("/jobs/detail/?id=00000000-0000-0000-0000-000000000000");

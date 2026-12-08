@@ -59,16 +59,8 @@ export const deviceStepSchema = z
     identifiers: z.array(deviceIdentifierSchema).default([]),
   })
   .superRefine((data, ctx) => {
-    // If device already exists by ID, skip brand/identifier checks
+    // If device already exists by ID, skip identifier checks
     if (data.id) return;
-
-    if (!data.brandId && (!data.brandText || data.brandText.trim().length === 0)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["brandId"],
-        message: "errors.brandRequired",
-      });
-    }
 
     // Validate IMEI identifiers with Luhn check unless overridden
     data.identifiers.forEach((ident, idx) => {
@@ -198,3 +190,17 @@ export function createVisitSchema(options: { allowPastDate?: boolean } = {}) {
 
 export const visitStepSchema = createVisitSchema({ allowPastDate: false });
 export const editVisitSchema = createVisitSchema({ allowPastDate: true });
+
+// 3-step intake composite schemas (union of the individual step schemas)
+export const step1Schema = z
+  .object({
+    customer: customerStepSchema,
+    device: deviceStepSchema,
+  })
+  .and(visitStepSchema);
+
+export const step2Schema = problemStepSchema
+  .and(conditionStepSchema)
+  .and(accessoriesStepSchema);
+
+export const step3Schema = estimateStepSchema.and(assignmentStepSchema);

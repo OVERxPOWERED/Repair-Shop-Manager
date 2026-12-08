@@ -12,9 +12,10 @@ import { useIntakeStore } from "../intake-store";
 interface IntakeStepCustomerProps {
   errors?: Record<string, string>;
   onNext?: () => void;
+  embedded?: boolean;
 }
 
-export function IntakeStepCustomer({ errors, onNext }: IntakeStepCustomerProps) {
+export function IntakeStepCustomer({ errors, onNext, embedded = false }: IntakeStepCustomerProps) {
   const t = useTranslations("intake");
   const tCustomers = useTranslations("customers");
   const draft = useIntakeStore((s) => s.draft);
@@ -45,14 +46,16 @@ export function IntakeStepCustomer({ errors, onNext }: IntakeStepCustomerProps) 
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-          {t("stepCustomerTitle")}
-        </h2>
-        <p className="text-xs text-neutral-500 mt-0.5">
-          {t("stepCustomerSubtitle")}
-        </p>
-      </div>
+      {!embedded && (
+        <div>
+          <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+            {t("stepCustomerTitle")}
+          </h2>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            {t("stepCustomerSubtitle")}
+          </p>
+        </div>
+      )}
 
       {/* Selected Customer Card */}
       {draft.customer.id ? (
@@ -113,13 +116,21 @@ export function IntakeStepCustomer({ errors, onNext }: IntakeStepCustomerProps) 
               <div className="relative">
                 <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3.5" />
                 <Input
+                  id="intake-customer-search"
                   type="text"
                   placeholder={t("searchCustomerPlaceholder")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 h-11 text-sm rounded-xl"
+                  className={`pl-10 h-11 text-sm rounded-xl ${
+                    errors?.name || errors?.phone ? "border-red-500" : ""
+                  }`}
                 />
               </div>
+              {(errors?.name || errors?.phone) && (
+                <p className="text-xs text-red-500 font-medium">
+                  {t("errors.customerRequired")}
+                </p>
+              )}
 
               {/* Search Results */}
               {isSearching && searchQuery.length >= 2 && (
@@ -164,7 +175,7 @@ export function IntakeStepCustomer({ errors, onNext }: IntakeStepCustomerProps) 
                         updateCustomer({ name: searchQuery });
                       }
                     }}
-                    className="text-xs text-sky-600 mt-1"
+                    className="text-xs text-sky-700 dark:text-sky-400 mt-1"
                   >
                     + {t("createNewWithThis")}
                   </Button>

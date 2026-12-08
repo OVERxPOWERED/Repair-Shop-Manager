@@ -14,7 +14,11 @@ const PRIORITIES = [
   { id: "urgent", icon: Flame, color: "text-amber-500" },
 ] as const;
 
-export function IntakeStepAssignment() {
+interface IntakeStepAssignmentProps {
+  embedded?: boolean;
+}
+
+export function IntakeStepAssignment({ embedded = false }: IntakeStepAssignmentProps) {
   const t = useTranslations("intake");
   const tStaff = useTranslations("staff");
   const draft = useIntakeStore((s) => s.draft);
@@ -24,15 +28,17 @@ export function IntakeStepAssignment() {
   const { data: staffList = [], isPending } = useAssignableStaff();
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-          {t("stepAssignmentTitle")}
-        </h2>
-        <p className="text-xs text-neutral-500 mt-0.5">
-          {t("stepAssignmentSubtitle")}
-        </p>
-      </div>
+    <div id="intake-assignment-section" tabIndex={-1} className="space-y-6">
+      {!embedded && (
+        <div>
+          <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+            {t("stepAssignmentTitle")}
+          </h2>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            {t("stepAssignmentSubtitle")}
+          </p>
+        </div>
+      )}
 
       {/* Priority Selection */}
       <div>
@@ -69,7 +75,7 @@ export function IntakeStepAssignment() {
         </label>
 
         {isPending ? (
-          <p className="text-xs text-neutral-400 py-2">{t("loadingStaff")}</p>
+          <p className="text-xs text-neutral-600 dark:text-neutral-400 py-2">{t("loadingStaff")}</p>
         ) : (
           <div className="space-y-2">
             {/* Unassigned Option */}
@@ -84,7 +90,7 @@ export function IntakeStepAssignment() {
             >
               <div>
                 <p className="text-xs font-bold">{t("unassignedOption")}</p>
-                <p className="text-[11px] text-neutral-500">{t("unassignedOptionHint")}</p>
+                <p className="text-[11px] text-neutral-600 dark:text-neutral-400">{t("unassignedOptionHint")}</p>
               </div>
               {!draft.assignedToId && (
                 <div className="w-5 h-5 rounded-full bg-sky-500 text-white flex items-center justify-center text-xs">
@@ -115,7 +121,7 @@ export function IntakeStepAssignment() {
                       <p className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
                         {member.display_name}
                       </p>
-                      <p className="text-[11px] text-neutral-500 font-medium">
+                      <p className="text-[11px] text-neutral-600 dark:text-neutral-400 font-medium">
                         {member.role_name}
                       </p>
                     </div>

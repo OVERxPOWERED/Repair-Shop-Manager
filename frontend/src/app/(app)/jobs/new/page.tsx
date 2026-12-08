@@ -9,21 +9,16 @@ import {
   RotateCcw,
   Sparkles,
   Loader2,
-  AlertCircle,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import type { ZodError } from "zod";
 import { Button } from "@/components/ui/button";
-import { useIntakeStore } from "@/features/jobs/intake-store";
+import { useIntakeStore, TOTAL_INTAKE_STEPS } from "@/features/jobs/intake-store";
 import {
-  customerStepSchema,
-  deviceStepSchema,
-  visitStepSchema,
-  conditionStepSchema,
-  accessoriesStepSchema,
-  problemStepSchema,
-  estimateStepSchema,
-  assignmentStepSchema,
+  step1Schema,
+  step2Schema,
+  step3Schema,
 } from "@/features/jobs/intake-schema";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
@@ -37,8 +32,8 @@ import { IntakeStepEstimate } from "@/features/jobs/components/IntakeStepEstimat
 import { IntakeStepAssignment } from "@/features/jobs/components/IntakeStepAssignment";
 import { IntakeStepConfirmation } from "@/features/jobs/components/IntakeStepConfirmation";
 
-const TOTAL_STEPS = 8;
-const SKIPPABLE_STEPS = [2, 3, 5, 6]; // Condition, Accessories, Estimate, Assignment
+const FORM_STEPS = 3; // 0: Customer & device, 1: Problem & condition, 2: Estimate & assignment
+const REVIEW_STEP = TOTAL_INTAKE_STEPS - 1; // 3: Review
 
 export default function NewJobPage() {
   const t = useTranslations("intake");
@@ -57,92 +52,154 @@ export default function NewJobPage() {
 
   const createJobMutation = useCreateJob();
 
-  const currentStep = draft.step;
+  const currentStep = Math.max(0, Math.min(REVIEW_STEP, draft.step));
 
-  const collectZodErrors = (zodError: any, target: Record<string, string>) => {
-    zodError.errors.forEach((err: any) => {
-      const field = err.path.join(".");
+  const collectZodErrors = (zodError: ZodError, target: Record<string, string>) => {
+    zodError.errors.forEach((err) => {
+      const rawPath = err.path.map(String);
+      const normalizedPath =
+        rawPath[0] === "customer" || rawPath[0] === "device" ? rawPath.slice(1) : rawPath;
+      const field = normalizedPath.join(".");
       const key = err.message.replace(/^errors\.intake\./, "errors.");
       try {
-        target[field] = t(key as any);
+        target[field] = t(key as Parameters<typeof t>[0]);
       } catch {
         target[field] = err.message;
       }
     });
   };
 
+  const resolveInvalidElement = (fieldKey: string): HTMLElement | null => {
+    if (fieldKey === "name") {
+      return (
+        document.getElementById("intake-customer-name") ??
+        document.getElementById("intake-customer-search")
+      );
+    }
+    if (fieldKey === "phone") {
+      return (
+        document.getElementById("intake-customer-phone") ??
+        document.getElementById("intake-customer-search")
+      );
+    }
+    if (fieldKey === "visitAddress") return document.getElementById("visit-address");
+    if (fieldKey === "visitDate") return document.getElementById("visit-date");
+    if (fieldKey === "visitNotes") return document.getElementById("visit-notes");
+    if (fieldKey === "visitFeePaise") return document.getElementById("visit-fee");
+    if (fieldKey === "category") return document.getElementById("intake-device-category");
+    if (fieldKey === "brandId") {
+      return (
+        document.getElementById("intake-device-brand-input") ??
+        document.getElementById("intake-device-brand")
+      );
+    }
+    if (fieldKey === "model") return document.getElementById("intake-device-model");
+    if (fieldKey.startsWith("identifiers.")) {
+      const idx = Number(fieldKey.split(".")[1]);
+      const identType = Number.isInteger(idx) ? draft.device.identifiers[idx]?.type : undefined;
+      if (identType === "imei2") return document.getElementById("intake-imei-2");
+      if (identType === "serial") return document.getElementById("intake-serial");
+      return (
+        document.getElementById("intake-imei-1") ??
+        document.getElementById("intake-imei-2") ??
+        document.getElementById("intake-serial")
+      );
+    }
+    if (fieldKey === "faultDescription") return document.getElementById("intake-fault-description");
+    if (fieldKey === "lockValue") return document.getElementById("intake-lock-value");
+    if (fieldKey === "estimatePaise") return document.getElementById("intake-estimate-cost");
+    if (fieldKey === "expectedDate") return document.getElementById("intake-expected-date");
+    return null;
+  };
+
+  const focusFirstInvalidField = (errors: Record<string, string>) => {
+    const orderedKeys = [
+      "name",
+      "phone",
+      "visitAddress",
+      "visitDate",
+      "visitNotes",
+      "visitFeePaise",
+      "category",
+      "brandId",
+      "model",
+      ...Object.keys(errors).filter((k) => k.startsWith("identifiers.")),
+      "faultDescription",
+      "lockValue",
+      "estimatePaise",
+      "expectedDate",
+    ];
+    requestAnimationFrame(() => {
+      for (const key of orderedKeys) {
+        if (!errors[key]) continue;
+        const el = resolveInvalidElement(key);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.focus({ preventScroll: true });
+          return;
+        }
+      }
+    });
+  };
+
+  const focusSection = (sectionId: string, preferredTargetId?: string) => {
+    requestAnimationFrame(() => {
+      const section = document.getElementById(sectionId);
+      const preferred = preferredTargetId ? document.getElementById(preferredTargetId) : null;
+      const focusTarget =
+        preferred ??
+        section?.querySelector<HTMLElement>(
+          'input:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ) ??
+        section;
+      (section ?? focusTarget)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      focusTarget?.focus({ preventScroll: true });
+    });
+  };
+
+  const getStep1Payload = () => ({
+    customer: draft.customer,
+    device: draft.device,
+    serviceMode: draft.serviceMode,
+    visitAddress: draft.visitAddress,
+    visitDate: draft.visitDate,
+    visitSlot: draft.visitSlot,
+    visitNotes: draft.visitNotes,
+    visitFeePaise: draft.visitFeePaise,
+  });
+
+  const getStep2Payload = () => ({
+    faultDescription: draft.faultDescription,
+    lockType: draft.lockType,
+    lockValue: draft.lockValue,
+    internalNote: draft.internalNote,
+    conditionTags: draft.conditionTags,
+    deviceCondition: draft.deviceCondition,
+    accessories: draft.accessories,
+  });
+
+  const getStep3Payload = () => ({
+    estimatePaise: draft.estimatePaise,
+    expectedDate: draft.expectedDate,
+    advancePaise: draft.advancePaise,
+    advanceMode: draft.advanceMode,
+    assignedToId: draft.assignedToId,
+    priority: draft.priority,
+  });
+
   const validateCurrentStep = (): boolean => {
     setStepErrors({});
-    let result: { success: boolean; error?: any };
-    const extraErrors: Record<string, string> = {};
+    const schemaByStep = [step1Schema, step2Schema, step3Schema] as const;
+    const payloadByStep = [getStep1Payload, getStep2Payload, getStep3Payload] as const;
 
-    switch (currentStep) {
-      case 0:
-        result = customerStepSchema.safeParse(draft.customer);
-        break;
-      case 1: {
-        const visitRes = visitStepSchema.safeParse({
-          serviceMode: draft.serviceMode,
-          visitAddress: draft.visitAddress,
-          visitDate: draft.visitDate,
-          visitSlot: draft.visitSlot,
-          visitNotes: draft.visitNotes,
-          visitFeePaise: draft.visitFeePaise,
-        });
-        const devRes = deviceStepSchema.safeParse(draft.device);
-        if (!visitRes.success) {
-          collectZodErrors(visitRes.error, extraErrors);
-        }
-        if (!devRes.success) {
-          collectZodErrors(devRes.error, extraErrors);
-        }
-        if (Object.keys(extraErrors).length > 0) {
-          setStepErrors(extraErrors);
-          return false;
-        }
-        return true;
-      }
-      case 2:
-        result = conditionStepSchema.safeParse({
-          conditionTags: draft.conditionTags,
-          deviceCondition: draft.deviceCondition,
-        });
-        break;
-      case 3:
-        result = accessoriesStepSchema.safeParse({
-          accessories: draft.accessories,
-        });
-        break;
-      case 4:
-        result = problemStepSchema.safeParse({
-          faultDescription: draft.faultDescription,
-          lockType: draft.lockType,
-          lockValue: draft.lockValue,
-          internalNote: draft.internalNote,
-        });
-        break;
-      case 5:
-        result = estimateStepSchema.safeParse({
-          estimatePaise: draft.estimatePaise,
-          expectedDate: draft.expectedDate,
-          advancePaise: draft.advancePaise,
-          advanceMode: draft.advanceMode,
-        });
-        break;
-      case 6:
-        result = assignmentStepSchema.safeParse({
-          assignedToId: draft.assignedToId,
-          priority: draft.priority,
-        });
-        break;
-      default:
-        result = { success: true };
-    }
+    if (currentStep >= FORM_STEPS) return true;
 
+    const result = schemaByStep[currentStep].safeParse(payloadByStep[currentStep]());
     if (!result.success) {
       const errMap: Record<string, string> = {};
       collectZodErrors(result.error, errMap);
       setStepErrors(errMap);
+      focusFirstInvalidField(errMap);
       return false;
     }
 
@@ -158,7 +215,7 @@ export default function NewJobPage() {
 
   const handleSkip = () => {
     setStepErrors({});
-    setStep(currentStep + 1);
+    setStep(REVIEW_STEP);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -173,29 +230,21 @@ export default function NewJobPage() {
   };
 
   const handleSubmit = async () => {
-    // Validate final full payload
-    const isCustomerValid = customerStepSchema.safeParse(draft.customer).success;
-    const isVisitValid = visitStepSchema.safeParse({
-      serviceMode: draft.serviceMode,
-      visitAddress: draft.visitAddress,
-      visitDate: draft.visitDate,
-      visitSlot: draft.visitSlot,
-      visitNotes: draft.visitNotes,
-      visitFeePaise: draft.visitFeePaise,
-    }).success;
-    const isDeviceValid = deviceStepSchema.safeParse(draft.device).success;
-    const isProblemValid = problemStepSchema.safeParse({
-      faultDescription: draft.faultDescription,
-      lockType: draft.lockType,
-      lockValue: draft.lockValue,
-      internalNote: draft.internalNote,
-    }).success;
+    const step1Res = step1Schema.safeParse(getStep1Payload());
+    const step2Res = step2Schema.safeParse(getStep2Payload());
 
-    if (!isCustomerValid || !isVisitValid || !isDeviceValid || !isProblemValid) {
+    if (!step1Res.success || !step2Res.success) {
+      const errMap: Record<string, string> = {};
+      if (!step1Res.success) {
+        collectZodErrors(step1Res.error, errMap);
+        setStep(0);
+      } else if (!step2Res.success) {
+        collectZodErrors(step2Res.error, errMap);
+        setStep(1);
+      }
+      setStepErrors(errMap);
       toast.error(t("incompleteRequiredFields"));
-      if (!isCustomerValid) setStep(0);
-      else if (!isVisitValid || !isDeviceValid) setStep(1);
-      else if (!isProblemValid) setStep(4);
+      focusFirstInvalidField(errMap);
       return;
     }
 
@@ -252,7 +301,10 @@ export default function NewJobPage() {
         payload.new_device = {
           category: draft.device.category,
           brand_id: draft.device.brandId || undefined,
-          brand_text: !draft.device.brandId ? draft.device.brandText : undefined,
+          brand_text:
+            !draft.device.brandId && draft.device.brandText?.trim()
+              ? draft.device.brandText.trim()
+              : undefined,
           model: draft.device.model.trim(),
           color: draft.device.color?.trim() || undefined,
           identifiers: (draft.device.identifiers || [])
@@ -312,7 +364,8 @@ export default function NewJobPage() {
           visit_notes: "visitNotes",
           visit_fee_paise: "visitFeePaise",
         };
-        let hasVisitOrDeviceError = err.code.startsWith("job.visit_");
+        let hasStep1Error = err.code.startsWith("job.visit_");
+        let hasStep2Error = false;
         for (const [k, v] of Object.entries(err.fields || {})) {
           const fieldMsg =
             err.code !== "validation.failed" && tRoot.has(`errors.${err.code}`)
@@ -321,10 +374,21 @@ export default function NewJobPage() {
           mappedErrors[k] = fieldMsg;
           if (fieldAlias[k]) {
             mappedErrors[fieldAlias[k]] = fieldMsg;
-            hasVisitOrDeviceError = true;
+            hasStep1Error = true;
           }
-          if (k === "category" || k === "model" || k.startsWith("identifiers")) {
-            hasVisitOrDeviceError = true;
+          if (
+            k === "category" ||
+            k === "model" ||
+            k === "name" ||
+            k === "phone" ||
+            k.startsWith("identifiers")
+          ) {
+            hasStep1Error = true;
+          }
+          if (k === "fault_description" || k === "lock_value") {
+            if (k === "fault_description") mappedErrors.faultDescription = fieldMsg;
+            if (k === "lock_value") mappedErrors.lockValue = fieldMsg;
+            hasStep2Error = true;
           }
         }
         if (err.code === "job.visit_address_required" && !mappedErrors.visitAddress) {
@@ -338,8 +402,12 @@ export default function NewJobPage() {
         }
         if (Object.keys(mappedErrors).length > 0) {
           setStepErrors(mappedErrors);
-          if (hasVisitOrDeviceError) {
+          if (hasStep1Error) {
+            setStep(0);
+            focusFirstInvalidField(mappedErrors);
+          } else if (hasStep2Error) {
             setStep(1);
+            focusFirstInvalidField(mappedErrors);
           }
         }
         toast.error(msg);
@@ -354,14 +422,10 @@ export default function NewJobPage() {
   };
 
   const stepTitles = [
-    t("steps.customer"),
-    t("steps.device"),
-    t("steps.condition"),
-    t("steps.accessories"),
-    t("steps.problem"),
-    t("steps.estimate"),
-    t("steps.assignment"),
-    t("steps.confirmation"),
+    t("steps.customerDevice"),
+    t("steps.problemCondition"),
+    t("steps.estimateAssignment"),
+    t("steps.review"),
   ];
 
   return (
@@ -383,7 +447,10 @@ export default function NewJobPage() {
                 {t("newJobSheetTitle")}
               </h1>
               <p className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
-                {t("stepIndicator", { step: currentStep + 1, total: TOTAL_STEPS })}:{" "}
+                {currentStep < FORM_STEPS
+                  ? t("stepIndicator", { step: currentStep + 1, total: FORM_STEPS })
+                  : t("reviewStepLabel")}
+                :{" "}
                 <span className="text-neutral-800 dark:text-neutral-200 font-semibold">
                   {stepTitles[currentStep]}
                 </span>
@@ -404,9 +471,9 @@ export default function NewJobPage() {
           </Button>
         </div>
 
-        {/* 8-segment Progress Line */}
-        <div className="grid grid-cols-8 gap-1 mt-3">
-          {Array.from({ length: TOTAL_STEPS }).map((_, idx) => (
+        {/* 3 Steps + Review Progress Line */}
+        <div className="grid grid-cols-4 gap-1.5 mt-3">
+          {Array.from({ length: TOTAL_INTAKE_STEPS }).map((_, idx) => (
             <div
               key={idx}
               className={`h-1.5 rounded-full transition-all duration-300 ${
@@ -450,48 +517,138 @@ export default function NewJobPage() {
 
       {/* Step Content Container */}
       <main className="flex-1 px-4 pt-5 max-w-lg mx-auto w-full">
-        {currentStep === 0 && <IntakeStepCustomer errors={stepErrors} onNext={handleNext} />}
-        {currentStep === 1 && <IntakeStepDevice errors={stepErrors} onNext={handleNext} />}
-        {currentStep === 2 && <IntakeStepCondition />}
-        {currentStep === 3 && <IntakeStepAccessories />}
-        {currentStep === 4 && <IntakeStepProblem errors={stepErrors} onNext={handleNext} />}
-        {currentStep === 5 && <IntakeStepEstimate errors={stepErrors} onNext={handleNext} />}
-        {currentStep === 6 && <IntakeStepAssignment />}
-        {currentStep === 7 && <IntakeStepConfirmation />}
+        {currentStep === 0 && (
+          <div className="space-y-6">
+            <section id="intake-section-customer" className="space-y-3">
+              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                {t("stepCustomerTitle")}
+              </h2>
+              <IntakeStepCustomer
+                embedded
+                errors={stepErrors}
+                onNext={() => focusSection("intake-section-device")}
+              />
+            </section>
+
+            <section
+              id="intake-section-device"
+              tabIndex={-1}
+              className="pt-6 border-t border-neutral-200 dark:border-neutral-800 space-y-3 outline-none"
+            >
+              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                {t("stepDeviceTitle")}
+              </h2>
+              <IntakeStepDevice
+                embedded
+                errors={stepErrors}
+                onNext={handleNext}
+              />
+            </section>
+          </div>
+        )}
+
+        {currentStep === 1 && (
+          <div className="space-y-6">
+            <section id="intake-section-problem" className="space-y-3">
+              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                {t("stepProblemTitle")}
+              </h2>
+              <IntakeStepProblem
+                embedded
+                errors={stepErrors}
+                onNext={() =>
+                  focusSection("intake-section-condition", "intake-device-condition-notes")
+                }
+              />
+            </section>
+
+            <section
+              id="intake-section-condition"
+              tabIndex={-1}
+              className="pt-6 border-t border-neutral-200 dark:border-neutral-800 space-y-3 outline-none"
+            >
+              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                {t("stepConditionTitle")}
+              </h2>
+              <IntakeStepCondition embedded />
+            </section>
+
+            <section
+              id="intake-section-accessories"
+              className="pt-6 border-t border-neutral-200 dark:border-neutral-800 space-y-3"
+            >
+              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                {t("stepAccessoriesTitle")}
+              </h2>
+              <IntakeStepAccessories embedded />
+            </section>
+          </div>
+        )}
+
+        {currentStep === 2 && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
+              <p className="text-xs text-neutral-600 dark:text-neutral-400">
+                {t("optionalStepNotice")}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleSkip}
+                className="h-9 px-3 rounded-xl text-xs font-semibold text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800 bg-white dark:bg-neutral-950 shrink-0"
+              >
+                {t("skipToReview")}
+              </Button>
+            </div>
+
+            <section id="intake-section-estimate" className="space-y-3">
+              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                {t("stepEstimateTitle")}
+              </h2>
+              <IntakeStepEstimate
+                embedded
+                errors={stepErrors}
+                onNext={() => focusSection("intake-assignment-section")}
+              />
+            </section>
+
+            <section
+              id="intake-section-assignment"
+              className="pt-6 border-t border-neutral-200 dark:border-neutral-800 space-y-3"
+            >
+              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                {t("stepAssignmentTitle")}
+              </h2>
+              <IntakeStepAssignment embedded />
+            </section>
+          </div>
+        )}
+
+        {currentStep === REVIEW_STEP && <IntakeStepConfirmation />}
       </main>
 
       {/* Sticky Bottom Actions Bar */}
       <footer className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-neutral-950/95 backdrop-blur-md border-t border-neutral-200 dark:border-neutral-800 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
-        <div className="max-w-md mx-auto flex items-center gap-3">
-          {currentStep > 0 && currentStep < TOTAL_STEPS - 1 && (
+        <div className="max-w-lg mx-auto flex items-center gap-3">
+          {currentStep > 0 && (
             <Button
               type="button"
               variant="outline"
               onClick={handleBack}
-              className="h-13 px-5 rounded-2xl text-sm font-semibold border-neutral-200 dark:border-neutral-800"
+              className="h-12 min-h-[48px] px-5 rounded-2xl text-sm font-semibold border-neutral-200 dark:border-neutral-800"
             >
               {t("back")}
             </Button>
           )}
 
-          {SKIPPABLE_STEPS.includes(currentStep) && (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={handleSkip}
-              className="h-13 px-4 rounded-2xl text-sm font-medium text-neutral-500 hover:text-neutral-800"
-            >
-              {t("skip")}
-            </Button>
-          )}
-
-          {currentStep < TOTAL_STEPS - 1 ? (
+          {currentStep < REVIEW_STEP ? (
             <Button
               type="button"
               onClick={handleNext}
-              className="flex-1 h-13 rounded-2xl text-sm font-bold bg-sky-700 hover:bg-sky-800 text-white shadow-lg shadow-sky-700/20 active:scale-[0.98] transition-all"
+              className="flex-1 h-12 min-h-[48px] rounded-2xl text-sm font-bold bg-sky-700 hover:bg-sky-800 text-white shadow-lg shadow-sky-700/20 active:scale-[0.98] transition-all"
             >
-              {t("next")}
+              {currentStep === FORM_STEPS - 1 ? t("review") : t("next")}
               <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
           ) : (
@@ -499,7 +656,7 @@ export default function NewJobPage() {
               type="button"
               disabled={isSubmitting}
               onClick={handleSubmit}
-              className="flex-1 h-13 rounded-2xl text-sm font-bold bg-sky-700 hover:bg-sky-800 text-white shadow-lg shadow-sky-700/25 active:scale-[0.98] transition-all"
+              className="flex-1 h-12 min-h-[48px] rounded-2xl text-sm font-bold bg-sky-700 hover:bg-sky-800 text-white shadow-lg shadow-sky-700/25 active:scale-[0.98] transition-all"
             >
               {isSubmitting ? (
                 <div className="flex items-center gap-2">

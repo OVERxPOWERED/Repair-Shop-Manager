@@ -11,9 +11,10 @@ import { useIntakeStore } from "../intake-store";
 interface IntakeStepEstimateProps {
   errors?: Record<string, string>;
   onNext?: () => void;
+  embedded?: boolean;
 }
 
-export function IntakeStepEstimate({ errors, onNext }: IntakeStepEstimateProps) {
+export function IntakeStepEstimate({ errors, onNext, embedded = false }: IntakeStepEstimateProps) {
   const t = useTranslations("intake");
   const tBilling = useTranslations("billing");
   const draft = useIntakeStore((s) => s.draft);
@@ -23,18 +24,23 @@ export function IntakeStepEstimate({ errors, onNext }: IntakeStepEstimateProps) 
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-          {t("stepEstimateTitle")}
-        </h2>
-        <p className="text-xs text-neutral-500 mt-0.5">
-          {t("stepEstimateSubtitle")}
-        </p>
-      </div>
+      {!embedded && (
+        <div>
+          <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+            {t("stepEstimateTitle")}
+          </h2>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            {t("stepEstimateSubtitle")}
+          </p>
+        </div>
+      )}
 
       {/* Estimated Cost */}
       <div>
-        <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1">
+        <label
+          htmlFor="intake-estimate-cost"
+          className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1"
+        >
           {t("estimatedRepairCost")}
         </label>
         <MoneyInput
@@ -51,7 +57,7 @@ export function IntakeStepEstimate({ errors, onNext }: IntakeStepEstimateProps) 
             }
           }}
         />
-        <p className="text-[11px] text-neutral-400 mt-1">
+        <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
           {t("estimateHint")}
         </p>
       </div>
@@ -59,7 +65,10 @@ export function IntakeStepEstimate({ errors, onNext }: IntakeStepEstimateProps) 
       {/* Advance Payment (Optional) */}
       <div className="pt-2 border-t border-neutral-100 dark:border-neutral-800 space-y-3">
         <div>
-          <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1">
+          <label
+            htmlFor="intake-advance-amount"
+            className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1"
+          >
             {tBilling("advance.intakeLabel")}
           </label>
           <MoneyInput
@@ -75,7 +84,7 @@ export function IntakeStepEstimate({ errors, onNext }: IntakeStepEstimateProps) 
               }
             }}
           />
-          <p className="text-[11px] text-neutral-400 mt-1">
+          <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
             {tBilling("advance.intakeHint")}
           </p>
         </div>
@@ -106,7 +115,10 @@ export function IntakeStepEstimate({ errors, onNext }: IntakeStepEstimateProps) 
 
             {draft.advanceMode !== "cash" && (
               <div>
-                <label className="text-xs text-neutral-500 font-medium mb-1.5 block">
+                <label
+                  htmlFor="intake-advance-reference"
+                  className="text-xs text-neutral-600 dark:text-neutral-400 font-medium mb-1.5 block"
+                >
                   {draft.advanceMode === "upi"
                     ? tBilling("payment.upiRefLabel")
                     : draft.advanceMode === "card"
@@ -114,6 +126,7 @@ export function IntakeStepEstimate({ errors, onNext }: IntakeStepEstimateProps) 
                     : tBilling("payment.bankRefLabel")}
                 </label>
                 <Input
+                  id="intake-advance-reference"
                   value={draft.advanceReference || ""}
                   onChange={(e) => updateDraft({ advanceReference: e.target.value })}
                   placeholder="e.g. UPI Ref / UTR / Card Slip"
@@ -127,7 +140,10 @@ export function IntakeStepEstimate({ errors, onNext }: IntakeStepEstimateProps) 
 
       {/* Expected Delivery Date */}
       <div className="pt-2 border-t border-neutral-100 dark:border-neutral-800">
-        <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1">
+        <label
+          htmlFor="intake-expected-date"
+          className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1"
+        >
           {t("expectedDeliveryDate")}
         </label>
         <div className="relative">

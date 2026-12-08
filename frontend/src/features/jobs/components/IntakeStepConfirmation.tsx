@@ -64,7 +64,7 @@ export function IntakeStepConfirmation() {
               <User className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-neutral-500">{t("customer")}</p>
+              <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">{t("customer")}</p>
               <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
                 {draft.customer.name}
               </p>
@@ -78,9 +78,11 @@ export function IntakeStepConfirmation() {
             variant="ghost"
             size="sm"
             onClick={() => setStep(0)}
-            className="h-8 w-8 p-0 text-neutral-400 hover:text-neutral-800"
+            aria-label={t("editSection", { section: t("customer") })}
+            className="h-8 px-2 gap-1 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 shrink-0"
           >
             <Edit2 className="w-3.5 h-3.5" />
+            <span>{t("edit")}</span>
           </Button>
         </div>
 
@@ -91,7 +93,7 @@ export function IntakeStepConfirmation() {
               <ServiceIcon className="w-4 h-4" />
             </div>
             <div className="min-w-0 space-y-0.5">
-              <p className="text-xs font-semibold text-neutral-500">{t("visit.serviceTypeLabel")}</p>
+              <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">{t("visit.serviceTypeLabel")}</p>
               <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
                 {t(`visit.modes.${draft.serviceMode}`)}
               </p>
@@ -124,10 +126,12 @@ export function IntakeStepConfirmation() {
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => setStep(1)}
-            className="h-8 w-8 p-0 text-neutral-400 hover:text-neutral-800 shrink-0"
+            onClick={() => setStep(0)}
+            aria-label={t("editSection", { section: t("visit.serviceTypeLabel") })}
+            className="h-8 px-2 gap-1 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 shrink-0"
           >
             <Edit2 className="w-3.5 h-3.5" />
+            <span>{t("edit")}</span>
           </Button>
         </div>
 
@@ -138,7 +142,7 @@ export function IntakeStepConfirmation() {
               <DeviceIcon className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-neutral-500">
+              <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">
                 {t("device")} •{" "}
                 {selectedCategory
                   ? categoryLabel(tRoot, selectedCategory)
@@ -165,10 +169,12 @@ export function IntakeStepConfirmation() {
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => setStep(1)}
-            className="h-8 w-8 p-0 text-neutral-400 hover:text-neutral-800"
+            onClick={() => setStep(0)}
+            aria-label={t("editSection", { section: t("device") })}
+            className="h-8 px-2 gap-1 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 shrink-0"
           >
             <Edit2 className="w-3.5 h-3.5" />
+            <span>{t("edit")}</span>
           </Button>
         </div>
 
@@ -179,7 +185,7 @@ export function IntakeStepConfirmation() {
               <Wrench className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-neutral-500">{t("faultAndLock")}</p>
+              <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">{t("faultAndLock")}</p>
               <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
                 {draft.faultDescription}
               </p>
@@ -200,10 +206,12 @@ export function IntakeStepConfirmation() {
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => setStep(4)}
-            className="h-8 w-8 p-0 text-neutral-400 hover:text-neutral-800"
+            onClick={() => setStep(1)}
+            aria-label={t("editSection", { section: t("faultAndLock") })}
+            className="h-8 px-2 gap-1 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 shrink-0"
           >
             <Edit2 className="w-3.5 h-3.5" />
+            <span>{t("edit")}</span>
           </Button>
         </div>
 
@@ -214,16 +222,16 @@ export function IntakeStepConfirmation() {
               <Activity className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-neutral-500">{t("conditionAndPhotos")}</p>
+              <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">{t("conditionAndPhotos")}</p>
               {draft.conditionTags.length > 0 ? (
                 <p className="text-xs font-medium text-neutral-900 dark:text-neutral-100 mt-0.5">
                   {draft.conditionTags.map((tag) => chipLabel(tRoot, "intake.conditionTags", tag)).join(", ")}
                 </p>
               ) : (
-                <p className="text-xs text-neutral-400">{t("noneRecorded")}</p>
+                <p className="text-xs text-neutral-600 dark:text-neutral-400">{t("noneRecorded")}</p>
               )}
               {draft.photos.length > 0 && (
-                <p className="text-xs text-sky-600 font-semibold mt-0.5 flex items-center gap-1">
+                <p className="text-xs text-sky-700 dark:text-sky-400 font-semibold mt-0.5 flex items-center gap-1">
                   <Camera className="w-3 h-3" />
                   {draft.photos.length} {t("photosAttached")}
                 </p>
@@ -234,10 +242,12 @@ export function IntakeStepConfirmation() {
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => setStep(2)}
-            className="h-8 w-8 p-0 text-neutral-400 hover:text-neutral-800"
+            onClick={() => setStep(1)}
+            aria-label={t("editSection", { section: t("conditionAndPhotos") })}
+            className="h-8 px-2 gap-1 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 shrink-0"
           >
             <Edit2 className="w-3.5 h-3.5" />
+            <span>{t("edit")}</span>
           </Button>
         </div>
 
@@ -248,13 +258,13 @@ export function IntakeStepConfirmation() {
               <Layers className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-neutral-500">{t("receivedAccessories")}</p>
+              <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">{t("receivedAccessories")}</p>
               {draft.accessories.length > 0 ? (
                 <p className="text-xs font-medium text-neutral-900 dark:text-neutral-100 mt-0.5">
                   {draft.accessories.join(", ")}
                 </p>
               ) : (
-                <p className="text-xs text-neutral-400">{t("noneRecorded")}</p>
+                <p className="text-xs text-neutral-600 dark:text-neutral-400">{t("noneRecorded")}</p>
               )}
             </div>
           </div>
@@ -262,10 +272,12 @@ export function IntakeStepConfirmation() {
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => setStep(3)}
-            className="h-8 w-8 p-0 text-neutral-400 hover:text-neutral-800"
+            onClick={() => setStep(1)}
+            aria-label={t("editSection", { section: t("receivedAccessories") })}
+            className="h-8 px-2 gap-1 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 shrink-0"
           >
             <Edit2 className="w-3.5 h-3.5" />
+            <span>{t("edit")}</span>
           </Button>
         </div>
 
@@ -276,7 +288,7 @@ export function IntakeStepConfirmation() {
               <DollarSign className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-neutral-500">{t("estimateAndTechnician")}</p>
+              <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">{t("estimateAndTechnician")}</p>
               <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
                 {draft.estimatePaise > 0 ? formatPaise(draft.estimatePaise) : t("noEstimateSet")}
               </p>
@@ -295,10 +307,12 @@ export function IntakeStepConfirmation() {
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => setStep(5)}
-            className="h-8 w-8 p-0 text-neutral-400 hover:text-neutral-800"
+            onClick={() => setStep(2)}
+            aria-label={t("editSection", { section: t("estimateAndTechnician") })}
+            className="h-8 px-2 gap-1 text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 shrink-0"
           >
             <Edit2 className="w-3.5 h-3.5" />
+            <span>{t("edit")}</span>
           </Button>
         </div>
       </div>

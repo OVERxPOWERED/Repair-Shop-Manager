@@ -30,7 +30,7 @@ test.describe("Multi-Trade Appliance Flow", () => {
     // Home shows appliance shop header label
     await expect(page.getByText("TV & Appliance Repair")).toBeVisible();
 
-    // 2. New Job -> New Customer (with +91 5555... number and address)
+    // 2. Step 1 (Customer & Device): New Customer (with +91 5555... number and address)
     await page.getByRole("link", { name: /add job sheet/i }).first().click();
     await expect(page).toHaveURL(/\/jobs\/new\/?/);
 
@@ -39,9 +39,8 @@ test.describe("Multi-Trade Appliance Flow", () => {
     await page.getByLabel(/mobile number/i).fill("5555012345");
     const customerAddress = "42 MG Road, Vijay Nagar, Indore";
     await page.getByLabel(/address/i).fill(customerAddress);
-    await page.getByRole("button", { name: /^next$/i }).click();
 
-    // Step 1: Device & Service type (On-site visit)
+    // Service type (On-site visit) in the same Step 1
     await page.getByRole("button", { name: /on-site visit/i }).click();
 
     // Address prefilled from customer
@@ -72,13 +71,7 @@ test.describe("Multi-Trade Appliance Flow", () => {
 
     await page.getByRole("button", { name: /^next$/i }).click();
 
-    // Step 2: Condition -> Skip
-    await page.getByRole("button", { name: /^skip$/i }).click();
-
-    // Step 3: Accessories -> Skip
-    await page.getByRole("button", { name: /^skip$/i }).click();
-
-    // Step 4: Problem & Lock
+    // Step 2: Problem & Condition
     // Fault chip "Not Cooling" appears and can be tapped
     const notCoolingChip = page.getByRole("button", { name: /not cooling/i });
     await expect(notCoolingChip).toBeVisible();
@@ -92,13 +85,10 @@ test.describe("Multi-Trade Appliance Flow", () => {
 
     await page.getByRole("button", { name: /^next$/i }).click();
 
-    // Step 5: Estimate -> Skip
-    await page.getByRole("button", { name: /^skip$/i }).click();
+    // Step 3: Estimate & Assignment -> Skip to review
+    await page.getByRole("button", { name: /skip to review/i }).click();
 
-    // Step 6: Assignment -> Skip
-    await page.getByRole("button", { name: /^skip$/i }).click();
-
-    // Step 7: Confirmation -> Submit
+    // Step 4 (Review): Submit
     await page.getByRole("button", { name: /create job sheet/i }).click();
     await expect(page).toHaveURL(/\/jobs\/detail\/\?id=/, { timeout: 15000 });
 
@@ -182,12 +172,8 @@ test.describe("Multi-Trade Appliance Flow", () => {
     await createCatRes;
     await expect(page.getByText("कूलर")).toBeVisible();
 
-    // Verify "कूलर" appears in new-job category picker
+    // Verify "कूलर" appears in new-job category picker directly on Step 1
     await page.goto("/jobs/new/");
-    await page.getByRole("button", { name: /new customer/i }).click();
-    await page.getByLabel(/customer name/i).fill("Mohan Lal");
-    await page.getByLabel(/mobile number/i).fill("5555012346");
-    await page.getByRole("button", { name: /^next$/i }).click();
     await expect(page.getByRole("button", { name: "कूलर" })).toBeVisible();
 
     // 7. Switch app language to Hindi and verify service type buttons in Hindi (no English)
@@ -203,28 +189,77 @@ test.describe("Multi-Trade Appliance Flow", () => {
     await localePatch;
 
     await page.goto("/jobs/new/");
-    // Draft may be restored at step 1; reset to test cleanly or check if already at step 1
     const resetBtn = page.getByRole("button", { name: /रीसेट/i });
     if (await resetBtn.isVisible()) {
       await resetBtn.click();
     }
-    await page.getByRole("button", { name: /नया ग्राहक/i }).click();
-    await page.getByLabel(/ग्राहक का नाम/i).fill("रवि शर्मा");
-    await page.getByLabel(/मोबाइल नंबर/i).fill("5555012347");
-    await page.getByRole("button", { name: /^आगे$/i }).click();
 
-    // Service type buttons and labels in Hindi
+    // Service type buttons and device heading are on Step 1 in Hindi
     await expect(page.getByText("सेवा का प्रकार")).toBeVisible();
     await expect(page.getByRole("button", { name: "दुकान पर" })).toBeVisible();
     await expect(page.getByRole("button", { name: "ऑन-साइट विज़िट" })).toBeVisible();
     await expect(page.getByRole("button", { name: "पिकअप और ड्रॉप" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "डिवाइस विवरण" })).toBeVisible();
 
-    // Ensure no English UI text on the service type buttons / step
+    // Ensure no English UI text on Step 1
     await expect(page.getByText("Service type")).toHaveCount(0);
     await expect(page.getByText("Device Details")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /walk-in/i })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /on-site visit/i })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /pickup & drop/i })).toHaveCount(0);
+  });
+
+  test("walk-in phone job with only customer, category, model and one fault chip in <= 3 Next taps + Create", async ({
+    page,
+  }) => {
+    const { localApiHits } = guardLocalApiRequests(page);
+
+    await signInWithTestPhone(page, "Vikram Singh");
+    await onboardShop(page, {
+      name: "Vikram Mobile Care",
+      shopTypeButtonName: /mobile & smartphone/i,
+    });
+    expect(localApiHits()).toBeGreaterThan(0);
+
+    await page.getByRole("link", { name: /add job sheet/i }).first().click();
+    await expect(page).toHaveURL(/\/jobs\/new\/?/);
+
+    // Progress indicator shows Step 1 of 3
+    await expect(page.getByText(/step 1 of 3/i)).toBeVisible();
+
+    // Sticky bottom button >= 48px high at 360px
+    const nextBtn = page.getByRole("button", { name: /^next$/i });
+    const nextBox = await nextBtn.boundingBox();
+    expect(nextBox?.height ?? 0).toBeGreaterThanOrEqual(48);
+
+    // Step 1: Only customer + category + model (no brand, no color, no IMEI, no visit)
+    await page.getByRole("button", { name: /new customer/i }).click();
+    await page.getByLabel(/customer name/i).fill("Priya Sharma");
+    await page.getByLabel(/mobile number/i).fill("5555098765");
+    await page.getByRole("button", { name: /^Mobile$/i }).click();
+    await page.locator("#intake-device-model").fill("iPhone 13");
+
+    let stepTaps = 0;
+    await nextBtn.click();
+    stepTaps += 1;
+
+    // Step 2: Only one fault chip (no condition, no accessories, no lock, no note)
+    await expect(page.getByText(/step 2 of 3/i)).toBeVisible();
+    await page.getByRole("button", { name: /display \/ screen/i }).click();
+    await page.getByRole("button", { name: /^next$/i }).click();
+    stepTaps += 1;
+
+    // Step 3: No input -> tap Review
+    await expect(page.getByText(/step 3 of 3/i)).toBeVisible();
+    await page.getByRole("button", { name: /^review$/i }).click();
+    stepTaps += 1;
+
+    expect(stepTaps).toBeLessThanOrEqual(3);
+
+    // Step 4 (Review): Create
+    await page.getByRole("button", { name: /create job sheet/i }).click();
+    await expect(page).toHaveURL(/\/jobs\/detail\/\?id=/, { timeout: 15000 });
+    await expect(page.getByText("Priya Sharma")).toBeVisible();
+    await expect(page.getByText(/iPhone 13/).first()).toBeVisible();
   });
 });

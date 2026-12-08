@@ -9,7 +9,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useAccessoryOptions } from "../api";
 import { useIntakeStore } from "../intake-store";
 
-export function IntakeStepAccessories() {
+interface IntakeStepAccessoriesProps {
+  embedded?: boolean;
+}
+
+export function IntakeStepAccessories({ embedded = false }: IntakeStepAccessoriesProps) {
   const t = useTranslations("intake");
   const draft = useIntakeStore((s) => s.draft);
   const updateDraft = useIntakeStore((s) => s.updateDraft);
@@ -19,15 +23,21 @@ export function IntakeStepAccessories() {
 
   // Initialize with shop defaults on first load if draft accessories is completely empty and unvisited
   useEffect(() => {
-    if (accessoryOptions.length > 0 && draft.accessories.length === 0 && draft.step === 3) {
+    if (
+      accessoryOptions.length > 0 &&
+      !draft.accessoriesInitialized &&
+      draft.accessories.length === 0 &&
+      draft.step === 1
+    ) {
       const defaults = accessoryOptions
         .filter((opt) => opt.is_default)
         .map((opt) => opt.name);
-      if (defaults.length > 0) {
-        updateDraft({ accessories: defaults });
-      }
+      updateDraft({
+        ...(defaults.length > 0 ? { accessories: defaults } : {}),
+        accessoriesInitialized: true,
+      });
     }
-  }, [accessoryOptions, draft.accessories.length, draft.step, updateDraft]);
+  }, [accessoryOptions, draft.accessories.length, draft.accessoriesInitialized, draft.step, updateDraft]);
 
   const toggleAccessory = (name: string) => {
     const current = draft.accessories || [];
@@ -55,17 +65,19 @@ export function IntakeStepAccessories() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-          {t("stepAccessoriesTitle")}
-        </h2>
-        <p className="text-xs text-neutral-500 mt-0.5">
-          {t("stepAccessoriesSubtitle")}
-        </p>
-      </div>
+      {!embedded && (
+        <div>
+          <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+            {t("stepAccessoriesTitle")}
+          </h2>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            {t("stepAccessoriesSubtitle")}
+          </p>
+        </div>
+      )}
 
       {isPending ? (
-        <p className="text-xs text-neutral-400 py-3">{t("loadingAccessories")}</p>
+        <p className="text-xs text-neutral-600 dark:text-neutral-400 py-3">{t("loadingAccessories")}</p>
       ) : (
         <div className="grid grid-cols-2 gap-2.5">
           {accessoryOptions.map((opt) => {
@@ -99,11 +111,15 @@ export function IntakeStepAccessories() {
 
       {/* Add Custom Accessory Form */}
       <div>
-        <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1.5">
+        <label
+          htmlFor="intake-custom-accessory"
+          className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1.5"
+        >
           {t("otherAccessory")}
         </label>
         <form onSubmit={handleAddCustom} className="flex gap-2">
           <Input
+            id="intake-custom-accessory"
             type="text"
             placeholder={t("otherAccessoryPlaceholder")}
             value={customAccessory}
@@ -137,6 +153,7 @@ export function IntakeStepAccessories() {
                 <button
                   type="button"
                   onClick={() => handleRemove(item)}
+                  aria-label={item}
                   className="hover:text-red-500 transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />

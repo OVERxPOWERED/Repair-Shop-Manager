@@ -12,9 +12,10 @@ import { useIntakeStore } from "../intake-store";
 interface IntakeStepProblemProps {
   errors?: Record<string, string>;
   onNext?: () => void;
+  embedded?: boolean;
 }
 
-export function IntakeStepProblem({ errors, onNext }: IntakeStepProblemProps) {
+export function IntakeStepProblem({ errors, onNext, embedded = false }: IntakeStepProblemProps) {
   const t = useTranslations("intake");
   const tRoot = useTranslations();
   const draft = useIntakeStore((s) => s.draft);
@@ -55,14 +56,16 @@ export function IntakeStepProblem({ errors, onNext }: IntakeStepProblemProps) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-          {t("stepProblemTitle")}
-        </h2>
-        <p className="text-xs text-neutral-500 mt-0.5">
-          {t("stepProblemSubtitle")}
-        </p>
-      </div>
+      {!embedded && (
+        <div>
+          <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+            {t("stepProblemTitle")}
+          </h2>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            {t("stepProblemSubtitle")}
+          </p>
+        </div>
+      )}
 
       {/* Fault Chips */}
       {faultChips.length > 0 && (
@@ -128,7 +131,7 @@ export function IntakeStepProblem({ errors, onNext }: IntakeStepProblemProps) {
               className={`py-2 text-xs font-semibold rounded-lg capitalize transition-all ${
                 draft.lockType === type
                   ? "bg-white dark:bg-neutral-900 text-neutral-950 dark:text-neutral-50 shadow-sm"
-                  : "text-neutral-500 hover:text-neutral-800"
+                  : "text-neutral-700 dark:text-neutral-300 hover:text-neutral-900"
               }`}
             >
               {t(`lockTypes.${type}`)}
@@ -140,6 +143,7 @@ export function IntakeStepProblem({ errors, onNext }: IntakeStepProblemProps) {
         {draft.lockType === "pin" && (
           <div className="space-y-1">
             <Input
+              id="intake-lock-value"
               type="text"
               inputMode="numeric"
               placeholder={t("pinPlaceholder")}
@@ -165,7 +169,7 @@ export function IntakeStepProblem({ errors, onNext }: IntakeStepProblemProps) {
         )}
 
         {draft.lockType === "pattern" && (
-          <div ref={patternRef} className="pt-2 animate-in fade-in duration-200">
+          <div id="intake-lock-value" tabIndex={-1} ref={patternRef} className="pt-2 animate-in fade-in duration-200">
             <PatternInput
               value={draft.lockValue || ""}
               onChange={(val) => updateDraft({ lockValue: val })}
@@ -177,6 +181,7 @@ export function IntakeStepProblem({ errors, onNext }: IntakeStepProblemProps) {
         {draft.lockType === "password" && (
           <div className="space-y-1 relative">
             <Input
+              id="intake-lock-value"
               type={showPassword ? "text" : "password"}
               placeholder={t("passwordPlaceholder")}
               value={draft.lockValue || ""}
@@ -209,17 +214,21 @@ export function IntakeStepProblem({ errors, onNext }: IntakeStepProblemProps) {
 
       {/* Internal Note */}
       <div className="pt-2">
-        <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1">
+        <label
+          htmlFor="intake-internal-note"
+          className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1"
+        >
           {t("internalNoteTitle")}
         </label>
         <Textarea
+          id="intake-internal-note"
           rows={2}
           placeholder={t("internalNotePlaceholder")}
           value={draft.internalNote || ""}
           onChange={(e) => updateDraft({ internalNote: e.target.value })}
           className="text-sm rounded-2xl text-neutral-600 dark:text-neutral-300"
         />
-        <p className="text-[11px] text-neutral-400 mt-1">
+        <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
           {t("internalNoteHint")}
         </p>
       </div>

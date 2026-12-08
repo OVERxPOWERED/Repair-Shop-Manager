@@ -23,9 +23,10 @@ import type { ServiceMode } from "../api";
 interface IntakeStepDeviceProps {
   errors?: Record<string, string>;
   onNext?: () => void;
+  embedded?: boolean;
 }
 
-export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
+export function IntakeStepDevice({ errors, onNext, embedded = false }: IntakeStepDeviceProps) {
   const t = useTranslations("intake");
   const tDevices = useTranslations("devices");
   const tCommon = useTranslations("common");
@@ -242,14 +243,16 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-          {t("stepDeviceTitle")}
-        </h2>
-        <p className="text-xs text-neutral-500 mt-0.5">
-          {t("stepDeviceSubtitle")}
-        </p>
-      </div>
+      {!embedded && (
+        <div>
+          <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+            {t("stepDeviceTitle")}
+          </h2>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            {t("stepDeviceSubtitle")}
+          </p>
+        </div>
+      )}
 
       {/* Service Type & Visit Details */}
       <VisitFields
@@ -318,7 +321,7 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
               variant="ghost"
               size="sm"
               onClick={handleStartAddNew}
-              className="h-7 text-xs text-sky-600 font-semibold px-2"
+              className="h-7 text-xs text-sky-700 dark:text-sky-400 font-semibold px-2"
             >
               + {t("addNewDevice")}
             </Button>
@@ -380,7 +383,7 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
       {(isAddingNew || !draft.device.id) && (
         <div className="space-y-4">
           {/* Category Chips */}
-          <div>
+          <div id="intake-device-category" tabIndex={-1}>
             <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1.5">
               {t("deviceCategory")} *
             </label>
@@ -421,9 +424,9 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
           </div>
 
           {/* Brand Selection */}
-          <div>
+          <div id="intake-device-brand" tabIndex={-1}>
             <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1">
-              {t("deviceBrand")} *
+              {t("deviceBrand")}
             </label>
             <div className="flex flex-wrap gap-1.5 mb-2">
               {brands.slice(0, 10).map((b) => {
@@ -465,6 +468,7 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
 
             {customBrand && (
               <Input
+                id="intake-device-brand-input"
                 type="text"
                 placeholder={t("specifyBrandPlaceholder")}
                 value={draft.device.brandText || ""}
@@ -624,7 +628,7 @@ export function IntakeStepDevice({ errors, onNext }: IntakeStepDeviceProps) {
                 <button
                   type="button"
                   onClick={() => setShowImei2(true)}
-                  className="text-xs text-sky-600 dark:text-sky-400 font-semibold hover:underline flex items-center gap-1"
+                  className="text-xs text-sky-700 dark:text-sky-400 font-semibold hover:underline flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{tDevices("addImei2Btn")}</span>

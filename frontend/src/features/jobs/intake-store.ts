@@ -11,9 +11,23 @@ export type IntakePhoto = {
   caption?: string;
 };
 
+export const TOTAL_INTAKE_STEPS = 4; // 0: Customer & device, 1: Problem & condition, 2: Estimate & assignment, 3: Review
+export const INTAKE_DRAFT_VERSION = 2;
+
+/**
+ * Maps a persisted 8-step intake index (0..7) to the 3-step + review index (0..3).
+ */
+export function mapLegacyStep(oldStep: number): number {
+  if (!Number.isFinite(oldStep) || oldStep <= 1) return 0; // 0 Customer, 1 Device -> 0 Customer & device
+  if (oldStep <= 4) return 1; // 2 Condition, 3 Accessories, 4 Problem -> 1 Problem & condition
+  if (oldStep <= 6) return 2; // 5 Estimate, 6 Assignment -> 2 Estimate & assignment
+  return 3; // 7 Confirmation -> 3 Review
+}
+
 export type IntakeDraft = {
   idempotencyKey: string;
-  step: number; // 0..7
+  stepVersion?: number;
+  step: number; // 0..3
   customer: {
     id?: string;
     name: string;
@@ -44,6 +58,7 @@ export type IntakeDraft = {
   deviceCondition: string;
   photos: IntakePhoto[];
   accessories: string[];
+  accessoriesInitialized?: boolean;
   faultDescription: string;
   lockType: "none" | "pin" | "pattern" | "password";
   lockValue: string;
@@ -60,6 +75,7 @@ export type IntakeDraft = {
 export function createEmptyDraft(): IntakeDraft {
   return {
     idempotencyKey: newIdempotencyKey(),
+    stepVersion: INTAKE_DRAFT_VERSION,
     step: 0,
     customer: { name: "", phone: "", address: "" },
     serviceMode: "walk_in",
@@ -78,6 +94,7 @@ export function createEmptyDraft(): IntakeDraft {
     deviceCondition: "",
     photos: [],
     accessories: [],
+    accessoriesInitialized: false,
     faultDescription: "",
     lockType: "none",
     lockValue: "",
@@ -113,7 +130,7 @@ export const useIntakeStore = create<IntakeStoreState>()(
 
       setStep: (step) =>
         set((state) => ({
-          draft: { ...state.draft, step: Math.max(0, Math.min(7, step)) },
+          draft: { ...state.draft, step: Math.max(0, Math.min(TOTAL_INTAKE_STEPS - 1, step)) },
         })),
 
       updateDraft: (patch) =>
@@ -169,6 +186,25 @@ export const useIntakeStore = create<IntakeStoreState>()(
     }),
     {
       name: "fixpro.intakeDraft",
+      version: 1,
+      migrate: (persistedState: unknown, version: number) => {
+        if (!persistedState || typeof persistedState !== "object") {
+          return persistedState as IntakeStoreState;
+        }
+        const state = persistedState as { draft?: Partial<IntakeDraft> };
+        if (version < 1 && state.draft) {
+          const oldStep = typeof state.draft.step === "number" ? state.draft.step : 0;
+          return {
+            ...state,
+            draft: {
+              ...state.draft,
+              step: mapLegacyStep(oldStep),
+              stepVersion: INTAKE_DRAFT_VERSION,
+            },
+          };
+        }
+        return persistedState as IntakeStoreState;
+      },
       partialize: (state) => {
         // Exclude lockValue (never store plaintext secrets in localStorage)
         // Exclude photo blob (Blobs cannot be serialized to JSON)
@@ -177,6 +213,7 @@ export const useIntakeStore = create<IntakeStoreState>()(
         return {
           draft: {
             ...safeDraft,
+            stepVersion: INTAKE_DRAFT_VERSION,
             lockValue: "",
             photos: safePhotos,
           },
@@ -185,11 +222,19 @@ export const useIntakeStore = create<IntakeStoreState>()(
       onRehydrateStorage: () => (state) => {
         if (state) {
           const empty = createEmptyDraft();
+          const rawDraft = state.draft as Partial<IntakeDraft> | undefined;
+          const needsLegacyStepMap = rawDraft?.stepVersion !== INTAKE_DRAFT_VERSION;
+          const rawStep = typeof rawDraft?.step === "number" ? rawDraft.step : 0;
+          const mappedStep = needsLegacyStepMap
+            ? mapLegacyStep(rawStep)
+            : Math.max(0, Math.min(TOTAL_INTAKE_STEPS - 1, rawStep));
           state.draft = {
             ...empty,
-            ...state.draft,
-            customer: { ...empty.customer, ...state.draft.customer },
-            device: { ...empty.device, ...state.draft.device },
+            ...rawDraft,
+            step: mappedStep,
+            stepVersion: INTAKE_DRAFT_VERSION,
+            customer: { ...empty.customer, ...rawDraft?.customer },
+            device: { ...empty.device, ...rawDraft?.device },
           };
           const d = state.draft;
           const hasContent = Boolean(

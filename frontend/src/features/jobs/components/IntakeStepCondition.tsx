@@ -8,7 +8,11 @@ import { useDeviceCategories, chipLabel } from "@/features/devices/categories";
 import { PhotoStrip, JobPhotoItem } from "../PhotoStrip";
 import { useIntakeStore } from "../intake-store";
 
-export function IntakeStepCondition() {
+interface IntakeStepConditionProps {
+  embedded?: boolean;
+}
+
+export function IntakeStepCondition({ embedded = false }: IntakeStepConditionProps) {
   const t = useTranslations("intake");
   const tRoot = useTranslations();
   const draft = useIntakeStore((s) => s.draft);
@@ -57,14 +61,16 @@ export function IntakeStepCondition() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
-          {t("stepConditionTitle")}
-        </h2>
-        <p className="text-xs text-neutral-500 mt-0.5">
-          {t("stepConditionSubtitle")}
-        </p>
-      </div>
+      {!embedded && (
+        <div>
+          <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+            {t("stepConditionTitle")}
+          </h2>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            {t("stepConditionSubtitle")}
+          </p>
+        </div>
+      )}
 
       {/* Condition Tags Chips */}
       {availableTags.length > 0 && (
@@ -97,10 +103,14 @@ export function IntakeStepCondition() {
 
       {/* Free Text Description */}
       <div>
-        <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1">
+        <label
+          htmlFor="intake-device-condition-notes"
+          className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1"
+        >
           {t("deviceConditionNotes")}
         </label>
         <Textarea
+          id="intake-device-condition-notes"
           rows={3}
           placeholder={t("deviceConditionNotesPlaceholder")}
           value={draft.deviceCondition || ""}

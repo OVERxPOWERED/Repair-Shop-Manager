@@ -7,6 +7,9 @@ import {
   estimateStepSchema,
   assignmentStepSchema,
   visitStepSchema,
+  step1Schema,
+  step2Schema,
+  step3Schema,
 } from "./intake-schema";
 import { todayIst } from "@/lib/format/date";
 
@@ -128,13 +131,13 @@ describe("deviceStepSchema", () => {
     expect(res.success).toBe(true);
   });
 
-  it("rejects new device without brandId or brandText", () => {
+  it("accepts new device without brandId or brandText (brand is optional)", () => {
     const res = deviceStepSchema.safeParse({
       category: "desktop",
       model: "OptiPlex 7090",
       identifiers: [],
     });
-    expect(res.success).toBe(false);
+    expect(res.success).toBe(true);
   });
 
   it("rejects invalid Luhn IMEI unless overridden", () => {
@@ -324,6 +327,74 @@ describe("intake retry idempotency stability", () => {
     const submitAttempt1Key = updatedDraft.idempotencyKey;
     const submitAttempt2Key = updatedDraft.idempotencyKey;
     expect(submitAttempt1Key).toBe(submitAttempt2Key);
+  });
+});
+
+describe("3-step intake composite schemas", () => {
+  it("step1Schema fails without customer", () => {
+    const res = step1Schema.safeParse({
+      customer: { name: "", phone: "" },
+      device: { category: "mobile", model: "iPhone 13", identifiers: [] },
+      serviceMode: "walk_in",
+    });
+    expect(res.success).toBe(false);
+  });
+
+  it("step1Schema fails without category", () => {
+    const res = step1Schema.safeParse({
+      customer: { name: "Asha Devi", phone: "5555012345" },
+      device: { category: "", model: "iPhone 13", identifiers: [] },
+      serviceMode: "walk_in",
+    });
+    expect(res.success).toBe(false);
+  });
+
+  it("step1Schema passes with customer, category and model (no brand/visit)", () => {
+    const res = step1Schema.safeParse({
+      customer: { name: "Asha Devi", phone: "5555012345" },
+      device: { category: "mobile", model: "iPhone 13", identifiers: [] },
+      serviceMode: "walk_in",
+    });
+    expect(res.success).toBe(true);
+  });
+
+  it("step2Schema fails without a fault description", () => {
+    const emptyFault = step2Schema.safeParse({
+      faultDescription: "",
+      lockType: "none",
+      lockValue: "",
+      internalNote: "",
+      conditionTags: [],
+      deviceCondition: "",
+      accessories: [],
+    });
+    expect(emptyFault.success).toBe(false);
+
+    const shortFault = step2Schema.safeParse({
+      faultDescription: "ab",
+    });
+    expect(shortFault.success).toBe(false);
+  });
+
+  it("step2Schema passes with only a fault description", () => {
+    const res = step2Schema.safeParse({
+      faultDescription: "Display / Screen",
+    });
+    expect(res.success).toBe(true);
+  });
+
+  it("step3Schema never blocks on empty or default optional fields", () => {
+    expect(step3Schema.safeParse({}).success).toBe(true);
+    expect(
+      step3Schema.safeParse({
+        estimatePaise: 0,
+        expectedDate: null,
+        advancePaise: 0,
+        advanceMode: "cash",
+        assignedToId: null,
+        priority: "normal",
+      }).success
+    ).toBe(true);
   });
 });
 
