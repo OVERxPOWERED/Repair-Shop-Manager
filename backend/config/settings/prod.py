@@ -39,8 +39,12 @@ if MEDIA_BUCKET:
             "endpoint_url": os.environ.get("MEDIA_S3_ENDPOINT"),
             "access_key": os.environ.get("MEDIA_S3_KEY_ID"),
             "secret_key": os.environ.get("MEDIA_S3_SECRET"),
-            "region_name": "auto",
-            "default_acl": "private",
+            # Neon Object Storage: region from its Connect > Storage tab (e.g. aws-ap-southeast-1 -> ap-southeast-1),
+            # path-style addressing only, and no ACL header (buckets are private; ACL calls return 501).
+            "region_name": os.environ.get("MEDIA_S3_REGION", "auto"),
+            "addressing_style": os.environ.get("MEDIA_S3_ADDRESSING_STYLE", "path"),
+            "signature_version": "s3v4",
+            "default_acl": None,
             "querystring_auth": True,
             "querystring_expire": 300,  # signed URLs valid for 5 minutes
             "file_overwrite": False,

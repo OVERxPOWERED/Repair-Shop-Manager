@@ -42,6 +42,8 @@ services:
         sync: false
       - key: MEDIA_S3_SECRET
         sync: false
+      - key: MEDIA_S3_REGION
+        sync: false          # Neon Object Storage: ap-southeast-1 (path-style addressing is the default)
       - key: ALLOW_LOCAL_MEDIA
         sync: false          # "true" only until MEDIA_BUCKET exists; photos are lost on restart
 
