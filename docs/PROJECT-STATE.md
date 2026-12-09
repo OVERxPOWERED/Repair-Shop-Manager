@@ -13,6 +13,7 @@
 - How work is done: `agy` (Gemini 4 Hydrogen high) implements from briefs in `.agents/tasks/`; Claude reviews, runs the checks and commits.
 
 ## Done (newest first)
+- 2026-12-09 `phase-3` (not merged): 3B udhaar / dues: balance derived from delivered jobs + manual entries (opening balance from the paper khata, adjustments) − customer-level payments; collect allocates oldest job first; Dues screen with WhatsApp reminder + UPI link, customer ledger + statement PDF, Home "To collect" tile.
 - 2026-12-09 `phase-3` (not merged): 3A expenses (categories, recurring, bill photo) and day-end cash close (drawer open/close, denomination counter, history, owner reopen). Review fixed: backdated expenses no longer hit today's drawer; recurring expenses never linked to a drawer and dated on their day of month.
 - 2026-12-09 New API service `magnm-repair-api` in Singapore (next to Neon); health 0.3–1 s. `phase-1` merged into `main` (fast-forward) and deployed; website and APK rebuilt against it. GitHub keep-awake ping removed (UptimeRobot instead).
 - 2026-12-09 `phase-1` pushed to GitHub. Owner creating the Singapore Render service `magnm-repair-api` (steps in the 2026-12-09 decision); then rebuild Vercel + APK against it. Legal details so far: support email burhanuddin.magnm@gmail.com; MAGNM Udyam certificate to come.
@@ -58,6 +59,7 @@
 - Daily maintenance workflow (`cron.yml`: OTP/idempotency/trash purges, **account deletions**) has never run: repo secrets `API_BASE_URL` and `CRON_SECRET` are missing. Owner sets them (CRON_SECRET = the value in Render).
 - Toasts (bottom-right) cover the bottom nav for a few seconds at 360 px, so taps there can miss; `e2e/khata.spec.ts` works around it with `dispatchEvent`. Fix: give `<Toaster>` a bottom offset above the nav. (0.8 list)
 - `phase-3` is based on `phase-1` before c43a067 (Neon storage settings); rebase before merging.
+- **No working database backup**: `backup.yml` fails nightly because its secrets (`NEON_DIRECT_DATABASE_URL`, `BACKUP_AGE_PUBLIC_KEY`, `RCLONE_CONFIG_B64`) were never set. Owner steps sent 2026-12-09.
 - Old Render service `fixpro-api` (Oregon): suspend, delete after a few days.
 - CI e2e job (`.github/workflows/ci.yml`) starts no backend or database, so the signed-in specs will fail on GitHub (true on `main` already). Needs a Postgres service + `runserver` step; not fixed yet.
 - Merge `phase-1` as one unit (it contains `stage-0`); several Phase 0 demo fixes exist only on `phase-1`.

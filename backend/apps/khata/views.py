@@ -1,5 +1,10 @@
+import datetime
+import re
+
 from django.db import IntegrityError, transaction
-from django.db.models import Sum
+from django.db.models import BigIntegerField, F, Q, Sum, Value
+from django.db.models.functions import Coalesce
+from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
@@ -7,13 +12,28 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from apps.audit.services import record_audit, snapshot
+from apps.billing.serializers import PaymentSerializer
 from apps.core.api.concurrency import expected_version, save_with_version
 from apps.core.api.errors import DomainError
+from apps.core.api.idempotency import idempotent
 from apps.core.api.renderers import Enveloped
+from apps.customers.models import Customer
+from apps.customers.visibility import can_see_customer_phone, present_phone
+from apps.khata.dues import (
+    add_ledger_entry,
+    annotate_customer_balances,
+    build_customer_ledger,
+    collect_dues,
+    customer_balance_paise,
+)
 from apps.khata.filters import ExpenseFilter
 from apps.khata.models import CashRegisterSession, Expense, ExpenseCategory, RecurringExpense
 from apps.khata.serializers import (
     CashRegisterSessionSerializer,
+    CollectDuesSerializer,
+    CustomerLedgerEntryCreateSerializer,
+    CustomerLedgerEntrySerializer,
+    DuesCustomerSerializer,
     ExpenseCategorySerializer,
     ExpensePhotoUploadSerializer,
     ExpenseSerializer,
@@ -331,3 +351,164 @@ class RegisterSessionViewSet(
             request=request,
         )
         return Response(CashRegisterSessionSerializer(reopened, context={"request": request}).data)
+
+
+@extend_schema(tags=["Khata"])
+class DuesViewSet(ShopScopedMixin, mixins.ListModelMixin, viewsets.GenericViewSet):
+    serializer_class = DuesCustomerSerializer
+    permission_map = {"list": "payments.view"}
+    http_method_names = ["get", "head", "options"]
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Customer.objects.none()
+
+        qs = Customer.objects.filter(shop=self.request.shop)
+        q = self.request.query_params.get("q")
+        if q:
+            q = q.strip()
+            digits = re.sub(r"\D", "", q)
+            if len(digits) >= 3:
+                qs = qs.filter(Q(phone__contains=digits) | Q(alt_phone__contains=digits))
+            else:
+                qs = qs.filter(name__icontains=q)
+
+        qs = annotate_customer_balances(qs, self.request.shop, include_dues_meta=True).filter(balance_paise__gt=0)
+
+        sort = self.request.query_params.get("sort", "balance")
+        if sort == "age":
+            return qs.order_by(F("oldest_due_date").asc(nulls_last=True), "-balance_paise", "name")
+        return qs.order_by("-balance_paise", F("oldest_due_date").asc(nulls_last=True), "name")
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        total_paise = (
+            queryset.aggregate(
+                total=Coalesce(
+                    Sum("balance_paise", output_field=BigIntegerField()),
+                    Value(0, output_field=BigIntegerField()),
+                )
+            )["total"]
+            or 0
+        )
+
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            response = self.get_paginated_response(serializer.data)
+            response.data["meta"]["total_paise"] = int(total_paise)
+            return response
+
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(Enveloped(data=serializer.data, meta={"total_paise": int(total_paise)}))
+
+
+def _parse_optional_date(raw: str | None, field_name: str) -> datetime.date | None:
+    if not raw:
+        return None
+    try:
+        return datetime.date.fromisoformat(raw.strip())
+    except ValueError:
+        raise DomainError(
+            f"Invalid {field_name} format; expected YYYY-MM-DD.",
+            code="validation.failed",
+            status=400,
+            fields={field_name: ["Expected YYYY-MM-DD."]},
+        ) from None
+
+
+@extend_schema(tags=["Khata"])
+class CustomerLedgerView(ShopScopedAPIView):
+    permission_map = {"get": "payments.view"}
+
+    def get(self, request, pk=None):
+        customer = get_object_or_404(Customer.objects.filter(shop=request.shop), pk=pk)
+        date_from = _parse_optional_date(request.query_params.get("date_from"), "date_from")
+        date_to = _parse_optional_date(request.query_params.get("date_to"), "date_to")
+
+        ledger = build_customer_ledger(
+            shop=request.shop,
+            customer=customer,
+            date_from=date_from,
+            date_to=date_to,
+        )
+        membership = getattr(request, "membership", None)
+        return Response(
+            {
+                "customer": {
+                    "id": str(customer.id),
+                    "name": customer.name,
+                    "phone": present_phone(customer.phone, membership),
+                    "phone_masked": not can_see_customer_phone(membership) if customer.phone else False,
+                    "preferred_locale": customer.preferred_locale,
+                },
+                "balance_paise": ledger["balance_paise"],
+                "opening_balance_paise": ledger["opening_balance_paise"],
+                "period_closing_balance_paise": ledger["period_closing_balance_paise"],
+                "items": ledger["items"],
+            }
+        )
+
+
+@extend_schema(tags=["Khata"])
+class CustomerLedgerCollectView(ShopScopedAPIView):
+    permission_map = {"post": "payments.record"}
+
+    @extend_schema(request=CollectDuesSerializer)
+    @idempotent(required=False)
+    def post(self, request, pk=None):
+        customer = get_object_or_404(Customer.objects.filter(shop=request.shop), pk=pk)
+        serializer = CollectDuesSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        idem_key = getattr(request, "idempotency_key", None) or serializer.validated_data.get("idempotency_key")
+        if idem_key is None:
+            raise DomainError(
+                "Idempotency-Key header or idempotency_key is required.",
+                code="idempotency.key_required",
+                status=400,
+                fields={"idempotency_key": ["Idempotency key is required."]},
+            )
+
+        result = collect_dues(
+            shop=request.shop,
+            actor=request.user,
+            customer=customer,
+            amount_paise=serializer.validated_data["amount_paise"],
+            mode=serializer.validated_data["mode"],
+            reference=serializer.validated_data.get("reference", ""),
+            idempotency_key=idem_key,
+            request=request,
+        )
+        return Response(
+            {
+                "payments": PaymentSerializer(result["payments"], many=True, context={"request": request}).data,
+                "balance_paise": result["balance_paise"],
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+@extend_schema(tags=["Khata"])
+class CustomerLedgerEntriesView(ShopScopedAPIView):
+    permission_map = {"post": "payments.refund"}
+
+    @extend_schema(request=CustomerLedgerEntryCreateSerializer)
+    def post(self, request, pk=None):
+        customer = get_object_or_404(Customer.objects.filter(shop=request.shop), pk=pk)
+        serializer = CustomerLedgerEntryCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        entry = add_ledger_entry(
+            shop=request.shop,
+            actor=request.user,
+            customer=customer,
+            kind=serializer.validated_data["kind"],
+            amount_paise=serializer.validated_data["amount_paise"],
+            reason=serializer.validated_data["reason"],
+            entry_date=serializer.validated_data.get("entry_date"),
+            request=request,
+        )
+        data = CustomerLedgerEntrySerializer(entry, context={"request": request}).data
+        data["balance_paise"] = customer_balance_paise(customer)
+        return Response(data, status=status.HTTP_201_CREATED)

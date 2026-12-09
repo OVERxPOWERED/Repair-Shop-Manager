@@ -1,7 +1,15 @@
 import { formatPaise } from "@/lib/format/money";
+import { buildUpiUri } from "@/lib/upi";
 import { openWhatsApp } from "@/native/share";
 
 export type MessageLocale = "en" | "hi" | "hi-Latn";
+
+export interface DuesReminderData {
+  customerName?: string | null;
+  shopName: string;
+  balancePaise: number;
+  upiVpa?: string | null;
+}
 
 export interface JobMessageData {
   customerName?: string | null;
@@ -141,5 +149,51 @@ export async function sendInvoiceWhatsApp(
   locale?: string | null,
 ): Promise<void> {
   const text = buildInvoiceSharedMessage(data, locale);
+  await openWhatsApp(phone, text);
+}
+
+/**
+ * Builds the "Udhaar / Dues reminder" WhatsApp notification message.
+ * Includes the UPI deep link only when the shop has a VPA configured.
+ */
+export function buildDuesReminderMessage(data: DuesReminderData, localeInput?: string | null): string {
+  const locale = normalizeLocale(localeInput);
+  const name = data.customerName?.trim() || (locale === "hi" ? "ग्राहक" : "Customer");
+  const shop = data.shopName.trim();
+  const amount = formatPaise(data.balancePaise);
+  const vpa = data.upiVpa?.trim() || "";
+  const upiLink =
+    vpa && data.balancePaise > 0
+      ? buildUpiUri({
+          vpa,
+          payeeName: shop,
+          amountPaise: data.balancePaise,
+          note: `Dues - ${name}`,
+        })
+      : "";
+
+  if (locale === "hi") {
+    const upiLine = upiLink ? ` UPI से भुगतान करें: ${upiLink}` : "";
+    return `नमस्ते ${name}, ${shop} पर आपकी ${amount} राशि बकाया है।${upiLine}`;
+  }
+
+  if (locale === "hi-Latn") {
+    const upiLine = upiLink ? ` UPI se pay karein: ${upiLink}` : "";
+    return `Namaste ${name}, ${shop} par aapki ${amount} rashi bakaya hai.${upiLine}`;
+  }
+
+  const upiLine = upiLink ? ` Pay by UPI: ${upiLink}` : "";
+  return `Namaste ${name}, ${amount} is pending at ${shop}.${upiLine}`;
+}
+
+/**
+ * Convenience helper to open WhatsApp for a dues reminder.
+ */
+export async function sendDuesReminderWhatsApp(
+  phone: string,
+  data: DuesReminderData,
+  locale?: string | null,
+): Promise<void> {
+  const text = buildDuesReminderMessage(data, locale);
   await openWhatsApp(phone, text);
 }

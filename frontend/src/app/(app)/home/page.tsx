@@ -15,13 +15,14 @@ import {
   Users,
   MapPin,
   Vault,
+  BookOpen,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAuthStore, usePermission } from "@/lib/auth/store";
 import { todayIst } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { useDashboardSummary, useJobs } from "@/features/jobs/api";
-import { useCurrentRegister } from "@/features/khata/api";
+import { useCurrentRegister, useDues } from "@/features/khata/api";
 import { OpenDrawerSheet } from "@/features/khata/OpenDrawerSheet";
 import { usePendingJoinRequests } from "@/features/staff/api";
 import { JobCard } from "@/features/jobs/components/JobCard";
@@ -36,6 +37,7 @@ export default function HomePage() {
   const canViewReports = usePermission("reports.view_basic");
   const canManageStaff = usePermission("staff.manage");
   const canCloseRegister = usePermission("register.close");
+  const canViewPayments = usePermission("payments.view");
   const { data: pendingStaffRequests = [] } = usePendingJoinRequests();
   const [stolenCheckOpen, setStolenCheckOpen] = React.useState(false);
   const [openDrawerSheetOpen, setOpenDrawerSheetOpen] = React.useState(false);
@@ -45,6 +47,12 @@ export default function HomePage() {
     isLoading: isLoadingRegister,
     refetch: refetchRegister,
   } = useCurrentRegister(canCloseRegister);
+
+  const { data: duesSummary, refetch: refetchDues } = useDues({
+    pageSize: 1,
+    enabled: canViewPayments,
+  });
+  const totalDuePaise = duesSummary?.meta?.total_paise ?? 0;
 
   const today = todayIst();
   const {
@@ -75,6 +83,7 @@ export default function HomePage() {
       refetchRecent(),
       refetchVisitsToday(),
       ...(canCloseRegister ? [refetchRegister()] : []),
+      ...(canViewPayments ? [refetchDues()] : []),
     ]);
   };
 
@@ -283,6 +292,29 @@ export default function HomePage() {
             <span>{t("viewReports")}</span>
             <ChevronRight className="w-4 h-4" />
           </div>
+        </Link>
+      )}
+
+      {/* To collect (Udhaar) compact tile (gated to payments.view, hidden when 0) */}
+      {canViewPayments && totalDuePaise > 0 && (
+        <Link
+          href="/more/dues/"
+          className="flex items-center justify-between px-4 py-3 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/60 text-rose-950 dark:text-rose-100 hover:bg-rose-100/70 dark:hover:bg-rose-950/40 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <BookOpen className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                {tKhata("dues.toCollectLabel")}
+              </p>
+              <p className="text-base font-black tabular-nums">
+                {formatPaise(totalDuePaise)}
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
         </Link>
       )}
 

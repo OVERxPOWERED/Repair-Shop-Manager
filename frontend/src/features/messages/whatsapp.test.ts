@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildDuesReminderMessage,
   buildInvoiceSharedMessage,
   buildJobReceivedMessage,
   buildReadyForPickupMessage,
@@ -145,6 +146,57 @@ describe("WhatsApp Message Builders", () => {
       expect(msg).toContain("INV/26-27/00001");
       expect(msg).toContain("₹4,500.00");
       expect(msg).toContain("dhanyavaad");
+    });
+  });
+
+  describe("buildDuesReminderMessage", () => {
+    const duesWithVpa = {
+      customerName: "Rahul Sharma",
+      shopName: "Apex Electronics",
+      balancePaise: 150000,
+      upiVpa: "apex@okaxis",
+    };
+
+    const duesWithoutVpa = {
+      customerName: "Rahul Sharma",
+      shopName: "Apex Electronics",
+      balancePaise: 150000,
+      upiVpa: null,
+    };
+
+    it("builds English reminder with and without UPI VPA", () => {
+      const withVpa = buildDuesReminderMessage(duesWithVpa, "en");
+      expect(withVpa).toContain("Namaste Rahul Sharma, ₹1,500.00 is pending at Apex Electronics.");
+      expect(withVpa).toContain("Pay by UPI: upi://pay?pa=apex%40okaxis");
+      expect(withVpa).toContain("am=1500.00");
+
+      const withoutVpa = buildDuesReminderMessage(duesWithoutVpa, "en");
+      expect(withoutVpa).toBe("Namaste Rahul Sharma, ₹1,500.00 is pending at Apex Electronics.");
+      expect(withoutVpa).not.toContain("upi://");
+    });
+
+    it("builds Hindi reminder with and without UPI VPA", () => {
+      const withVpa = buildDuesReminderMessage(duesWithVpa, "hi");
+      expect(withVpa).toContain("नमस्ते Rahul Sharma");
+      expect(withVpa).toContain("Apex Electronics");
+      expect(withVpa).toContain("₹1,500.00");
+      expect(withVpa).toContain("UPI से भुगतान करें: upi://pay?pa=apex%40okaxis");
+
+      const withoutVpa = buildDuesReminderMessage(duesWithoutVpa, "hi");
+      expect(withoutVpa).toContain("नमस्ते Rahul Sharma");
+      expect(withoutVpa).not.toContain("upi://");
+    });
+
+    it("builds Hinglish reminder with and without UPI VPA", () => {
+      const withVpa = buildDuesReminderMessage(duesWithVpa, "hi-Latn");
+      expect(withVpa).toContain("Namaste Rahul Sharma");
+      expect(withVpa).toContain("Apex Electronics");
+      expect(withVpa).toContain("₹1,500.00");
+      expect(withVpa).toContain("UPI se pay karein: upi://pay?pa=apex%40okaxis");
+
+      const withoutVpa = buildDuesReminderMessage(duesWithoutVpa, "hi-Latn");
+      expect(withoutVpa).toContain("Namaste Rahul Sharma");
+      expect(withoutVpa).not.toContain("upi://");
     });
   });
 });

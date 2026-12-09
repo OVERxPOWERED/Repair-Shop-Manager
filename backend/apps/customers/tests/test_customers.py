@@ -204,11 +204,12 @@ def test_customers_with_dues_filter(world, client_for):
 
     from apps.billing.models import Payment
     from apps.devices.models import Device
+    from apps.jobs.models import JobStatus
     from apps.jobs.services import create_job
 
     c = client_for(world.owner_a, world.shop_a)
 
-    # Customer 1: Has due (estimate 150000, paid 50000 -> balance 100000)
+    # Customer 1: Delivered job with due (estimate 150000, paid 50000 -> balance 100000)
     c1 = Customer.objects.create(shop=world.shop_a, name="Due Customer", phone="+919876543201")
     d1 = Device.objects.create(shop=world.shop_a, customer=c1, category="mobile", model="Pixel 7")
     job1 = create_job(
@@ -217,6 +218,9 @@ def test_customers_with_dues_filter(world, client_for):
         membership=world.membership_owner_a,
         data={"customer": c1, "device": d1, "fault_description": "Screen", "estimate_paise": 150000},
     )
+    job1.status = JobStatus.DELIVERED
+    job1.delivered_at = timezone.now()
+    job1.save(update_fields=["status", "delivered_at", "updated_at"])
     Payment.objects.create(
         shop=world.shop_a,
         job=job1,
@@ -229,7 +233,7 @@ def test_customers_with_dues_filter(world, client_for):
         idempotency_key=uuid.uuid4(),
     )
 
-    # Customer 2: Fully paid (estimate 100000, paid 100000 -> balance 0)
+    # Customer 2: Delivered & fully paid (estimate 100000, paid 100000 -> balance 0)
     c2 = Customer.objects.create(shop=world.shop_a, name="Paid Customer", phone="+919876543202")
     d2 = Device.objects.create(shop=world.shop_a, customer=c2, category="mobile", model="iPhone 13")
     job2 = create_job(
@@ -238,6 +242,9 @@ def test_customers_with_dues_filter(world, client_for):
         membership=world.membership_owner_a,
         data={"customer": c2, "device": d2, "fault_description": "Battery", "estimate_paise": 100000},
     )
+    job2.status = JobStatus.DELIVERED
+    job2.delivered_at = timezone.now()
+    job2.save(update_fields=["status", "delivered_at", "updated_at"])
     Payment.objects.create(
         shop=world.shop_a,
         job=job2,
@@ -253,9 +260,20 @@ def test_customers_with_dues_filter(world, client_for):
     # Customer 3: No jobs
     Customer.objects.create(shop=world.shop_a, name="No Job Customer", phone="+919876543203")
 
+    # Customer 4: Undelivered job with unpaid estimate -> NOT due yet
+    c4 = Customer.objects.create(shop=world.shop_a, name="Open Job Customer", phone="+919876543204")
+    d4 = Device.objects.create(shop=world.shop_a, customer=c4, category="mobile", model="Redmi")
+    create_job(
+        shop=world.shop_a,
+        actor=world.owner_a,
+        membership=world.membership_owner_a,
+        data={"customer": c4, "device": d4, "fault_description": "Mic", "estimate_paise": 90000},
+    )
+
     # Filter with has_due=true
     r_due = c.get("/api/v1/customers/?has_due=true")
     assert r_due.status_code == 200
     due_ids = [item["id"] for item in r_due.json()["data"]]
     assert str(c1.id) in due_ids
     assert str(c2.id) not in due_ids
+    assert str(c4.id) not in due_ids

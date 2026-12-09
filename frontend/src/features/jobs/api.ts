@@ -333,6 +333,10 @@ export function useChangeJobStatus() {
       qc.invalidateQueries({ queryKey: jobKeys.lists() });
       qc.invalidateQueries({ queryKey: jobKeys.counts() });
       qc.invalidateQueries({ queryKey: [...jobKeys.all, "summary"] });
+      qc.invalidateQueries({ queryKey: ["dues"] });
+      qc.invalidateQueries({ queryKey: ["customers"] });
+      qc.invalidateQueries({ queryKey: ["customer"] });
+      qc.invalidateQueries({ queryKey: ["customer-ledger"] });
     },
   });
 }
@@ -352,6 +356,10 @@ export function useReopenJob() {
       qc.invalidateQueries({ queryKey: jobKeys.lists() });
       qc.invalidateQueries({ queryKey: jobKeys.counts() });
       qc.invalidateQueries({ queryKey: [...jobKeys.all, "summary"] });
+      qc.invalidateQueries({ queryKey: ["dues"] });
+      qc.invalidateQueries({ queryKey: ["customers"] });
+      qc.invalidateQueries({ queryKey: ["customer"] });
+      qc.invalidateQueries({ queryKey: ["customer-ledger"] });
     },
   });
 }

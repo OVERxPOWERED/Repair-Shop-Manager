@@ -126,6 +126,60 @@ def record_payment(
         return payment
 
 
+def record_customer_payment(
+    *,
+    shop,
+    actor,
+    customer,
+    mode: str,
+    amount_paise: int,
+    reference: str = "",
+    idempotency_key,
+    notes: str = "",
+    request=None,
+) -> Payment:
+    """
+    Records an incoming customer-level payment (job=None, customer set).
+    Runs inside a transaction, linking to the open register session and enforcing
+    require_open_register_for_cash.
+    """
+    if isinstance(idempotency_key, str):
+        idempotency_key = uuid.UUID(idempotency_key)
+
+    with transaction.atomic():
+        existing = Payment.objects.filter(shop=shop, idempotency_key=idempotency_key).first()
+        if existing:
+            return existing
+
+        open_session = _resolve_register_session(shop=shop, mode=mode)
+
+        payment = Payment.objects.create(
+            shop=shop,
+            job=None,
+            invoice=None,
+            customer=customer,
+            direction=Payment.Direction.IN,
+            mode=mode,
+            amount_paise=amount_paise,
+            reference=reference or "",
+            received_by=actor,
+            received_at=timezone.now(),
+            register_session=open_session,
+            idempotency_key=idempotency_key,
+            notes=notes or "",
+        )
+
+        record_audit(
+            action="payment.recorded",
+            entity=payment,
+            actor=actor,
+            shop=shop,
+            request=request,
+            after=snapshot(payment, ("amount_paise", "mode", "direction", "reference", "customer_id")),
+        )
+        return payment
+
+
 def refund_payment(
     *,
     payment: Payment,

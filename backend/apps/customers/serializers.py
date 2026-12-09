@@ -7,6 +7,7 @@ from apps.customers.visibility import can_see_customer_phone, present_phone
 
 class CustomerSerializer(serializers.ModelSerializer):
     phone_masked = serializers.SerializerMethodField()
+    balance_paise = serializers.SerializerMethodField()
 
     class Meta:
         model = Customer
@@ -22,12 +23,28 @@ class CustomerSerializer(serializers.ModelSerializer):
             "whatsapp_opt_in",
             "sms_opt_in",
             "last_job_at",
+            "balance_paise",
             "version",
             "created_at",
             "updated_at",
             "phone_masked",
         )
-        read_only_fields = ("id", "last_job_at", "version", "created_at", "updated_at", "phone_masked")
+        read_only_fields = (
+            "id",
+            "last_job_at",
+            "balance_paise",
+            "version",
+            "created_at",
+            "updated_at",
+            "phone_masked",
+        )
+
+    def get_balance_paise(self, obj) -> int:
+        if hasattr(obj, "balance_paise"):
+            return int(obj.balance_paise or 0)
+        from apps.khata.dues import customer_balance_paise
+
+        return customer_balance_paise(obj)
 
     def get_phone_masked(self, obj) -> bool:
         request = self.context.get("request")

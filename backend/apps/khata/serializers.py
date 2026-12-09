@@ -7,8 +7,10 @@ from rest_framework import serializers
 from apps.billing.models import PaymentMode
 from apps.core.api.fields import ShopScopedPKField
 from apps.core.time import today_ist
+from apps.customers.models import Customer
+from apps.customers.visibility import can_see_customer_phone, present_phone
 from apps.inventory.models import Supplier
-from apps.khata.models import CashRegisterSession, Expense, ExpenseCategory, RecurringExpense
+from apps.khata.models import CashRegisterSession, CustomerLedgerEntry, Expense, ExpenseCategory, RecurringExpense
 from apps.khata.services import compute_session_totals
 
 DENOMINATION_KEYS = {"500", "200", "100", "50", "20", "10", "coins_paise"}
@@ -284,3 +286,86 @@ class RegisterCloseSerializer(serializers.Serializer):
 
 class RegisterReopenSerializer(serializers.Serializer):
     reason = serializers.CharField(required=True, allow_blank=False, min_length=2, max_length=500)
+
+
+class DuesCustomerSerializer(serializers.ModelSerializer):
+    phone = serializers.SerializerMethodField()
+    phone_masked = serializers.SerializerMethodField()
+    balance_paise = serializers.IntegerField(read_only=True)
+    oldest_due_date = serializers.DateField(read_only=True, allow_null=True)
+    open_jobs_count = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = Customer
+        fields = (
+            "id",
+            "name",
+            "phone",
+            "phone_masked",
+            "preferred_locale",
+            "balance_paise",
+            "oldest_due_date",
+            "open_jobs_count",
+        )
+        read_only_fields = fields
+
+    def _membership(self):
+        request = self.context.get("request")
+        return getattr(request, "membership", None) if request else None
+
+    def get_phone(self, obj) -> str | None:
+        return present_phone(obj.phone, self._membership())
+
+    def get_phone_masked(self, obj) -> bool:
+        return not can_see_customer_phone(self._membership()) if obj.phone else False
+
+
+class CustomerLedgerEntrySerializer(serializers.ModelSerializer):
+    created_by_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CustomerLedgerEntry
+        fields = (
+            "id",
+            "customer_id",
+            "kind",
+            "amount_paise",
+            "reason",
+            "entry_date",
+            "created_by_id",
+            "created_by_name",
+            "created_at",
+        )
+        read_only_fields = fields
+
+    def get_created_by_name(self, obj) -> str:
+        return obj.created_by.name if obj.created_by and obj.created_by.name else "Staff"
+
+
+class CustomerLedgerEntryCreateSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=CustomerLedgerEntry.Kind.choices)
+    amount_paise = serializers.IntegerField()
+    reason = serializers.CharField(max_length=300, required=True, allow_blank=False)
+    entry_date = serializers.DateField(required=False, default=today_ist)
+
+    def validate_reason(self, value):
+        cleaned = (value or "").strip()
+        if not cleaned:
+            raise serializers.ValidationError("Reason is required.")
+        return cleaned
+
+    def validate(self, attrs):
+        kind = attrs.get("kind")
+        amount = attrs.get("amount_paise", 0)
+        if amount == 0:
+            raise serializers.ValidationError({"amount_paise": ["Amount must be non-zero."]})
+        if kind == CustomerLedgerEntry.Kind.OPENING_BALANCE and amount <= 0:
+            raise serializers.ValidationError({"amount_paise": ["Opening balance must be greater than zero."]})
+        return attrs
+
+
+class CollectDuesSerializer(serializers.Serializer):
+    amount_paise = serializers.IntegerField(min_value=1)
+    mode = serializers.ChoiceField(choices=PaymentMode.choices)
+    reference = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
+    idempotency_key = serializers.UUIDField(required=False, allow_null=True)

@@ -19,13 +19,16 @@ import {
   Clock,
   CheckCircle2,
   AlertCircle,
+  BookOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CardSkeleton } from "@/components/states/CardSkeleton";
 import { ErrorState } from "@/components/states/ErrorState";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { CustomerFormSheet } from "@/features/customers/CustomerFormSheet";
 import { DeviceFormSheet } from "@/features/devices/DeviceFormSheet";
+import { CustomerLedgerSection } from "@/features/khata/CustomerLedgerSection";
 import { useCustomer, useDeleteCustomer } from "@/features/customers/api";
 import { useDevices, type Device } from "@/features/devices/api";
 import {
@@ -36,17 +39,23 @@ import {
 } from "@/features/devices/categories";
 import { useJobs } from "@/features/jobs/api";
 import { JobCard } from "@/features/jobs/components/JobCard";
+import { usePermission } from "@/lib/auth/store";
+import { formatPaise } from "@/lib/format/money";
 import { formatIMEI } from "@/lib/validation/imei";
 import { toast } from "sonner";
 
 function CustomerDetailContent() {
   const t = useTranslations("customers");
+  const tDues = useTranslations("khata.dues");
   const tDevices = useTranslations("devices");
   const tCommon = useTranslations("common");
   const tRoot = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
   const customerId = searchParams.get("id");
+  const canViewPayments = usePermission("payments.view");
+  const initialTab = searchParams.get("tab") === "ledger" && canViewPayments ? "ledger" : "overview";
+  const [activeTab, setActiveTab] = useState<"overview" | "ledger">(initialTab);
 
   const { data: customer, isLoading, isError, error, refetch } = useCustomer(customerId);
   const { data: devices = [], isLoading: isLoadingDevices, refetch: refetchDevices } = useDevices(customerId);
@@ -213,11 +222,59 @@ function CustomerDetailContent() {
                 <span>{customer.address}</span>
               </div>
             )}
+
+            {canViewPayments && typeof customer.balance_paise === "number" && (
+              <div className="pt-2 border-t flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {tDues("udhaarBalanceLabel")}
+                  </p>
+                  <p
+                    className={`text-sm font-extrabold tabular-nums ${
+                      customer.balance_paise > 0
+                        ? "text-rose-600 dark:text-rose-400"
+                        : customer.balance_paise < 0
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-foreground"
+                    }`}
+                  >
+                    {formatPaise(customer.balance_paise)}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setActiveTab("ledger")}
+                  className="h-8 rounded-xl text-xs font-semibold gap-1.5"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  <span>{tDues("ledgerTab")}</span>
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Devices Card */}
-        <div className="rounded-2xl border bg-card p-4 space-y-3 shadow-sm">
+        <Tabs
+          value={activeTab}
+          onValueChange={(v) => setActiveTab(v === "ledger" ? "ledger" : "overview")}
+          className="space-y-4"
+        >
+          {canViewPayments && (
+            <TabsList className="grid w-full grid-cols-2 rounded-xl h-10">
+              <TabsTrigger value="overview" className="rounded-lg text-xs font-semibold">
+                {tDues("overviewTab")}
+              </TabsTrigger>
+              <TabsTrigger value="ledger" className="rounded-lg text-xs font-semibold">
+                {tDues("ledgerTab")}
+              </TabsTrigger>
+            </TabsList>
+          )}
+
+          <TabsContent value="overview" className="space-y-4 mt-0">
+            {/* Devices Card */}
+            <div className="rounded-2xl border bg-card p-4 space-y-3 shadow-sm">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
               <Smartphone className="h-4 w-4 text-primary" />
@@ -351,6 +408,17 @@ function CustomerDetailContent() {
             </div>
           )}
         </div>
+          </TabsContent>
+
+          {canViewPayments && (
+            <TabsContent value="ledger" className="mt-0">
+              <CustomerLedgerSection
+                customerId={customer.id}
+                customerName={customer.name}
+              />
+            </TabsContent>
+          )}
+        </Tabs>
       </div>
 
       {/* Edit Customer Sheet */}

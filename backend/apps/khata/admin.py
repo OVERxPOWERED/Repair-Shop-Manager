@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from apps.khata.models import CashRegisterSession, Expense, ExpenseCategory, RecurringExpense
+from apps.khata.models import CashRegisterSession, CustomerLedgerEntry, Expense, ExpenseCategory, RecurringExpense
 
 
 @admin.register(ExpenseCategory)
@@ -23,3 +23,9 @@ class RecurringExpenseAdmin(admin.ModelAdmin):
 @admin.register(CashRegisterSession)
 class CashRegisterSessionAdmin(admin.ModelAdmin):
     list_display = ("shop", "opened_at", "closed_at", "opening_cash_paise", "expected_cash_paise", "counted_cash_paise")
+
+
+@admin.register(CustomerLedgerEntry)
+class CustomerLedgerEntryAdmin(admin.ModelAdmin):
+    list_display = ("customer", "kind", "amount_paise", "entry_date", "shop", "created_by")
+    list_filter = ("kind", "entry_date")

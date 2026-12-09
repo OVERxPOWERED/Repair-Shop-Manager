@@ -16,10 +16,14 @@ from weasyprint import HTML
 
 from apps.billing.models import Invoice
 from apps.billing.payments import job_paid_paise
+from apps.billing.upi import build_upi_uri
 from apps.core.amount_words import amount_in_words
 from apps.core.money import paise_to_rupees_str
+from apps.core.time import today_ist
+from apps.customers.visibility import present_phone
 from apps.devices.models import DeviceCategory, DeviceIdentifier
 from apps.jobs.models import Job
+from apps.khata.dues import build_customer_ledger
 from apps.tenancy.models import Shop
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -472,3 +476,121 @@ def job_receipt_pdf(job: Job, size: str = "a4") -> bytes:
     """
     context = build_job_receipt_context(job, size=size)
     return render_pdf("documents/job_receipt.html", context)
+
+
+def build_customer_statement_context(
+    shop: Shop,
+    customer,
+    *,
+    membership=None,
+    date_from=None,
+    date_to=None,
+) -> dict:
+    """Build template context for rendering an A4 customer udhaar statement PDF."""
+    ledger = build_customer_ledger(
+        shop=shop,
+        customer=customer,
+        date_from=date_from,
+        date_to=date_to,
+    )
+
+    logo_key = getattr(shop, "logo_key", None)
+    shop_upi = getattr(shop, "upi_id", "") or ""
+    shop_data = {
+        "name": shop.name,
+        "address": format_shop_address(shop),
+        "phone": getattr(shop, "phone", "") or "",
+        "gstin": getattr(shop, "gstin", "") or "",
+        "upi_id": shop_upi,
+        "logo_url": get_logo_url(logo_key),
+    }
+
+    customer_data = {
+        "name": customer.name,
+        "phone": present_phone(customer.phone, membership) or "",
+        "address": customer.address or "",
+    }
+
+    lines = []
+    for item in ledger["items"]:
+        amt = item["amount_paise"]
+        sub_parts = []
+        if item.get("mode"):
+            sub_parts.append(item["mode"].upper())
+        if item.get("reference"):
+            sub_parts.append(f"Ref: {item['reference']}")
+        if item.get("reason") and item["kind"] not in ("opening_balance", "adjustment"):
+            sub_parts.append(item["reason"])
+
+        lines.append(
+            {
+                "date_formatted": item["date"].strftime("%d-%b-%Y"),
+                "description": item["description"],
+                "sublabel": " · ".join(sub_parts),
+                "debit_formatted": format_money_inr(amt) if amt > 0 else "",
+                "credit_formatted": format_money_inr(abs(amt)) if amt < 0 else "",
+                "running_balance_formatted": format_money_inr(item["running_balance_paise"]),
+            }
+        )
+
+    today = today_ist()
+    if date_from and date_to:
+        period_label = f"{date_from.strftime('%d-%b-%Y')} to {date_to.strftime('%d-%b-%Y')}"
+    elif date_from:
+        period_label = f"From {date_from.strftime('%d-%b-%Y')} to {today.strftime('%d-%b-%Y')}"
+    elif date_to:
+        period_label = f"Up to {date_to.strftime('%d-%b-%Y')}"
+    elif ledger["items"]:
+        first_d = ledger["items"][0]["date"]
+        period_label = f"{first_d.strftime('%d-%b-%Y')} to {today.strftime('%d-%b-%Y')}"
+    else:
+        period_label = f"Up to {today.strftime('%d-%b-%Y')}"
+
+    closing_paise = ledger["period_closing_balance_paise"] if (date_from or date_to) else ledger["balance_paise"]
+
+    upi_uri = ""
+    upi_qr_svg = None
+    if shop_upi and closing_paise > 0:
+        upi_uri = build_upi_uri(
+            vpa=shop_upi,
+            payee_name=shop.name,
+            amount_paise=closing_paise,
+            note=f"Dues - {customer.name}",
+        )
+        upi_qr_svg = qr_svg(upi_uri)
+
+    return {
+        "is_a5": False,
+        "is_draft": False,
+        "shop": shop_data,
+        "customer": customer_data,
+        "period_label": period_label,
+        "generated_date": today.strftime("%d-%b-%Y"),
+        "has_period_filter": date_from is not None,
+        "period_start_formatted": date_from.strftime("%d-%b-%Y") if date_from else "",
+        "opening_balance_formatted": format_money_inr(ledger["opening_balance_paise"]),
+        "lines": lines,
+        "closing_balance_paise": closing_paise,
+        "closing_balance_formatted": format_money_inr(closing_paise),
+        "upi_uri": upi_uri,
+        "upi_qr_svg": upi_qr_svg,
+    }
+
+
+def customer_statement_pdf(
+    shop: Shop,
+    customer,
+    *,
+    membership=None,
+    date_from=None,
+    date_to=None,
+) -> bytes:
+    """Renders a customer ledger statement A4 PDF."""
+    context = build_customer_statement_context(
+        shop,
+        customer,
+        membership=membership,
+        date_from=date_from,
+        date_to=date_to,
+    )
+    return render_pdf("documents/customer_statement.html", context)

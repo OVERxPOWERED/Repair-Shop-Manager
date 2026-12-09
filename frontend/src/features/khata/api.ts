@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, apiList, type ListMeta } from "@/lib/api/client";
+import { api, apiList, newIdempotencyKey, type ListMeta } from "@/lib/api/client";
 import { useAuthStore } from "@/lib/auth/store";
-import type { PaymentMode } from "@/features/billing/api";
+import type { Payment, PaymentMode } from "@/features/billing/api";
 import type { DenominationCounts } from "./register-utils";
 
 export type ExpenseCategory = {
@@ -132,6 +132,10 @@ export const khataKeys = {
   registerSessions: (shopId: string | null) => ["register", "sessions", shopId] as const,
   registerSession: (shopId: string | null, id: string | null) =>
     ["register", "session", shopId, id] as const,
+  dues: (shopId: string | null, sort: string, q: string) =>
+    ["dues", shopId, sort, q] as const,
+  customerLedger: (shopId: string | null, customerId: string | null) =>
+    ["customer-ledger", shopId, customerId] as const,
 };
 
 export function useExpenseCategories({ activeOnly = false, enabled = true } = {}) {
@@ -410,6 +414,148 @@ export function useReopenRegister() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["register"] });
       qc.invalidateQueries({ queryKey: ["expenses"] });
+    },
+  });
+}
+
+export type DuesCustomer = {
+  id: string;
+  name: string;
+  phone: string | null;
+  phone_masked: boolean;
+  preferred_locale: string;
+  balance_paise: number;
+  oldest_due_date: string | null;
+  open_jobs_count: number;
+};
+
+export type DuesListMeta = ListMeta & {
+  total_paise?: number;
+};
+
+export type LedgerEntryKind = "opening_balance" | "adjustment";
+export type LedgerItemKind = "job_delivered" | "payment" | "refund" | LedgerEntryKind;
+
+export type CustomerLedgerItem = {
+  id: string;
+  kind: LedgerItemKind;
+  date: string;
+  timestamp: string;
+  amount_paise: number;
+  running_balance_paise: number;
+  description: string;
+  job_id: string | null;
+  job_no: number | null;
+  payment_id: string | null;
+  entry_id: string | null;
+  mode: PaymentMode | null;
+  reference: string;
+  reason: string;
+  created_by_name: string;
+};
+
+export type CustomerLedgerResponse = {
+  customer: {
+    id: string;
+    name: string;
+    phone: string | null;
+    phone_masked: boolean;
+    preferred_locale: string;
+  };
+  balance_paise: number;
+  opening_balance_paise: number;
+  period_closing_balance_paise: number;
+  items: CustomerLedgerItem[];
+};
+
+export type CollectDuesResponse = {
+  payments: Payment[];
+  balance_paise: number;
+};
+
+export function useDues({
+  sort = "balance",
+  q = "",
+  pageSize = 100,
+  enabled = true,
+}: {
+  sort?: "balance" | "age";
+  q?: string;
+  pageSize?: number;
+  enabled?: boolean;
+} = {}) {
+  const shopId = useAuthStore((s) => s.shopId);
+  const trimmedQ = q.trim();
+  return useQuery({
+    queryKey: khataKeys.dues(shopId, sort, trimmedQ),
+    queryFn: async () => {
+      const params = new URLSearchParams({ sort, page_size: String(pageSize) });
+      if (trimmedQ) params.set("q", trimmedQ);
+      const res = await apiList<DuesCustomer>(`/dues/?${params.toString()}`);
+      return {
+        items: res.items,
+        meta: res.meta as DuesListMeta,
+      };
+    },
+    enabled: Boolean(shopId) && enabled,
+  });
+}
+
+export function useCustomerLedger(customerId?: string | null, enabled = true) {
+  const shopId = useAuthStore((s) => s.shopId);
+  return useQuery({
+    queryKey: khataKeys.customerLedger(shopId, customerId ?? null),
+    queryFn: () => api<CustomerLedgerResponse>(`/customers/${customerId}/ledger/`),
+    enabled: Boolean(shopId && customerId) && enabled,
+  });
+}
+
+export function useCollectDues(customerId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: {
+      amount_paise: number;
+      mode: PaymentMode;
+      reference?: string;
+      idempotencyKey?: string;
+    }) => {
+      const { idempotencyKey = newIdempotencyKey(), ...rest } = payload;
+      return api<CollectDuesResponse>(`/customers/${customerId}/ledger/collect/`, {
+        method: "POST",
+        body: { ...rest, idempotency_key: idempotencyKey },
+        idempotencyKey,
+      });
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["dues"] });
+      qc.invalidateQueries({ queryKey: ["customers"] });
+      qc.invalidateQueries({ queryKey: ["customer"] });
+      qc.invalidateQueries({ queryKey: ["customer-ledger"] });
+      qc.invalidateQueries({ queryKey: ["jobs"] });
+      qc.invalidateQueries({ queryKey: ["register"] });
+      qc.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+  });
+}
+
+export function useAddLedgerEntry(customerId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: {
+      kind: LedgerEntryKind;
+      amount_paise: number;
+      reason: string;
+      entry_date?: string;
+    }) =>
+      api<{ id: string; balance_paise: number }>(`/customers/${customerId}/ledger/entries/`, {
+        method: "POST",
+        body: payload,
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["dues"] });
+      qc.invalidateQueries({ queryKey: ["customers"] });
+      qc.invalidateQueries({ queryKey: ["customer"] });
+      qc.invalidateQueries({ queryKey: ["customer-ledger"] });
     },
   });
 }

@@ -14,6 +14,7 @@ export type Customer = {
   whatsapp_opt_in: boolean;
   sms_opt_in: boolean;
   last_job_at: string | null;
+  balance_paise?: number;
   version: number;
   created_at: string;
   updated_at: string;

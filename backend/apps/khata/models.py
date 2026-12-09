@@ -4,7 +4,12 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.billing.models import PaymentMode
-from apps.core.models import ShopScopedModel
+from apps.core.models import (
+    AllShopScopedManager,
+    ShopScopedManager,
+    ShopScopedModel,
+    ShopScopedQuerySet,
+)
 from apps.core.time import today_ist
 
 
@@ -171,3 +176,82 @@ class Expense(ShopScopedModel):
 
     def __str__(self):
         return f"{self.category.name}: {self.amount_paise}p on {self.expense_date}"
+
+
+class AppendOnlyCustomerLedgerQuerySet(ShopScopedQuerySet):
+    """Guarantees that customer ledger entries cannot be mutated or deleted."""
+
+    def update(self, **kwargs):
+        raise RuntimeError("customer_ledger_entry is append-only")
+
+    def delete(self):
+        raise RuntimeError("customer_ledger_entry is append-only")
+
+    def hard_delete(self):
+        raise RuntimeError("customer_ledger_entry is append-only")
+
+
+class AppendOnlyCustomerLedgerManager(ShopScopedManager.from_queryset(AppendOnlyCustomerLedgerQuerySet)):
+    pass
+
+
+class AllAppendOnlyCustomerLedgerManager(AllShopScopedManager.from_queryset(AppendOnlyCustomerLedgerQuerySet)):
+    pass
+
+
+class CustomerLedgerEntry(ShopScopedModel):
+    """Append-only manual customer udhaar entries (opening balance or signed adjustment)."""
+
+    class Kind(models.TextChoices):
+        OPENING_BALANCE = "opening_balance", "Opening Balance"
+        ADJUSTMENT = "adjustment", "Adjustment"
+
+    customer = models.ForeignKey(
+        "customers.Customer",
+        on_delete=models.PROTECT,
+        related_name="ledger_entries",
+    )
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    amount_paise = models.BigIntegerField()
+    reason = models.CharField(max_length=300)
+    entry_date = models.DateField(default=today_ist, db_index=True)
+
+    objects = AppendOnlyCustomerLedgerManager()
+    all_objects = AllAppendOnlyCustomerLedgerManager()
+
+    class Meta:
+        ordering = ["entry_date", "created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=~Q(amount_paise=0),
+                name="custledger_amount_nonzero",
+            ),
+            models.CheckConstraint(
+                condition=~Q(kind="opening_balance") | Q(amount_paise__gt=0),
+                name="custledger_opening_positive",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["shop", "customer", "entry_date"], name="custledger_shop_cust_date_idx"),
+            models.Index(fields=["shop", "-created_at"], name="custledger_shop_created_idx"),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise RuntimeError("customer_ledger_entry is append-only")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise RuntimeError("customer_ledger_entry is append-only")
+
+    def soft_delete(self):
+        raise RuntimeError("customer_ledger_entry is append-only")
+
+    def hard_delete(self, *args, **kwargs):
+        raise RuntimeError("customer_ledger_entry is append-only")
+
+    def restore(self):
+        raise RuntimeError("customer_ledger_entry is append-only")
+
+    def __str__(self):
+        return f"{self.customer_id} {self.kind} {self.amount_paise}p on {self.entry_date}"
