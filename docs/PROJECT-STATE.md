@@ -3,16 +3,17 @@
 > Live status file. Keep it short (about 60 lines) and factual. Update it at the end of every task.
 > Active plan: `docs/ROADMAP-v4.md` (phases and subphases; IDs below refer to it). History before 2026-12-08: `docs/history/PROJECT-STATE-2026-10.md`.
 
-**Phase:** 0 (owner steps left) and 1 (code done; gate 1.8 needs the owner) · **Branches:** `stage-0` (Phase 0, unmerged) → `phase-1` (built on top of it, unmerged) · **Last updated:** 2026-12-08
+**Phase:** 0 (owner steps left) and 1 (code done and live; gate 1.8 = owner's phone test) · **Branches:** `main` = what Render runs; `phase-1` = testing branch, fast-forwarded into `main` after review (merged 2026-12-09 at eaec983) · **Last updated:** 2026-12-09
 
 ## Where we are
 - Core repair flow exists: job sheets, IMEI, workflow, GST/non-GST invoices, payments, UPI QR, PDF, thermal print code, tracking page, roles, audit, trash, exports, en/hi/hi-Latn.
 - **No real shop has used it.** No real-device test yet (sign-in on the phone build, printer, IMEI scan, iOS). Treat those as unverified until logged in `docs/pilot-log.md`.
 - Hosting today: Render free plus Neon free (sleeps; about 75 s cold start). Cloud Run waits for the owner's card (0.12); 0.11 is the no-card interim.
-- **Do not merge `stage-0` or `phase-1` into `main` before Render is suspended**: Render auto-deploys `main` and the new prod guards would stop it from starting.
+- **Every push to `main` redeploys the API** (Render service `magnm-repair-api`, Singapore). Merge `phase-1` into `main` only after review and tests. Each redeploy wipes uploaded photos (`ALLOW_LOCAL_MEDIA=true` until a bucket exists).
 - How work is done: `agy` (Gemini 4 Hydrogen high) implements from briefs in `.agents/tasks/`; Claude reviews, runs the checks and commits.
 
 ## Done (newest first)
+- 2026-12-09 New API service `magnm-repair-api` in Singapore (next to Neon); health 0.3–1 s. `phase-1` merged into `main` (fast-forward) and deployed; website and APK rebuilt against it. GitHub keep-awake ping removed (UptimeRobot instead).
 - 2026-12-09 `phase-1` pushed to GitHub. Owner creating the Singapore Render service `magnm-repair-api` (steps in the 2026-12-09 decision); then rebuild Vercel + APK against it. Legal details so far: support email burhanuddin.magnm@gmail.com; MAGNM Udyam certificate to come.
 - 2026-12-08 Web app deployed to Vercel (`fixpro-web`, https://fixpro-web-one.vercel.app) from `stage-0`; runbook `docs/runbooks/deploy-web-vercel.md`. Owner decided: Vercel for the web app, Render kept for the API, Cloud Run deferred. Sign-in on the site needs the owner's CORS + Google origin settings (runbook).
 - 2026-12-08 `phase-1` (all by agy, reviewed by Claude):
@@ -40,7 +41,7 @@
 ## Phase 1 (branch `phase-1`)
 - [x] 1.1 category table · [x] 1.2 category-driven app + settings · [x] 1.3 trade defaults (seeding by shop type; onboarding values fixed) · [x] 1.4 serial/model · [x] 1.5 service mode (backend + screens)
 - [x] 1.6 3-step intake · [x] 1.7 printouts per category
-- [ ] 1.8 gate: 🧑‍🔧 owner runs the AC on-site + phone walk-in flow on the Android build (e2e passes in Chrome). Needs the `phase-1` backend deployed first: Render runs `main`, which lacks categories and visits.
+- [ ] 1.8 gate: 🧑‍🔧 owner runs the AC on-site + phone walk-in flow on the Android build (e2e passes in Chrome). Backend is live; APK built 2026-12-09 17:46.
 
 ## Rules and constraints
 - Tenant isolation, integer paise, immutable invoices, i18n: `AGENTS.md` §5.
@@ -52,7 +53,9 @@
 - SMS OTP deferred on purpose (no DLT, no budget). Login is Google Sign-In plus the join code.
 
 ## Known issues
-- Phone test APK for 0.6: the 06:07 debug build in `frontend/android/app/build/outputs/apk/debug/`, built from `stage-0` (4d13030, which backports the job-detail crash, phone-login and language fixes) against Render/`main`. Do not rebuild it from `phase-1` until the `phase-1` backend is deployed.
+- Phone test APK: the 2026-12-09 17:46 debug build in `frontend/android/app/build/outputs/apk/debug/`, from `main` eaec983, against `https://magnm-repair-api.onrender.com/api/v1`. Website https://fixpro-web-one.vercel.app redeployed from the same build.
+- Daily maintenance workflow (`cron.yml`: OTP/idempotency/trash purges, **account deletions**) has never run: repo secrets `API_BASE_URL` and `CRON_SECRET` are missing. Owner sets them (CRON_SECRET = the value in Render).
+- Old Render service `fixpro-api` (Oregon): suspend, delete after a few days.
 - CI e2e job (`.github/workflows/ci.yml`) starts no backend or database, so the signed-in specs will fail on GitHub (true on `main` already). Needs a Postgres service + `runserver` step; not fixed yet.
 - Merge `phase-1` as one unit (it contains `stage-0`); several Phase 0 demo fixes exist only on `phase-1`.
 - Device search by IMEI now strips only spaces and dashes (a pasted `35/123456/…` no longer matches). Minor.
