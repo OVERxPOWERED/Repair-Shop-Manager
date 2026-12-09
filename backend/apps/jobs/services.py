@@ -685,6 +685,11 @@ def change_status(
     job.version += 1
     job.save()
 
+    if to_status in (JobStatus.DELIVERED, JobStatus.CANCELLED, JobStatus.RETURNED_UNREPAIRED):
+        from apps.inventory.job_stock import sync_job_stock
+
+        sync_job_stock(job, actor=actor)
+
     record_audit(
         actor=actor,
         shop=job.shop,
@@ -733,6 +738,10 @@ def reopen_job(*, job: Job, actor, membership, reason: str, request=None) -> Job
     job.warranty_until = None
     job.version += 1
     job.save()
+
+    from apps.inventory.job_stock import sync_job_stock
+
+    sync_job_stock(job, actor=actor)
 
     JobStatusHistory.objects.create(
         shop=job.shop,
@@ -808,3 +817,270 @@ def assign_job(*, job: Job, membership_id: uuid.UUID | str | None, actor, member
 
 
 assign = assign_job
+
+
+def _assert_can_modify_line_items(job: Job, membership) -> None:
+    if not can_edit_job(membership, job):
+        raise DomainError("You do not have permission to edit this job.", code="permission.denied", status=403)
+    if job.is_locked:
+        raise ConflictError("Cannot modify line items on a locked job.", code="job.locked")
+    if (
+        hasattr(job, "invoices")
+        and job.invoices.filter(status="issued", deleted_at__isnull=True).exclude(kind="credit_note").exists()
+    ):
+        raise ConflictError("Cannot modify line items on an invoiced job.", code="job.invoiced")
+
+
+@transaction.atomic
+def add_job_line_item(*, job: Job, actor, membership, data: dict, request=None) -> JobLineItem:
+    """Adds a line item to a job, autofilling stock item defaults and syncing stock if committed."""
+    from apps.inventory.job_stock import sync_job_stock
+
+    locked_job = Job.objects.select_for_update().get(pk=job.pk, shop=job.shop)
+    _assert_can_modify_line_items(locked_job, membership)
+
+    inv_item = data.get("item")
+    if inv_item is not None:
+        if inv_item.shop_id != locked_job.shop_id:
+            raise DomainError(
+                "Inventory item does not belong to this shop.",
+                code="validation.failed",
+                status=400,
+                fields={"item_id": ["Invalid item for this shop."]},
+            )
+        kind = data.get("kind") or JobLineItem.Kind.PART
+        if kind != JobLineItem.Kind.PART:
+            raise DomainError(
+                "Only part lines can be linked to a stock item.",
+                code="validation.failed",
+                status=400,
+                fields={"kind": ["Only part lines can be linked to a stock item."]},
+            )
+        description = (data.get("description") or "").strip() or inv_item.name[:200]
+        unit_price_paise = (
+            data["unit_price_paise"] if data.get("unit_price_paise") is not None else inv_item.price_paise
+        )
+        unit_cost_paise = data["unit_cost_paise"] if data.get("unit_cost_paise") is not None else inv_item.cost_paise
+        tax_rate_bp = data["tax_rate_bp"] if data.get("tax_rate_bp") is not None else inv_item.tax_rate_bp
+        hsn_sac = (data["hsn_sac"] if data.get("hsn_sac") is not None else (inv_item.hsn_sac or ""))[:8]
+    else:
+        kind = data.get("kind")
+        if not kind:
+            raise DomainError(
+                "Item type is required.",
+                code="validation.failed",
+                status=400,
+                fields={"kind": ["This field is required."]},
+            )
+        description = (data.get("description") or "").strip()
+        if not description:
+            raise DomainError(
+                "Description is required.",
+                code="validation.failed",
+                status=400,
+                fields={"description": ["This field is required."]},
+            )
+        unit_price_paise = data["unit_price_paise"] if data.get("unit_price_paise") is not None else 0
+        unit_cost_paise = data["unit_cost_paise"] if data.get("unit_cost_paise") is not None else 0
+        tax_rate_bp = data["tax_rate_bp"] if data.get("tax_rate_bp") is not None else 0
+        hsn_sac = (data.get("hsn_sac") or "")[:8]
+
+    quantity = data.get("quantity", Decimal("1"))
+    discount_paise = data.get("discount_paise") if data.get("discount_paise") is not None else 0
+    if discount_paise > mul_qty(unit_price_paise, quantity):
+        raise DomainError(
+            "Discount cannot exceed line gross amount.",
+            code="validation.failed",
+            status=400,
+            fields={"discount_paise": ["Discount cannot exceed line gross amount."]},
+        )
+
+    line_item = JobLineItem.objects.create(
+        shop=locked_job.shop,
+        job=locked_job,
+        kind=kind,
+        description=description,
+        item=inv_item,
+        quantity=quantity,
+        unit_cost_paise=unit_cost_paise,
+        unit_price_paise=unit_price_paise,
+        discount_paise=discount_paise,
+        tax_rate_bp=tax_rate_bp,
+        hsn_sac=hsn_sac,
+        position=data.get("position", 0),
+        created_by=actor,
+    )
+
+    recalculate_job_totals(locked_job)
+    sync_job_stock(locked_job, actor=actor)
+    line_item.refresh_from_db()
+
+    record_audit(
+        action="job.line_items_changed",
+        entity=locked_job,
+        actor=actor,
+        shop=locked_job.shop,
+        request=request,
+        after={
+            "added_item_id": str(line_item.id),
+            "total_paise": locked_job.total_paise,
+            "cost_paise": locked_job.cost_paise,
+        },
+    )
+    return line_item
+
+
+@transaction.atomic
+def update_job_line_item(
+    *,
+    job: Job,
+    item: JobLineItem,
+    actor,
+    membership,
+    data: dict,
+    expected_version: int | None = None,
+    request=None,
+) -> JobLineItem:
+    """Updates a job line item and keeps stock movements in step if committed."""
+    from apps.inventory.job_stock import sync_job_stock
+    from apps.inventory.models import StockMovement
+    from apps.inventory.stock import move_stock
+
+    locked_job = Job.objects.select_for_update().get(pk=job.pk, shop=job.shop)
+    _assert_can_modify_line_items(locked_job, membership)
+
+    locked_item = JobLineItem.objects.select_for_update().get(pk=item.pk, job=locked_job, deleted_at__isnull=True)
+    if expected_version is not None and locked_item.version != expected_version:
+        raise ConflictError(
+            "Record version changed concurrently; reload and try again.",
+            code="concurrency.version_mismatch",
+        )
+
+    if "item" in data:
+        new_inv_item = data["item"]
+        if new_inv_item is not None and new_inv_item.shop_id != locked_job.shop_id:
+            raise DomainError(
+                "Inventory item does not belong to this shop.",
+                code="validation.failed",
+                status=400,
+                fields={"item_id": ["Invalid item for this shop."]},
+            )
+        old_inv_item = locked_item.item
+        if new_inv_item != old_inv_item and locked_item.stock_deducted_qty > 0 and old_inv_item is not None:
+            move_stock(
+                shop=locked_job.shop,
+                item=old_inv_item,
+                kind=StockMovement.Kind.RETURN_IN,
+                quantity=locked_item.stock_deducted_qty,
+                actor=actor,
+                unit_cost_paise=locked_item.unit_cost_paise,
+                ref_type="job",
+                ref_id=locked_job.id,
+                note=f"Returned from Job #{locked_job.job_no}",
+            )
+            locked_item.stock_deducted_qty = Decimal("0.000")
+        locked_item.item = new_inv_item
+        if new_inv_item is not None and new_inv_item != old_inv_item:
+            if not data.get("description"):
+                locked_item.description = new_inv_item.name[:200]
+            if "unit_price_paise" not in data:
+                locked_item.unit_price_paise = new_inv_item.price_paise
+            if "unit_cost_paise" not in data:
+                locked_item.unit_cost_paise = new_inv_item.cost_paise
+            if "tax_rate_bp" not in data:
+                locked_item.tax_rate_bp = new_inv_item.tax_rate_bp
+            if "hsn_sac" not in data:
+                locked_item.hsn_sac = (new_inv_item.hsn_sac or "")[:8]
+
+    for field in (
+        "kind",
+        "description",
+        "quantity",
+        "unit_cost_paise",
+        "unit_price_paise",
+        "discount_paise",
+        "tax_rate_bp",
+        "hsn_sac",
+        "position",
+    ):
+        if field in data:
+            val = data[field]
+            if field == "description" and val is not None:
+                val = val.strip()[:200]
+            elif field == "hsn_sac" and val is not None:
+                val = val[:8]
+            setattr(locked_item, field, val)
+
+    if locked_item.item_id is not None and locked_item.kind != JobLineItem.Kind.PART:
+        raise DomainError(
+            "Only part lines can be linked to a stock item.",
+            code="validation.failed",
+            status=400,
+            fields={"kind": ["Only part lines can be linked to a stock item."]},
+        )
+
+    if not locked_item.description:
+        raise DomainError(
+            "Description is required.",
+            code="validation.failed",
+            status=400,
+            fields={"description": ["This field is required."]},
+        )
+
+    if locked_item.discount_paise > mul_qty(locked_item.unit_price_paise, locked_item.quantity):
+        raise DomainError(
+            "Discount cannot exceed line gross amount.",
+            code="validation.failed",
+            status=400,
+            fields={"discount_paise": ["Discount cannot exceed line gross amount."]},
+        )
+
+    locked_item.version += 1
+    locked_item.save()
+
+    recalculate_job_totals(locked_job)
+    sync_job_stock(locked_job, actor=actor)
+    locked_item.refresh_from_db()
+
+    record_audit(
+        action="job.line_items_changed",
+        entity=locked_job,
+        actor=actor,
+        shop=locked_job.shop,
+        request=request,
+        after={
+            "updated_item_id": str(locked_item.id),
+            "total_paise": locked_job.total_paise,
+            "cost_paise": locked_job.cost_paise,
+        },
+    )
+    return locked_item
+
+
+@transaction.atomic
+def delete_job_line_item(*, job: Job, item: JobLineItem, actor, membership, request=None) -> None:
+    """Soft deletes a job line item and returns any deducted stock."""
+    from apps.inventory.job_stock import sync_job_stock
+
+    locked_job = Job.objects.select_for_update().get(pk=job.pk, shop=job.shop)
+    _assert_can_modify_line_items(locked_job, membership)
+
+    locked_item = JobLineItem.objects.select_for_update().get(pk=item.pk, job=locked_job, deleted_at__isnull=True)
+    locked_item_id = str(locked_item.id)
+    locked_item.soft_delete()
+
+    recalculate_job_totals(locked_job)
+    sync_job_stock(locked_job, actor=actor)
+
+    record_audit(
+        action="job.line_items_changed",
+        entity=locked_job,
+        actor=actor,
+        shop=locked_job.shop,
+        request=request,
+        after={
+            "deleted_item_id": locked_item_id,
+            "total_paise": locked_job.total_paise,
+            "cost_paise": locked_job.cost_paise,
+        },
+    )

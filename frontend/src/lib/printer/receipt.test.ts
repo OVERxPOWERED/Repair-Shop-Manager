@@ -4,6 +4,7 @@ import {
   jobReceiptModel,
   paymentReceiptModel,
   invoiceReceiptModel,
+  reorderListReceiptModel,
   testReceiptModel,
 } from "./receipt";
 import { chunkBytes, canvasToEscPosRaster } from "./rasterizer";
@@ -308,6 +309,60 @@ describe("Receipt Models & Builders", () => {
       expect(text).toContain("फिक्सप्रो थर्मल प्रिंटर टेस्ट");
       expect(text).toContain("Noto Sans Hindi");
       expect(text).toContain("1-Bit Monochrome");
+    });
+  });
+
+  describe("reorderListReceiptModel", () => {
+    it("builds thermal reorder receipt grouped by supplier", () => {
+      const model = reorderListReceiptModel(
+        [
+          {
+            key: "sup-1",
+            supplierId: "sup-1",
+            supplierName: "Alpha Spares",
+            supplierPhone: "+919876501001",
+            items: [
+              {
+                id: "item-1",
+                category_id: null,
+                category_code: "battery",
+                category_name: "Battery",
+                sku: "BAT-1",
+                name: "iPhone 13 Battery",
+                brand: "Original",
+                barcode: "",
+                hsn_sac: "",
+                unit: "pcs",
+                cost_paise: 35000,
+                price_paise: 80000,
+                tax_rate_bp: 1800,
+                reorder_level: "5.000",
+                is_service: false,
+                is_active: true,
+                qty_on_hand: "2.000",
+                reserved_qty: "0.000",
+                available_qty: "2.000",
+                is_low_stock: true,
+                version: 1,
+                created_at: "2026-12-09T10:00:00Z",
+                updated_at: "2026-12-09T10:00:00Z",
+                last_supplier_id: "sup-1",
+                last_supplier_name: "Alpha Spares",
+                last_supplier_phone: "+919876501001",
+                suggested_order_qty: "8.000",
+              },
+            ],
+          },
+        ],
+        mockShop,
+      );
+
+      expect(model.title).toBe("LOW STOCK REORDER LIST");
+      expect(model.header.documentNumber).toBe("REORDER (1)");
+      const text = JSON.stringify(model.lines);
+      expect(text).toContain("Alpha Spares");
+      expect(text).toContain("iPhone 13 Battery");
+      expect(text).toContain("8 pcs");
     });
   });
 });

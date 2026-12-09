@@ -1,12 +1,14 @@
 "use client";
 
 import React, { Suspense, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   AlertTriangle,
   ArrowLeft,
   Edit2,
+  ExternalLink,
   History,
   Loader2,
   SlidersHorizontal,
@@ -207,6 +209,25 @@ function ItemDetailContent() {
           )}
         </div>
 
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-neutral-50 p-3 border border-neutral-100">
+          <div>
+            <p className="text-[11px] text-neutral-500">{t("reservedStock")}</p>
+            <p className="text-sm font-bold text-sky-700 tabular-nums">
+              {formatQuantity(item.reserved_qty, item.unit)}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] text-neutral-500">{t("availableStock")}</p>
+            <p
+              className={`text-sm font-bold tabular-nums ${
+                Number(item.available_qty) < 0 ? "text-amber-700" : "text-emerald-700"
+              }`}
+            >
+              {formatQuantity(item.available_qty, item.unit)}
+            </p>
+          </div>
+        </div>
+
         <div className="grid grid-cols-2 gap-3 pt-2 border-t border-neutral-100">
           <div>
             <p className="text-[11px] text-neutral-500">{t("salePrice")}</p>
@@ -291,7 +312,26 @@ function ItemDetailContent() {
                       </span>
                     </div>
                     {mv.note && (
-                      <p className="text-xs text-neutral-700 mt-1 break-words">{mv.note}</p>
+                      mv.ref_type === "job" && mv.ref_id ? (
+                        <Link
+                          href={`/jobs/detail/?id=${mv.ref_id}`}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline mt-1"
+                        >
+                          <span>{mv.note}</span>
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                        </Link>
+                      ) : (
+                        <p className="text-xs text-neutral-700 mt-1 break-words">{mv.note}</p>
+                      )
+                    )}
+                    {!mv.note && mv.ref_type === "job" && mv.ref_id && (
+                      <Link
+                        href={`/jobs/detail/?id=${mv.ref_id}`}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline mt-1"
+                      >
+                        <span>{t("viewJobLink")}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                      </Link>
                     )}
                     <p className="text-[11px] text-neutral-500 mt-0.5">
                       {mv.moved_by_name}

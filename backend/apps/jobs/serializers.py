@@ -12,6 +12,8 @@ from apps.customers.models import Customer
 from apps.customers.visibility import can_see_customer_phone, present_phone
 from apps.devices.models import Device
 from apps.devices.serializers import DeviceIdentifierSerializer
+from apps.inventory.job_stock import job_negative_stock_items
+from apps.inventory.models import Item
 from apps.jobs.constants import CONDITION_TAGS
 from apps.jobs.models import (
     Job,
@@ -239,7 +241,25 @@ class JobUpdateSerializer(serializers.Serializer):
 
 
 class JobLineItemSerializer(serializers.ModelSerializer):
+    item_id = ShopScopedPKField(
+        queryset=Item.objects.all(),
+        source="item",
+        required=False,
+        allow_null=True,
+    )
+    item_name = serializers.SerializerMethodField()
+    item_unit = serializers.SerializerMethodField()
+    item_qty_on_hand = serializers.SerializerMethodField()
+    stock_status = serializers.SerializerMethodField()
+    negative_stock_warning = serializers.SerializerMethodField()
     line_total_paise = serializers.ReadOnlyField()
+    kind = serializers.ChoiceField(choices=JobLineItem.Kind.choices, required=False)
+    description = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    unit_cost_paise = serializers.IntegerField(min_value=0, required=False)
+    unit_price_paise = serializers.IntegerField(min_value=0, required=False)
+    discount_paise = serializers.IntegerField(min_value=0, required=False)
+    tax_rate_bp = serializers.IntegerField(min_value=0, max_value=10000, required=False)
+    hsn_sac = serializers.CharField(max_length=8, required=False, allow_blank=True)
 
     class Meta:
         model = JobLineItem
@@ -249,7 +269,13 @@ class JobLineItemSerializer(serializers.ModelSerializer):
             "kind",
             "description",
             "item_id",
+            "item_name",
+            "item_unit",
+            "item_qty_on_hand",
             "quantity",
+            "stock_deducted_qty",
+            "stock_status",
+            "negative_stock_warning",
             "unit_cost_paise",
             "unit_price_paise",
             "discount_paise",
@@ -261,7 +287,41 @@ class JobLineItemSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
-        read_only_fields = ("id", "job_id", "line_total_paise", "version", "created_at", "updated_at")
+        read_only_fields = (
+            "id",
+            "job_id",
+            "item_name",
+            "item_unit",
+            "item_qty_on_hand",
+            "stock_deducted_qty",
+            "stock_status",
+            "negative_stock_warning",
+            "line_total_paise",
+            "version",
+            "created_at",
+            "updated_at",
+        )
+
+    def get_item_name(self, obj) -> str | None:
+        return obj.item.name if obj.item else None
+
+    def get_item_unit(self, obj) -> str | None:
+        return obj.item.unit if obj.item else None
+
+    def get_item_qty_on_hand(self, obj) -> str | None:
+        return f"{obj.item.qty_on_hand:.3f}" if obj.item else None
+
+    def get_stock_status(self, obj) -> str | None:
+        if not obj.item_id or obj.kind != JobLineItem.Kind.PART:
+            return None
+        if obj.stock_deducted_qty > 0:
+            return "used"
+        if obj.job.status in (JobStatus.CANCELLED, JobStatus.RETURNED_UNREPAIRED):
+            return None
+        return "reserved"
+
+    def get_negative_stock_warning(self, obj) -> bool:
+        return bool(obj.item_id and obj.item and obj.item.qty_on_hand < 0)
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -272,8 +332,31 @@ class JobLineItemSerializer(serializers.ModelSerializer):
         return data
 
     def validate(self, attrs):
+        inv_item = attrs.get("item", getattr(self.instance, "item", None))
+        kind = attrs.get("kind", getattr(self.instance, "kind", None))
+
+        if self.instance is None:
+            if inv_item is None and not kind:
+                raise serializers.ValidationError({"kind": ["This field is required."]})
+            if inv_item is not None and not kind:
+                kind = JobLineItem.Kind.PART
+                attrs["kind"] = kind
+
+        if inv_item is not None and kind and kind != JobLineItem.Kind.PART:
+            raise serializers.ValidationError({"kind": ["Only part lines can be linked to a stock item."]})
+
+        if (self.instance is None or "description" in attrs) and (
+            inv_item is None and not (attrs.get("description") or "").strip()
+        ):
+            raise serializers.ValidationError({"description": ["This field is required."]})
+
         quantity = attrs.get("quantity", getattr(self.instance, "quantity", Decimal("1")))
-        unit_price = attrs.get("unit_price_paise", getattr(self.instance, "unit_price_paise", 0))
+        default_price = (
+            inv_item.price_paise
+            if inv_item is not None and self.instance is None
+            else getattr(self.instance, "unit_price_paise", 0)
+        )
+        unit_price = attrs.get("unit_price_paise", default_price)
         discount = attrs.get("discount_paise", getattr(self.instance, "discount_paise", 0))
 
         gross = mul_qty(unit_price, quantity)
@@ -291,6 +374,8 @@ class JobSerializer(serializers.ModelSerializer):
     paid_paise = serializers.SerializerMethodField()
     balance_paise = serializers.SerializerMethodField()
     tracking_url = serializers.SerializerMethodField()
+    negative_stock_warning = serializers.SerializerMethodField()
+    negative_stock_items = serializers.SerializerMethodField()
 
     class Meta:
         model = Job
@@ -329,12 +414,20 @@ class JobSerializer(serializers.ModelSerializer):
             "cost_paise",
             "paid_paise",
             "balance_paise",
+            "negative_stock_warning",
+            "negative_stock_items",
             "accessories",
             "version",
             "created_at",
             "updated_at",
         )
         read_only_fields = fields
+
+    def get_negative_stock_items(self, obj) -> list[dict]:
+        return job_negative_stock_items(obj)
+
+    def get_negative_stock_warning(self, obj) -> bool:
+        return bool(job_negative_stock_items(obj))
 
     def get_has_lock(self, obj) -> bool:
         return bool(obj.lock_value_enc)

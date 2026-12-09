@@ -35,10 +35,19 @@ export type Item = {
   is_service: boolean;
   is_active: boolean;
   qty_on_hand: string;
+  reserved_qty: string;
+  available_qty: string;
   is_low_stock: boolean;
   version: number;
   created_at: string;
   updated_at: string;
+};
+
+export type LowStockItem = Item & {
+  last_supplier_id: string | null;
+  last_supplier_name: string | null;
+  last_supplier_phone: string;
+  suggested_order_qty: string;
 };
 
 export type ItemInput = {
@@ -144,6 +153,7 @@ export const inventoryKeys = {
     ["item-categories", shopId, activeOnly ? "active" : "all"] as const,
   items: (shopId: string | null, filters: Record<string, string>) =>
     ["items", shopId, filters] as const,
+  lowStock: (shopId: string | null) => ["low-stock", shopId] as const,
   item: (shopId: string | null, id: string | null) => ["item", shopId, id] as const,
   movements: (shopId: string | null, itemId: string | null) =>
     ["item-movements", shopId, itemId] as const,
@@ -233,6 +243,15 @@ export function useItem(itemId: string | null) {
   });
 }
 
+export function useLowStockItems(enabled = true) {
+  const shopId = useAuthStore((s) => s.shopId);
+  return useQuery({
+    queryKey: inventoryKeys.lowStock(shopId),
+    queryFn: () => api<LowStockItem[]>("/items/low-stock/"),
+    enabled: Boolean(shopId) && enabled,
+  });
+}
+
 export function useCreateItem() {
   const queryClient = useQueryClient();
   const shopId = useAuthStore((s) => s.shopId);
@@ -245,6 +264,7 @@ export function useCreateItem() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["items", shopId] });
+      queryClient.invalidateQueries({ queryKey: ["low-stock", shopId] });
     },
   });
 }
@@ -262,6 +282,7 @@ export function useUpdateItem() {
     onSuccess: (updated) => {
       queryClient.setQueryData(inventoryKeys.item(shopId, updated.id), updated);
       queryClient.invalidateQueries({ queryKey: ["items", shopId] });
+      queryClient.invalidateQueries({ queryKey: ["low-stock", shopId] });
     },
   });
 }
@@ -275,6 +296,7 @@ export function useDeleteItem() {
     onSuccess: (_res, id) => {
       queryClient.invalidateQueries({ queryKey: ["items", shopId] });
       queryClient.invalidateQueries({ queryKey: inventoryKeys.item(shopId, id) });
+      queryClient.invalidateQueries({ queryKey: ["low-stock", shopId] });
     },
   });
 }
@@ -302,6 +324,7 @@ export function useAdjustStock(itemId: string) {
       queryClient.invalidateQueries({ queryKey: inventoryKeys.item(shopId, itemId) });
       queryClient.invalidateQueries({ queryKey: inventoryKeys.movements(shopId, itemId) });
       queryClient.invalidateQueries({ queryKey: ["items", shopId] });
+      queryClient.invalidateQueries({ queryKey: ["low-stock", shopId] });
     },
   });
 }
@@ -424,6 +447,7 @@ export function useCreateStockPurchase() {
     onSuccess: (_res, vars) => {
       queryClient.invalidateQueries({ queryKey: ["stock-purchases", shopId] });
       queryClient.invalidateQueries({ queryKey: ["items", shopId] });
+      queryClient.invalidateQueries({ queryKey: ["low-stock", shopId] });
       queryClient.invalidateQueries({ queryKey: ["suppliers", shopId] });
       if (vars.supplier_id) {
         queryClient.invalidateQueries({ queryKey: inventoryKeys.supplier(shopId, vars.supplier_id) });

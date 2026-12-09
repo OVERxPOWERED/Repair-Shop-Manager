@@ -2,7 +2,7 @@ import datetime
 import uuid
 from zoneinfo import ZoneInfo
 
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -25,6 +25,7 @@ from apps.billing.services import (
 )
 from apps.core.api.errors import DomainError
 from apps.core.api.idempotency import idempotent
+from apps.jobs.models import JobLineItem
 from apps.tenancy.viewsets import ShopScopedMixin
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -109,10 +110,18 @@ class InvoiceViewSet(
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Invoice.objects.none()
+        neg_stock_sub = JobLineItem.objects.filter(
+            job_id=OuterRef("job_id"),
+            deleted_at__isnull=True,
+            item__isnull=False,
+            stock_deducted_qty__gt=0,
+            item__qty_on_hand__lt=0,
+        )
         qs = (
             Invoice.objects.filter(shop=self.request.shop, deleted_at__isnull=True)
             .select_related("customer", "series", "issued_by")
             .prefetch_related("lines")
+            .annotate(annotated_negative_stock_warning=Exists(neg_stock_sub))
         )
         status_param = self.request.query_params.get("status")
         if status_param:

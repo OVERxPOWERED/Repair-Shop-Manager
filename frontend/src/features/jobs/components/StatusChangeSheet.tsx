@@ -69,7 +69,7 @@ export function StatusChangeSheet({
 
     try {
       await hapticTick();
-      await changeStatusMutation.mutateAsync({
+      const updated = await changeStatusMutation.mutateAsync({
         jobId: job.id,
         toStatus: selectedTarget,
         note: note.trim() || undefined,
@@ -78,6 +78,9 @@ export function StatusChangeSheet({
       });
 
       toast.success(t("detail.title", { jobNo: job.job_no }) + " status updated");
+      if (updated.negative_stock_warning) {
+        toast.warning(tBilling("lineItems.negativeStockBanner"));
+      }
       onOpenChange(false);
       setSelectedTarget(null);
       setNote("");

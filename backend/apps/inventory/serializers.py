@@ -18,7 +18,7 @@ from apps.inventory.models import (
     Supplier,
     derive_category_code,
 )
-from apps.inventory.services import compute_line_total_paise, supplier_balance_paise
+from apps.inventory.services import compute_line_total_paise, item_reserved_qty, supplier_balance_paise
 
 
 def _can_see_cost(request) -> bool:
@@ -152,6 +152,8 @@ class ItemSerializer(serializers.ModelSerializer):
     )
     category_code = serializers.SerializerMethodField()
     category_name = serializers.SerializerMethodField()
+    reserved_qty = serializers.SerializerMethodField()
+    available_qty = serializers.SerializerMethodField()
     is_low_stock = serializers.SerializerMethodField()
     opening_stock = serializers.DecimalField(
         max_digits=10,
@@ -191,6 +193,8 @@ class ItemSerializer(serializers.ModelSerializer):
             "is_service",
             "is_active",
             "qty_on_hand",
+            "reserved_qty",
+            "available_qty",
             "is_low_stock",
             "opening_stock",
             "version",
@@ -202,6 +206,8 @@ class ItemSerializer(serializers.ModelSerializer):
             "category_code",
             "category_name",
             "qty_on_hand",
+            "reserved_qty",
+            "available_qty",
             "is_low_stock",
             "version",
             "created_at",
@@ -216,6 +222,19 @@ class ItemSerializer(serializers.ModelSerializer):
 
     def get_is_low_stock(self, obj) -> bool:
         return bool(obj.reorder_level > 0 and obj.qty_on_hand <= obj.reorder_level)
+
+    def _get_reserved_decimal(self, obj) -> Decimal:
+        val = getattr(obj, "reserved_qty", None)
+        if val is None:
+            val = item_reserved_qty(obj)
+        return Decimal(str(val))
+
+    def get_reserved_qty(self, obj) -> str:
+        return f"{self._get_reserved_decimal(obj):.3f}"
+
+    def get_available_qty(self, obj) -> str:
+        avail = Decimal(str(obj.qty_on_hand)) - self._get_reserved_decimal(obj)
+        return f"{avail:.3f}"
 
     def validate_name(self, value):
         cleaned = (value or "").strip()
@@ -261,6 +280,36 @@ class ItemSerializer(serializers.ModelSerializer):
         if not _can_see_cost(self.context.get("request")):
             data["cost_paise"] = None
         return data
+
+
+class LowStockItemSerializer(ItemSerializer):
+    last_supplier_id = serializers.SerializerMethodField()
+    last_supplier_name = serializers.SerializerMethodField()
+    last_supplier_phone = serializers.SerializerMethodField()
+    suggested_order_qty = serializers.SerializerMethodField()
+
+    class Meta(ItemSerializer.Meta):
+        fields = ItemSerializer.Meta.fields + (
+            "last_supplier_id",
+            "last_supplier_name",
+            "last_supplier_phone",
+            "suggested_order_qty",
+        )
+        read_only_fields = fields
+
+    def get_last_supplier_id(self, obj) -> str | None:
+        sup_id = getattr(obj, "last_supplier_id", None)
+        return str(sup_id) if sup_id else None
+
+    def get_last_supplier_name(self, obj) -> str | None:
+        return getattr(obj, "last_supplier_name", None) or None
+
+    def get_last_supplier_phone(self, obj) -> str:
+        return getattr(obj, "last_supplier_phone", None) or ""
+
+    def get_suggested_order_qty(self, obj) -> str:
+        suggested = max(Decimal("1.000"), (obj.reorder_level * 2) - obj.qty_on_hand)
+        return f"{suggested:.3f}"
 
 
 class StockMovementSerializer(serializers.ModelSerializer):

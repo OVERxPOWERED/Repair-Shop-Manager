@@ -4,6 +4,8 @@ import type { Job } from "@/features/jobs/api";
 import type { Invoice } from "@/features/invoices/api";
 import type { Payment } from "@/features/billing/api";
 import type { CashRegisterSession } from "@/features/khata/api";
+import type { ReorderSupplierGroup } from "@/features/inventory/reorder";
+import { formatQuantity } from "@/features/inventory/utils";
 
 export interface ReceiptLine {
   left: string;
@@ -397,5 +399,59 @@ export function registerCloseReceiptModel(
       `Opened by: ${session.opened_by_name}`,
       ...(session.closed_by_name ? [`Closed by: ${session.closed_by_name}`] : []),
     ],
+  };
+}
+
+export function reorderListReceiptModel(
+  groups: ReadonlyArray<ReorderSupplierGroup>,
+  shop?: ShopReceiptInfo | null,
+  labels?: Record<string, string>,
+): ReceiptModel {
+  const shopName = shop?.name || "Repair Shop";
+  const shopAddress = [shop?.address_line1, shop?.city, shop?.pincode].filter(Boolean).join(", ");
+  const dateStr = new Date().toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
+
+  const lines: ReceiptLine[] = [];
+  let totalItems = 0;
+
+  groups.forEach((group, gIdx) => {
+    if (gIdx > 0) {
+      lines.push({ separator: true, left: "" });
+    }
+    const supplierTitle = group.supplierName || labels?.noSupplier || "No supplier";
+    lines.push({
+      left: supplierTitle,
+      right: group.supplierPhone || undefined,
+      bold: true,
+    });
+    for (const item of group.items) {
+      totalItems += 1;
+      lines.push({
+        left: item.name,
+        right: formatQuantity(item.suggested_order_qty, item.unit),
+      });
+      lines.push({
+        left: `  Stock: ${formatQuantity(item.qty_on_hand, item.unit)} / Min: ${formatQuantity(item.reorder_level, item.unit)}`,
+      });
+    }
+  });
+
+  return {
+    title: labels?.reorderList || "LOW STOCK REORDER LIST",
+    header: {
+      shopName,
+      shopPhone: shop?.phone,
+      shopAddress: shopAddress || undefined,
+      shopGstin: shop?.gstin || undefined,
+      date: dateStr,
+      documentNumber: `REORDER (${totalItems})`,
+    },
+    lines,
+    footer: [`Total items to reorder: ${totalItems}`],
   };
 }

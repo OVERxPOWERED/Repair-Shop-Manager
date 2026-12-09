@@ -56,6 +56,7 @@ import { JobShareSheet } from "@/features/jobs/components/JobShareSheet";
 import { CheckImeiSheet } from "@/features/devices/CheckImeiSheet";
 import { RepairDetailsSection } from "@/features/jobs/components/RepairDetailsSection";
 import { LineItemSheet } from "@/features/jobs/components/LineItemSheet";
+import { AddStockPartSheet } from "@/features/jobs/components/AddStockPartSheet";
 import { PaymentSheet } from "@/features/billing/PaymentSheet";
 import { UpiQrModal } from "@/features/billing/UpiQrModal";
 import { useCurrentShopDetails, type JobLineItem, type PaymentMode } from "@/features/billing/api";
@@ -147,6 +148,7 @@ function JobDetailContent() {
 
   // Billing Sheet States
   const [isLineItemSheetOpen, setIsLineItemSheetOpen] = useState(false);
+  const [isAddStockPartSheetOpen, setIsAddStockPartSheetOpen] = useState(false);
   const [lineItemToEdit, setLineItemToEdit] = useState<JobLineItem | null>(null);
   const [isPaymentSheetOpen, setIsPaymentSheetOpen] = useState(false);
   const [paymentDefaultMode, setPaymentDefaultMode] = useState<PaymentMode>("cash");
@@ -741,6 +743,7 @@ function JobDetailContent() {
           job={job}
           canEdit={canEdit}
           onOpenAddLineItem={handleOpenAddLineItem}
+          onOpenAddStockPart={() => setIsAddStockPartSheetOpen(true)}
           onEditLineItem={handleEditLineItem}
           onOpenPayment={() => handleOpenPayment("cash", false)}
           onOpenUpiQr={() => setIsUpiQrOpen(true)}
@@ -1023,6 +1026,12 @@ function JobDetailContent() {
         open={isLineItemSheetOpen}
         onOpenChange={setIsLineItemSheetOpen}
         itemToEdit={lineItemToEdit}
+      />
+
+      <AddStockPartSheet
+        jobId={job.id}
+        open={isAddStockPartSheetOpen}
+        onOpenChange={setIsAddStockPartSheetOpen}
       />
 
       <PaymentSheet

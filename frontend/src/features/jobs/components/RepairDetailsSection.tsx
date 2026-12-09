@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Plus, MoreVertical, Trash2, Edit2, QrCode, CreditCard, AlertCircle } from "lucide-react";
+import { Plus, MoreVertical, Trash2, Edit2, QrCode, CreditCard, Package, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +19,7 @@ export interface RepairDetailsSectionProps {
   job: Job;
   canEdit: boolean;
   onOpenAddLineItem: () => void;
+  onOpenAddStockPart: () => void;
   onEditLineItem: (item: JobLineItem) => void;
   onOpenPayment: () => void;
   onOpenUpiQr: () => void;
@@ -29,6 +30,7 @@ export function RepairDetailsSection({
   job,
   canEdit,
   onOpenAddLineItem,
+  onOpenAddStockPart,
   onEditLineItem,
   onOpenPayment,
   onOpenUpiQr,
@@ -37,6 +39,7 @@ export function RepairDetailsSection({
   const t = useTranslations("billing");
   const canSeeCost = usePermission("money.see_cost_profit");
   const canRecordPayment = usePermission("payments.record");
+  const canViewInventory = usePermission("inventory.view");
 
   const { data: lineItems = [], isLoading } = useJobLineItems(job.id);
   const deleteMutation = useDeleteLineItem(job.id);
@@ -50,6 +53,10 @@ export function RepairDetailsSection({
   const displayTotal = totalPaise > 0 ? totalPaise : job.estimate_paise;
   const paidPaise = job.paid_paise ?? 0;
   const balancePaise = job.balance_paise ?? Math.max(0, displayTotal - paidPaise);
+  const costPaise = job.cost_paise ?? 0;
+  const marginPaise = totalPaise - costPaise;
+  const hasNegativeStock =
+    Boolean(job.negative_stock_warning) || lineItems.some((li) => Boolean(li.negative_stock_warning));
 
   const handleDelete = async (item: JobLineItem) => {
     setActiveMenuId(null);
@@ -68,31 +75,61 @@ export function RepairDetailsSection({
   return (
     <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-3xl p-5 shadow-sm space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
-            {t("repairDetails.title")}
-          </h3>
-          <p className="text-xs text-neutral-500 font-medium">
-            {t("repairDetails.subtitle")}
-          </p>
+      <div className="space-y-2.5">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+              {t("repairDetails.title")}
+            </h3>
+            <p className="text-xs text-neutral-500 font-medium">
+              {t("repairDetails.subtitle")}
+            </p>
+          </div>
+
+          {!canModifyItems && isLockedOrInvoiced ? (
+            <Badge variant="outline" className="text-[10px] text-amber-600 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 shrink-0">
+              {t("lineItems.jobLocked")}
+            </Badge>
+          ) : null}
         </div>
 
-        {canModifyItems ? (
-          <Button
-            size="sm"
-            onClick={onOpenAddLineItem}
-            className="h-9 rounded-xl gap-1.5 font-semibold text-xs bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            {t("lineItems.addButton")}
-          </Button>
-        ) : isLockedOrInvoiced ? (
-          <Badge variant="outline" className="text-[10px] text-amber-600 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800">
-            {t("lineItems.jobLocked")}
-          </Badge>
-        ) : null}
+        {canModifyItems && (
+          <div className="flex items-center gap-2 flex-wrap">
+            {canViewInventory && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={onOpenAddStockPart}
+                className="h-9 rounded-xl gap-1.5 font-semibold text-xs bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100"
+              >
+                <Package className="w-3.5 h-3.5" />
+                {t("lineItems.addFromStockButton")}
+              </Button>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              variant={canViewInventory ? "outline" : "default"}
+              onClick={onOpenAddLineItem}
+              className={`h-9 rounded-xl gap-1.5 font-semibold text-xs ${
+                canViewInventory
+                  ? ""
+                  : "bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100"
+              }`}
+            >
+              <Plus className="w-3.5 h-3.5" />
+              {t("lineItems.addButton")}
+            </Button>
+          </div>
+        )}
       </div>
+
+      {hasNegativeStock && (
+        <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-start gap-2 text-xs text-amber-900 dark:text-amber-200">
+          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <span>{t("lineItems.negativeStockBanner")}</span>
+        </div>
+      )}
 
       {/* Line Items List */}
       <div className="divide-y divide-neutral-100 dark:divide-neutral-800/80">
@@ -113,10 +150,31 @@ export function RepairDetailsSection({
               className="py-3 flex items-start justify-between gap-3 text-sm relative group"
             >
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5 mb-0.5">
+                <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
                   <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
                     {t(`lineItems.kinds.${item.kind}`)}
                   </span>
+                  {item.item_id && item.stock_status && (
+                    <Badge
+                      variant="outline"
+                      className={`text-[10px] font-bold px-1.5 py-0 ${
+                        item.stock_status === "used"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800"
+                          : "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800"
+                      }`}
+                    >
+                      {t(`lineItems.stockStatus.${item.stock_status}`)}
+                    </Badge>
+                  )}
+                  {item.negative_stock_warning && (
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] font-bold px-1.5 py-0 bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800 gap-0.5"
+                    >
+                      <AlertTriangle className="w-2.5 h-2.5" />
+                      {t("lineItems.negativeStockBadge")}
+                    </Badge>
+                  )}
                   <span className="font-semibold text-neutral-900 dark:text-neutral-100 truncate">
                     {item.description}
                   </span>
@@ -217,6 +275,29 @@ export function RepairDetailsSection({
             {formatPaise(balancePaise)}
           </span>
         </div>
+
+        {canSeeCost && job.cost_paise !== undefined && (lineItems.length > 0 || costPaise > 0) && (
+          <div className="pt-2 border-t border-neutral-200/80 dark:border-neutral-700 grid grid-cols-2 gap-2 text-xs">
+            <div className="flex flex-col">
+              <span className="text-neutral-500">{t("repairDetails.partsCost")}</span>
+              <span className="font-bold text-neutral-800 dark:text-neutral-200 tabular-nums">
+                {formatPaise(costPaise)}
+              </span>
+            </div>
+            <div className="flex flex-col text-right">
+              <span className="text-neutral-500">{t("repairDetails.margin")}</span>
+              <span
+                className={`font-bold tabular-nums ${
+                  marginPaise >= 0
+                    ? "text-emerald-700 dark:text-emerald-400"
+                    : "text-rose-600 dark:text-rose-400"
+                }`}
+              >
+                {formatPaise(marginPaise)}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Payment & UPI Quick Actions */}

@@ -8,10 +8,19 @@ export type JobLineItem = {
   id: string;
   kind: JobLineItemKind;
   description: string;
+  item_id: string | null;
+  item_name?: string | null;
+  item_unit?: string | null;
+  item_qty_on_hand?: string | null;
   quantity: string | number;
+  stock_deducted_qty?: string;
+  stock_status?: "reserved" | "used" | null;
+  negative_stock_warning?: boolean;
   unit_price_paise: number;
   unit_cost_paise?: number;
   discount_paise: number;
+  tax_rate_bp?: number;
+  hsn_sac?: string;
   line_total_paise: number;
   version: number;
   created_at: string;
@@ -19,12 +28,15 @@ export type JobLineItem = {
 };
 
 export type JobLineItemInput = {
-  kind: JobLineItemKind;
-  description: string;
+  kind?: JobLineItemKind;
+  description?: string;
+  item_id?: string | null;
   quantity?: number | string;
-  unit_price_paise: number;
+  unit_price_paise?: number;
   unit_cost_paise?: number;
   discount_paise?: number;
+  tax_rate_bp?: number;
+  hsn_sac?: string;
 };
 
 export type PaymentMode = "cash" | "upi" | "card" | "bank";
@@ -73,6 +85,10 @@ export function useCreateLineItem(jobId: string) {
       queryClient.invalidateQueries({ queryKey: ["jobs", jobId, "line-items"] });
       queryClient.invalidateQueries({ queryKey: ["jobs", jobId] });
       queryClient.invalidateQueries({ queryKey: ["jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["items"] });
+      queryClient.invalidateQueries({ queryKey: ["item"] });
+      queryClient.invalidateQueries({ queryKey: ["item-movements"] });
+      queryClient.invalidateQueries({ queryKey: ["low-stock"] });
     },
   });
 }
@@ -98,6 +114,10 @@ export function useUpdateLineItem(jobId: string) {
       queryClient.invalidateQueries({ queryKey: ["jobs", jobId, "line-items"] });
       queryClient.invalidateQueries({ queryKey: ["jobs", jobId] });
       queryClient.invalidateQueries({ queryKey: ["jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["items"] });
+      queryClient.invalidateQueries({ queryKey: ["item"] });
+      queryClient.invalidateQueries({ queryKey: ["item-movements"] });
+      queryClient.invalidateQueries({ queryKey: ["low-stock"] });
     },
   });
 }
@@ -113,6 +133,10 @@ export function useDeleteLineItem(jobId: string) {
       queryClient.invalidateQueries({ queryKey: ["jobs", jobId, "line-items"] });
       queryClient.invalidateQueries({ queryKey: ["jobs", jobId] });
       queryClient.invalidateQueries({ queryKey: ["jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["items"] });
+      queryClient.invalidateQueries({ queryKey: ["item"] });
+      queryClient.invalidateQueries({ queryKey: ["item-movements"] });
+      queryClient.invalidateQueries({ queryKey: ["low-stock"] });
     },
   });
 }

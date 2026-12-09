@@ -16,6 +16,7 @@ import {
   MapPin,
   Vault,
   BookOpen,
+  AlertTriangle,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAuthStore, usePermission } from "@/lib/auth/store";
@@ -23,6 +24,7 @@ import { todayIst } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { useDashboardSummary, useJobs } from "@/features/jobs/api";
 import { useCurrentRegister, useDues } from "@/features/khata/api";
+import { useLowStockItems } from "@/features/inventory/api";
 import { OpenDrawerSheet } from "@/features/khata/OpenDrawerSheet";
 import { usePendingJoinRequests } from "@/features/staff/api";
 import { JobCard } from "@/features/jobs/components/JobCard";
@@ -38,6 +40,7 @@ export default function HomePage() {
   const canManageStaff = usePermission("staff.manage");
   const canCloseRegister = usePermission("register.close");
   const canViewPayments = usePermission("payments.view");
+  const canViewInventory = usePermission("inventory.view");
   const { data: pendingStaffRequests = [] } = usePendingJoinRequests();
   const [stolenCheckOpen, setStolenCheckOpen] = React.useState(false);
   const [openDrawerSheetOpen, setOpenDrawerSheetOpen] = React.useState(false);
@@ -53,6 +56,8 @@ export default function HomePage() {
     enabled: canViewPayments,
   });
   const totalDuePaise = duesSummary?.meta?.total_paise ?? 0;
+
+  const { data: lowStockItems = [], refetch: refetchLowStock } = useLowStockItems(canViewInventory);
 
   const today = todayIst();
   const {
@@ -84,6 +89,7 @@ export default function HomePage() {
       refetchVisitsToday(),
       ...(canCloseRegister ? [refetchRegister()] : []),
       ...(canViewPayments ? [refetchDues()] : []),
+      ...(canViewInventory ? [refetchLowStock()] : []),
     ]);
   };
 
@@ -315,6 +321,29 @@ export default function HomePage() {
             </div>
           </div>
           <ChevronRight className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+        </Link>
+      )}
+
+      {/* Low Stock (N) compact card (gated to inventory.view, hidden when N = 0) */}
+      {canViewInventory && lowStockItems.length > 0 && (
+        <Link
+          href="/inventory/low-stock/"
+          className="flex items-center justify-between px-4 py-3 rounded-2xl bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/60 text-amber-950 dark:text-amber-100 hover:bg-amber-100/70 dark:hover:bg-amber-950/40 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs font-bold">
+                {t("lowStockTitle", { count: lowStockItems.length })}
+              </p>
+              <p className="text-[11px] text-amber-800/80 dark:text-amber-300/80">
+                {t("lowStockSubtitle")}
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
         </Link>
       )}
 

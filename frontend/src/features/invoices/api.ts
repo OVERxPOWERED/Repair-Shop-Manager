@@ -173,7 +173,12 @@ export function useIssueInvoice(invoiceId: string) {
       if (issued.job_id) {
         queryClient.invalidateQueries({ queryKey: ["invoices", "by-job", issued.job_id] });
         queryClient.invalidateQueries({ queryKey: ["jobs", issued.job_id] });
+        queryClient.invalidateQueries({ queryKey: ["jobs", issued.job_id, "line-items"] });
       }
+      queryClient.invalidateQueries({ queryKey: ["items"] });
+      queryClient.invalidateQueries({ queryKey: ["item"] });
+      queryClient.invalidateQueries({ queryKey: ["item-movements"] });
+      queryClient.invalidateQueries({ queryKey: ["low-stock"] });
     },
   });
 }

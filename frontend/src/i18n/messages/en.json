@@ -297,7 +297,9 @@
     "viewReports": "View Reports",
     "joinRequestsHint": "Review applicants and assign roles in Staff & Team.",
     "todaysVisits": "Today's visits",
-    "todaysVisitsWithCount": "Today's visits ({count})"
+    "todaysVisitsWithCount": "Today's visits ({count})",
+    "lowStockTitle": "Low stock ({count})",
+    "lowStockSubtitle": "Parts at or below reorder level"
   },
   "more": {
     "title": "More",
@@ -1543,10 +1545,27 @@
       "subtotal": "Items Total",
       "estimatedTotal": "Estimated Amount",
       "amountPaid": "Total Paid",
-      "balanceDue": "Balance Due"
+      "balanceDue": "Balance Due",
+      "partsCost": "Parts & job cost",
+      "margin": "Margin"
     },
     "lineItems": {
       "addButton": "Add Item",
+      "addFromStockButton": "Add part from stock",
+      "addFromStockTitle": "Add part from stock",
+      "addPartSubmit": "Add part",
+      "availablePrefix": "Avail",
+      "changePart": "Change",
+      "selectStockPartError": "Select a part from stock",
+      "linkedStockItem": "Stock part: {name}",
+      "stockStatus": {
+        "reserved": "Reserved",
+        "used": "Used"
+      },
+      "negativeStockBadge": "Negative stock",
+      "negativeStockHint": "Available stock is {available}. Using more will make stock negative.",
+      "negativeStockToast": "{name} stock is now {qty} (negative)",
+      "negativeStockBanner": "One or more stock parts on this job are now in negative stock.",
       "addTitle": "Add Line Item",
       "editTitle": "Edit Line Item",
       "typeLabel": "Item Type",
@@ -2330,6 +2349,25 @@
     "noPaymentsBody": "Payments made to this supplier will appear here.",
     "stockPurchaseLabel": "Stock purchase",
     "itemsCount": "item(s)",
-    "paidLabel": "Paid"
+    "paidLabel": "Paid",
+    "reservedStock": "Reserved",
+    "availableStock": "Available",
+    "viewJobLink": "Open job",
+    "lowStockPageTitle": "Low Stock Reorder List",
+    "lowStockPageSubtitle": "Parts at or below reorder level, grouped by supplier",
+    "printReorderBtn": "Print",
+    "reorderReceiptTitle": "LOW STOCK REORDER LIST",
+    "lowStockEmptyTitle": "All parts well stocked",
+    "lowStockEmptyBody": "No active parts are at or below their reorder level.",
+    "noSupplierGroup": "No supplier / Cash market",
+    "lowStockGroupCount": "{count} part(s)",
+    "negativeBadge": "Negative",
+    "stockVsReorder": "Stock: {onHand} · Reorder at: {reorder}",
+    "suggestedOrderLabel": "Order qty",
+    "whatsAppReorderBtn": "WhatsApp",
+    "shareReorderList": "Share reorder list",
+    "reorderShareTitle": "Reorder list — {supplier}",
+    "reorderCopied": "Reorder list copied to clipboard.",
+    "reorderShareFailed": "Failed to share reorder list."
   }
 }

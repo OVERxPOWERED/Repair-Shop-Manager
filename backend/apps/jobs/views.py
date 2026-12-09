@@ -34,16 +34,17 @@ from apps.jobs.serializers import (
     JobUpdateSerializer,
 )
 from apps.jobs.services import (
+    add_job_line_item,
     add_job_photo,
     assign_job,
-    can_edit_job,
     change_status,
     create_job,
+    delete_job_line_item,
     delete_job_photo,
-    recalculate_job_totals,
     reopen_job,
     reveal_lock,
     update_job,
+    update_job_line_item,
 )
 from apps.jobs.state_machine import GROUPS, allowed_next
 from apps.tenancy.permissions import IsShopMember
@@ -188,7 +189,7 @@ class JobViewSet(ShopScopedViewSet):
 
         return qs.select_related(
             "customer", "device", "device__brand", "assigned_to", "assigned_to__user"
-        ).prefetch_related("accessories", "device__identifiers")
+        ).prefetch_related("accessories", "device__identifiers", "line_items__item")
 
     @idempotent()
     def create(self, request, *args, **kwargs):
@@ -391,32 +392,21 @@ class JobViewSet(ShopScopedViewSet):
     def line_items(self, request, pk=None):
         job = self.get_object()
         if request.method.lower() == "get":
-            items = job.line_items.filter(deleted_at__isnull=True).order_by("position", "created_at")
+            items = (
+                job.line_items.filter(deleted_at__isnull=True)
+                .select_related("item", "job")
+                .order_by("position", "created_at")
+            )
             return Response(JobLineItemSerializer(items, many=True, context={"request": request}).data)
-
-        # POST: add line item
-        if not can_edit_job(request.membership, job):
-            raise DomainError("You do not have permission to edit this job.", code="permission.denied", status=403)
-        if job.is_locked:
-            raise ConflictError("Cannot modify line items on a locked job.", code="job.locked")
-        if hasattr(job, "invoices") and job.invoices.filter(status="issued", deleted_at__isnull=True).exists():
-            raise ConflictError("Cannot modify line items on an invoiced job.", code="job.invoiced")
 
         serializer = JobLineItemSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
-        line_item = serializer.save(shop=request.shop, job=job)
-        recalculate_job_totals(job)
-        record_audit(
-            action="job.line_items_changed",
-            entity=job,
+        line_item = add_job_line_item(
+            job=job,
             actor=request.user,
-            shop=request.shop,
+            membership=request.membership,
+            data=serializer.validated_data,
             request=request,
-            after={
-                "added_item_id": str(line_item.id),
-                "total_paise": job.total_paise,
-                "cost_paise": job.cost_paise,
-            },
         )
         data = JobLineItemSerializer(line_item, context={"request": request}).data
         return Response(data, status=status.HTTP_201_CREATED)
@@ -424,12 +414,6 @@ class JobViewSet(ShopScopedViewSet):
     @action(detail=True, methods=["patch", "delete"], url_path=r"line-items/(?P<item_id>[0-9a-fA-F-]+)")
     def line_item_detail(self, request, pk=None, item_id=None):
         job = self.get_object()
-        if not can_edit_job(request.membership, job):
-            raise DomainError("You do not have permission to edit this job.", code="permission.denied", status=403)
-        if job.is_locked:
-            raise ConflictError("Cannot modify line items on a locked job.", code="job.locked")
-        if hasattr(job, "invoices") and job.invoices.filter(status="issued", deleted_at__isnull=True).exists():
-            raise ConflictError("Cannot modify line items on an invoiced job.", code="job.invoiced")
 
         try:
             item = job.line_items.get(id=item_id, deleted_at__isnull=True)
@@ -437,45 +421,37 @@ class JobViewSet(ShopScopedViewSet):
             raise NotFoundError("Line item not found.", code="line_item.not_found") from None
 
         if request.method.lower() == "delete":
-            item.soft_delete()
-            recalculate_job_totals(job)
-            record_audit(
-                action="job.line_items_changed",
-                entity=job,
+            delete_job_line_item(
+                job=job,
+                item=item,
                 actor=request.user,
-                shop=request.shop,
+                membership=request.membership,
                 request=request,
-                after={
-                    "deleted_item_id": str(item.id),
-                    "total_paise": job.total_paise,
-                    "cost_paise": job.cost_paise,
-                },
             )
             return Response(status=status.HTTP_204_NO_CONTENT)
 
-        # PATCH
         if_match = request.headers.get("if-match") or request.META.get("HTTP_IF_MATCH")
-        if if_match and int(if_match) != item.version:
-            raise ConflictError(
-                "Record version changed concurrently; reload and try again.",
-                code="concurrency.version_mismatch",
-            )
+        ver = None
+        if if_match is not None:
+            try:
+                ver = int(if_match)
+            except (ValueError, TypeError):
+                raise DomainError(
+                    "If-Match must be an integer version.",
+                    code="concurrency.if_match_invalid",
+                    status=400,
+                ) from None
 
         serializer = JobLineItemSerializer(item, data=request.data, partial=True, context={"request": request})
         serializer.is_valid(raise_exception=True)
-        updated_item = serializer.save(version=item.version + 1)
-        recalculate_job_totals(job)
-        record_audit(
-            action="job.line_items_changed",
-            entity=job,
+        updated_item = update_job_line_item(
+            job=job,
+            item=item,
             actor=request.user,
-            shop=request.shop,
+            membership=request.membership,
+            data=serializer.validated_data,
+            expected_version=ver,
             request=request,
-            after={
-                "updated_item_id": str(updated_item.id),
-                "total_paise": job.total_paise,
-                "cost_paise": job.cost_paise,
-            },
         )
         return Response(JobLineItemSerializer(updated_item, context={"request": request}).data)
 

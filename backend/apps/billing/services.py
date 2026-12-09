@@ -266,6 +266,11 @@ def issue_invoice(*, invoice: Invoice, actor, request=None) -> Invoice:
         locked_invoice.issued_at = timezone.now()
         locked_invoice.save()
 
+        if locked_invoice.job_id and locked_invoice.kind != Invoice.Kind.CREDIT_NOTE:
+            from apps.inventory.job_stock import sync_job_stock
+
+            sync_job_stock(locked_invoice.job, actor=actor)
+
         record_audit(
             action="invoice.issued",
             entity=locked_invoice,

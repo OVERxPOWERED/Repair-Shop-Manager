@@ -3,7 +3,7 @@
 from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import BigIntegerField, F, OuterRef, Subquery, Sum, Value, Window
+from django.db.models import BigIntegerField, DecimalField, F, OuterRef, Subquery, Sum, Value, Window
 from django.db.models.functions import Coalesce
 
 from apps.audit.services import record_audit, snapshot
@@ -47,6 +47,82 @@ SUPPLIER_AUDIT_FIELDS = ("name", "phone", "address", "gstin", "notes")
 def compute_line_total_paise(quantity: Decimal, unit_cost_paise: int) -> int:
     """Compute line total = round(quantity * unit_cost_paise) using Decimal ROUND_HALF_UP."""
     return mul_qty(int(unit_cost_paise), Decimal(str(quantity)))
+
+
+def annotate_item_reserved(qs, shop):
+    """
+    Annotate Item queryset with `reserved_qty` =
+    SUM(quantity - stock_deducted_qty) across non-deleted stock part lines on open jobs.
+    """
+    from apps.jobs.models import JobLineItem
+    from apps.jobs.state_machine import TERMINAL
+
+    dec_field = DecimalField(max_digits=10, decimal_places=3)
+    zero_dec = Value(Decimal("0.000"), output_field=dec_field)
+    reserved_sub = (
+        JobLineItem.objects.filter(
+            shop=shop,
+            item=OuterRef("pk"),
+            kind=JobLineItem.Kind.PART,
+            deleted_at__isnull=True,
+            job__deleted_at__isnull=True,
+            quantity__gt=F("stock_deducted_qty"),
+        )
+        .exclude(job__status__in=TERMINAL)
+        .values("item")
+        .annotate(total=Sum(F("quantity") - F("stock_deducted_qty"), output_field=dec_field))
+        .values("total")
+    )
+    return qs.annotate(reserved_qty=Coalesce(Subquery(reserved_sub), zero_dec))
+
+
+def item_reserved_qty(item: Item) -> Decimal:
+    """Authoritative reserved quantity for a single Item."""
+    from apps.jobs.models import JobLineItem
+    from apps.jobs.state_machine import TERMINAL
+
+    dec_field = DecimalField(max_digits=10, decimal_places=3)
+    total = (
+        JobLineItem.objects.filter(
+            shop=item.shop,
+            item=item,
+            kind=JobLineItem.Kind.PART,
+            deleted_at__isnull=True,
+            job__deleted_at__isnull=True,
+            quantity__gt=F("stock_deducted_qty"),
+        )
+        .exclude(job__status__in=TERMINAL)
+        .aggregate(total=Sum(F("quantity") - F("stock_deducted_qty"), output_field=dec_field))["total"]
+    )
+    return total if total is not None else Decimal("0.000")
+
+
+def low_stock_items_queryset(shop):
+    """
+    Active items with reorder_level > 0 and qty_on_hand <= reorder_level,
+    annotated with reserved_qty and last_supplier_* from the latest `in` movement.
+    """
+    latest_in = StockMovement.objects.filter(
+        shop=shop,
+        item=OuterRef("pk"),
+        kind=StockMovement.Kind.IN,
+    ).order_by("-moved_at", "-id")
+
+    qs = (
+        Item.objects.filter(
+            shop=shop,
+            is_active=True,
+            reorder_level__gt=0,
+            qty_on_hand__lte=F("reorder_level"),
+        )
+        .select_related("category")
+        .annotate(
+            last_supplier_id=Subquery(latest_in.values("supplier_id")[:1]),
+            last_supplier_name=Subquery(latest_in.values("supplier__name")[:1]),
+            last_supplier_phone=Subquery(latest_in.values("supplier__phone")[:1]),
+        )
+    )
+    return annotate_item_reserved(qs, shop).order_by(F("last_supplier_name").asc(nulls_last=True), "name")
 
 
 def annotate_supplier_balances(qs, shop):

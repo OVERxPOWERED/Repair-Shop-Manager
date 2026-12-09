@@ -82,6 +82,12 @@ export type Job = {
   cost_paise?: number;
   paid_paise?: number;
   balance_paise?: number;
+  negative_stock_warning?: boolean;
+  negative_stock_items?: Array<{
+    item_id: string;
+    item_name: string;
+    qty_on_hand: string;
+  }>;
   tracking_token?: string;
   tracking_url?: string;
   expected_date: string | null;
@@ -337,6 +343,11 @@ export function useChangeJobStatus() {
       qc.invalidateQueries({ queryKey: ["customers"] });
       qc.invalidateQueries({ queryKey: ["customer"] });
       qc.invalidateQueries({ queryKey: ["customer-ledger"] });
+      qc.invalidateQueries({ queryKey: ["jobs", updatedJob.id, "line-items"] });
+      qc.invalidateQueries({ queryKey: ["items"] });
+      qc.invalidateQueries({ queryKey: ["item"] });
+      qc.invalidateQueries({ queryKey: ["item-movements"] });
+      qc.invalidateQueries({ queryKey: ["low-stock"] });
     },
   });
 }
@@ -360,6 +371,11 @@ export function useReopenJob() {
       qc.invalidateQueries({ queryKey: ["customers"] });
       qc.invalidateQueries({ queryKey: ["customer"] });
       qc.invalidateQueries({ queryKey: ["customer-ledger"] });
+      qc.invalidateQueries({ queryKey: ["jobs", updatedJob.id, "line-items"] });
+      qc.invalidateQueries({ queryKey: ["items"] });
+      qc.invalidateQueries({ queryKey: ["item"] });
+      qc.invalidateQueries({ queryKey: ["item-movements"] });
+      qc.invalidateQueries({ queryKey: ["low-stock"] });
     },
   });
 }

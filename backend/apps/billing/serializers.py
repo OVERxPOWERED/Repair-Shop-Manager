@@ -9,6 +9,7 @@ from rest_framework import serializers
 from apps.billing.models import Invoice, InvoiceLine, Payment, PaymentMode
 from apps.core.money import mul_qty
 from apps.core.validators import validate_gstin, validate_state_code
+from apps.inventory.job_stock import job_negative_stock_items
 
 # ---------------------------------------------------------------------------
 # Payment Serializers
@@ -125,6 +126,7 @@ class InvoiceLineInputSerializer(serializers.Serializer):
 class InvoiceSerializer(serializers.ModelSerializer):
     lines = InvoiceLineSerializer(many=True, read_only=True)
     balance_paise = serializers.IntegerField(read_only=True)
+    negative_stock_warning = serializers.SerializerMethodField()
 
     class Meta:
         model = Invoice
@@ -151,6 +153,7 @@ class InvoiceSerializer(serializers.ModelSerializer):
             "total_paise",
             "amount_paid_paise",
             "balance_paise",
+            "negative_stock_warning",
             "shop_snapshot",
             "customer_snapshot",
             "pdf_key",
@@ -186,6 +189,7 @@ class InvoiceSerializer(serializers.ModelSerializer):
             "total_paise",
             "amount_paid_paise",
             "balance_paise",
+            "negative_stock_warning",
             "shop_snapshot",
             "customer_snapshot",
             "pdf_key",
@@ -198,6 +202,13 @@ class InvoiceSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
+
+    def get_negative_stock_warning(self, obj) -> bool:
+        if not obj.job_id or obj.kind == Invoice.Kind.CREDIT_NOTE:
+            return False
+        if hasattr(obj, "annotated_negative_stock_warning"):
+            return bool(obj.annotated_negative_stock_warning)
+        return bool(job_negative_stock_items(obj.job))
 
 
 class InvoiceDraftUpdateSerializer(serializers.Serializer):

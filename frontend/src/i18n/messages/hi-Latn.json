@@ -297,7 +297,9 @@
     "viewReports": "Reports dekhein",
     "joinRequestsHint": "Applicants dekhein aur Staff & Team mein role dein.",
     "todaysVisits": "Aaj ki visits",
-    "todaysVisitsWithCount": "Aaj ki visits ({count})"
+    "todaysVisitsWithCount": "Aaj ki visits ({count})",
+    "lowStockTitle": "Low stock ({count})",
+    "lowStockSubtitle": "Reorder level par ya usse kam parts"
   },
   "more": {
     "title": "More",
@@ -1543,10 +1545,27 @@
       "subtotal": "Items Total",
       "estimatedTotal": "Estimated Amount",
       "amountPaid": "Total Paid",
-      "balanceDue": "Baaki Amount"
+      "balanceDue": "Baaki Amount",
+      "partsCost": "Parts aur job cost",
+      "margin": "Margin"
     },
     "lineItems": {
       "addButton": "Item jodein",
+      "addFromStockButton": "Stock se part jodein",
+      "addFromStockTitle": "Stock se part jodein",
+      "addPartSubmit": "Part jodein",
+      "availablePrefix": "Avail",
+      "changePart": "Badlein",
+      "selectStockPartError": "Stock se ek part chunein",
+      "linkedStockItem": "Stock part: {name}",
+      "stockStatus": {
+        "reserved": "Reserved",
+        "used": "Used"
+      },
+      "negativeStockBadge": "Negative stock",
+      "negativeStockHint": "Available stock {available} hai. Zyada use karne par stock negative ho jayega.",
+      "negativeStockToast": "{name} ka stock ab {qty} hai (negative)",
+      "negativeStockBanner": "Is job ke ek ya zyada stock parts ab negative stock mein hain.",
       "addTitle": "Naya item jodein",
       "editTitle": "Item edit karein",
       "typeLabel": "Item Type",
@@ -2330,6 +2349,25 @@
     "noPaymentsBody": "Is supplier ko kiye gaye payments yahan dikhenge.",
     "stockPurchaseLabel": "Stock purchase",
     "itemsCount": "item(s)",
-    "paidLabel": "Paid"
+    "paidLabel": "Paid",
+    "reservedStock": "Reserved",
+    "availableStock": "Available",
+    "viewJobLink": "Job kholein",
+    "lowStockPageTitle": "Low Stock Reorder List",
+    "lowStockPageSubtitle": "Supplier ke hisaab se reorder level ke neeche wale parts",
+    "printReorderBtn": "Print",
+    "reorderReceiptTitle": "LOW STOCK REORDER LIST",
+    "lowStockEmptyTitle": "Sabhi parts stock mein hain",
+    "lowStockEmptyBody": "Koi bhi active part reorder level se kam nahi hai.",
+    "noSupplierGroup": "Koi supplier nahi / Cash market",
+    "lowStockGroupCount": "{count} part(s)",
+    "negativeBadge": "Negative",
+    "stockVsReorder": "Stock: {onHand} · Reorder: {reorder}",
+    "suggestedOrderLabel": "Order qty",
+    "whatsAppReorderBtn": "WhatsApp",
+    "shareReorderList": "Reorder list share karein",
+    "reorderShareTitle": "Reorder list — {supplier}",
+    "reorderCopied": "Reorder list clipboard par copy ho gayi.",
+    "reorderShareFailed": "Reorder list share karne mein fail hua."
   }
 }

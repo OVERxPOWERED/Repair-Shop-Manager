@@ -297,7 +297,9 @@
     "viewReports": "रिपोर्ट देखें",
     "joinRequestsHint": "आवेदकों को देखें और स्टाफ व टीम में रोल दें।",
     "todaysVisits": "आज की विज़िट्स",
-    "todaysVisitsWithCount": "आज की विज़िट्स ({count})"
+    "todaysVisitsWithCount": "आज की विज़िट्स ({count})",
+    "lowStockTitle": "कम स्टॉक ({count})",
+    "lowStockSubtitle": "रीऑर्डर स्तर पर या उससे कम पार्ट्स"
   },
   "more": {
     "title": "अधिक",
@@ -1543,10 +1545,27 @@
       "subtotal": "कुल आइटम्स",
       "estimatedTotal": "अनुमानित राशि",
       "amountPaid": "कुल प्राप्त",
-      "balanceDue": "बाकी राशि"
+      "balanceDue": "बाकी राशि",
+      "partsCost": "पार्ट्स व जॉब लागत",
+      "margin": "मार्जिन"
     },
     "lineItems": {
       "addButton": "आइटम जोड़ें",
+      "addFromStockButton": "स्टॉक से पार्ट जोड़ें",
+      "addFromStockTitle": "स्टॉक से पार्ट जोड़ें",
+      "addPartSubmit": "पार्ट जोड़ें",
+      "availablePrefix": "उपलब्ध",
+      "changePart": "बदलें",
+      "selectStockPartError": "स्टॉक से एक पार्ट चुनें",
+      "linkedStockItem": "स्टॉक पार्ट: {name}",
+      "stockStatus": {
+        "reserved": "रिज़र्व",
+        "used": "उपयोग किया गया"
+      },
+      "negativeStockBadge": "निगेटिव स्टॉक",
+      "negativeStockHint": "उपलब्ध स्टॉक {available} है। अधिक उपयोग करने पर स्टॉक निगेटिव हो जाएगा।",
+      "negativeStockToast": "{name} का स्टॉक अब {qty} है (निगेटिव)",
+      "negativeStockBanner": "इस जॉब के एक या अधिक स्टॉक पार्ट्स अब निगेटिव स्टॉक में हैं।",
       "addTitle": "नया आइटम जोड़ें",
       "editTitle": "आइटम संपादित करें",
       "typeLabel": "आइटम का प्रकार",
@@ -2330,6 +2349,25 @@
     "noPaymentsBody": "इस सप्लायर को किए गए भुगतान यहाँ दिखाई देंगे।",
     "stockPurchaseLabel": "स्टॉक खरीद",
     "itemsCount": "आइटम",
-    "paidLabel": "भुगतान"
+    "paidLabel": "भुगतान",
+    "reservedStock": "रिज़र्व",
+    "availableStock": "उपलब्ध",
+    "viewJobLink": "जॉब खोलें",
+    "lowStockPageTitle": "कम स्टॉक रीऑर्डर सूची",
+    "lowStockPageSubtitle": "सप्लायर के अनुसार कम स्टॉक वाले पार्ट्स",
+    "printReorderBtn": "प्रिंट",
+    "reorderReceiptTitle": "कम स्टॉक रीऑर्डर सूची",
+    "lowStockEmptyTitle": "सभी पार्ट्स पर्याप्त स्टॉक में हैं",
+    "lowStockEmptyBody": "कोई भी सक्रिय पार्ट रीऑर्डर स्तर से कम नहीं है।",
+    "noSupplierGroup": "कोई सप्लायर नहीं / कैश मार्केट",
+    "lowStockGroupCount": "{count} पार्ट",
+    "negativeBadge": "निगेटिव",
+    "stockVsReorder": "स्टॉक: {onHand} · रीऑर्डर: {reorder}",
+    "suggestedOrderLabel": "ऑर्डर मात्रा",
+    "whatsAppReorderBtn": "WhatsApp",
+    "shareReorderList": "रीऑर्डर सूची शेयर करें",
+    "reorderShareTitle": "रीऑर्डर सूची — {supplier}",
+    "reorderCopied": "रीऑर्डर सूची क्लिपबोर्ड पर कॉपी हो गई।",
+    "reorderShareFailed": "रीऑर्डर सूची शेयर करने में विफल।"
   }
 }

@@ -13,6 +13,7 @@
 - How work is done: `agy` (Gemini 4 Hydrogen high) implements from briefs in `.agents/tasks/`; Claude reviews, runs the checks and commits.
 
 ## Done (newest first)
+- 2026-12-09 `phase-3` (not merged): 3D parts on jobs: stock part lines are reserved while the job is open, deducted once on delivery or invoice issue (at the cost captured when added), kept in step with later edits, returned on cancel / returned unrepaired; negative stock allowed with a warning; low-stock list with per-supplier reorder text and Home card.
 - 2026-12-09 `phase-3` (not merged): 3C parts catalogue (seeded part categories, barcode lookup, cost visible only with `money.see_cost_profit`), suppliers with balance owed, stock in (purchase → stock movements + latest cost + `parts_purchase` expense for the amount paid), pay supplier, stock adjustments with reason. Review fix: paying more than a purchase total is refused.
 - 2026-12-09 `phase-3` (not merged): 3B udhaar / dues: balance derived from delivered jobs + manual entries (opening balance from the paper khata, adjustments) − customer-level payments; collect allocates oldest job first; Dues screen with WhatsApp reminder + UPI link, customer ledger + statement PDF, Home "To collect" tile.
 - 2026-12-09 `phase-3` (not merged): 3A expenses (categories, recurring, bill photo) and day-end cash close (drawer open/close, denomination counter, history, owner reopen). Review fixed: backdated expenses no longer hit today's drawer; recurring expenses never linked to a drawer and dated on their day of month.

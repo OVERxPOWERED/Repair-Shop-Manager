@@ -14,6 +14,7 @@ from apps.inventory.models import Item, ItemCategory, StockPurchase, Supplier
 from apps.inventory.serializers import (
     ItemCategorySerializer,
     ItemSerializer,
+    LowStockItemSerializer,
     StockAdjustSerializer,
     StockMovementSerializer,
     StockPurchaseCreateSerializer,
@@ -24,11 +25,13 @@ from apps.inventory.serializers import (
 from apps.inventory.services import (
     SUPPLIER_AUDIT_FIELDS,
     adjust_item_stock,
+    annotate_item_reserved,
     annotate_supplier_balances,
     create_item,
     create_stock_purchase,
     delete_or_deactivate_item,
     item_movements_with_running_qty,
+    low_stock_items_queryset,
     pay_supplier,
     update_item,
 )
@@ -231,8 +234,22 @@ class ItemViewSet(ShopScopedViewSet):
         "destroy": "inventory.edit",
         "movements": "inventory.view",
         "adjust": "stock.adjust",
+        "low_stock": "inventory.view",
     }
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        if getattr(self, "swagger_fake_view", False) or self._in_trash_mode():
+            return qs
+        return annotate_item_reserved(qs, self.request.shop)
+
+    @extend_schema(responses={200: LowStockItemSerializer(many=True)})
+    @action(detail=False, methods=["get"], url_path="low-stock")
+    def low_stock(self, request):
+        qs = low_stock_items_queryset(request.shop)
+        serializer = LowStockItemSerializer(qs, many=True, context={"request": request})
+        return Response(serializer.data)
 
     def perform_create(self, serializer):
         try:

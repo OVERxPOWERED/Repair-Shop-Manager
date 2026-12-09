@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { usePermission } from "@/lib/auth/store";
 import { formatPaise } from "@/lib/format/money";
+import { formatQuantity } from "@/features/inventory/utils";
 import {
   useCreateLineItem,
   useUpdateLineItem,
@@ -93,7 +94,7 @@ export function LineItemSheet({
 
     try {
       if (itemToEdit) {
-        await updateMutation.mutateAsync({
+        const updated = await updateMutation.mutateAsync({
           itemId: itemToEdit.id,
           version: itemToEdit.version,
           data: {
@@ -105,7 +106,16 @@ export function LineItemSheet({
             discount_paise: discountPaise,
           },
         });
-        toast.success(t("lineItems.updatedSuccess"));
+        if (updated.negative_stock_warning) {
+          toast.warning(
+            t("lineItems.negativeStockToast", {
+              name: updated.item_name || description.trim(),
+              qty: formatQuantity(updated.item_qty_on_hand ?? "0", updated.item_unit ?? undefined),
+            }),
+          );
+        } else {
+          toast.success(t("lineItems.updatedSuccess"));
+        }
       } else {
         await createMutation.mutateAsync({
           kind,
@@ -134,28 +144,34 @@ export function LineItemSheet({
         </SheetHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Kind selector pills */}
-          <div>
-            <Label className="text-xs text-neutral-500 font-medium mb-1.5 block">
-              {t("lineItems.typeLabel")}
-            </Label>
-            <div className="flex gap-2">
-              {(["part", "labour", "other"] as const).map((k) => (
-                <button
-                  type="button"
-                  key={k}
-                  onClick={() => setKind(k)}
-                  className={`flex-1 py-2 rounded-xl text-xs font-semibold border transition-all ${
-                    kind === k
-                      ? "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-neutral-900 dark:border-white shadow-sm"
-                      : "bg-neutral-50 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700"
-                  }`}
-                >
-                  {t(`lineItems.kinds.${k}`)}
-                </button>
-              ))}
+          {/* Kind selector pills (locked to part when linked to stock item) */}
+          {itemToEdit?.item_id ? (
+            <div className="px-3 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 font-medium">
+              {t("lineItems.linkedStockItem", { name: itemToEdit.item_name || itemToEdit.description })}
             </div>
-          </div>
+          ) : (
+            <div>
+              <Label className="text-xs text-neutral-500 font-medium mb-1.5 block">
+                {t("lineItems.typeLabel")}
+              </Label>
+              <div className="flex gap-2">
+                {(["part", "labour", "other"] as const).map((k) => (
+                  <button
+                    type="button"
+                    key={k}
+                    onClick={() => setKind(k)}
+                    className={`flex-1 py-2 rounded-xl text-xs font-semibold border transition-all ${
+                      kind === k
+                        ? "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-neutral-900 dark:border-white shadow-sm"
+                        : "bg-neutral-50 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700"
+                    }`}
+                  >
+                    {t(`lineItems.kinds.${k}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Description */}
           <div>

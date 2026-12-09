@@ -190,8 +190,15 @@ class JobLineItem(ShopScopedModel):
     job = models.ForeignKey(Job, on_delete=models.PROTECT, related_name="line_items")
     kind = models.CharField(max_length=10, choices=Kind.choices)
     description = models.CharField(max_length=200)
-    item_id = models.UUIDField(null=True, blank=True)  # becomes an FK to inventory.Item in 2.3
+    item = models.ForeignKey(
+        "inventory.Item",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="job_line_items",
+    )
     quantity = models.DecimalField(max_digits=10, decimal_places=3, default=Decimal("1"))
+    stock_deducted_qty = models.DecimalField(max_digits=10, decimal_places=3, default=Decimal("0.000"))
     unit_cost_paise = models.BigIntegerField(default=0)
     unit_price_paise = models.BigIntegerField(default=0)
     discount_paise = models.BigIntegerField(default=0)
@@ -203,6 +210,7 @@ class JobLineItem(ShopScopedModel):
         ordering = ["position", "created_at"]
         constraints = [
             models.CheckConstraint(condition=models.Q(quantity__gt=0), name="jli_qty_positive"),
+            models.CheckConstraint(condition=models.Q(stock_deducted_qty__gte=0), name="jli_deducted_nonneg"),
             models.CheckConstraint(condition=models.Q(unit_price_paise__gte=0), name="jli_price_nonneg"),
             models.CheckConstraint(condition=models.Q(discount_paise__gte=0), name="jli_discount_nonneg"),
         ]
