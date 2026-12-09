@@ -135,3 +135,6 @@ Cloud Run waits for a card. The Neon database is in AWS Asia Pacific 1 (Singapor
 ## 2026-12-09: Build Phase 3 before the pilot; pilot after 3A–3F
 Owner: shops will expect money management on day one, so Phase 3 is built before the pilot instead of being re-ordered by pilot feedback. The pilot starts once expenses + day close, udhaar, parts and stock, parts on jobs, Quick Bill and the profit view are done; old-phone register and CSV import follow during the pilot. Shared design: `docs/plans/phase-3.md`. MAGNM is registered in Madhya Pradesh.
 
+
+## 2026-12-09: Legal pages: MAGNM is a partnership; partner contact shown
+Owner: MAGNM is a partnership firm (Udyam registered, micro, services). The legal pages show Pranav Dubey's contact details alongside the support email. Grievance officer name to come from the owner. The Udyam number and certificate are not published or committed.
