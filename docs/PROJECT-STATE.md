@@ -13,6 +13,7 @@
 - How work is done: `agy` (Gemini 4 Hydrogen high) implements from briefs in `.agents/tasks/`; Claude reviews, runs the checks and commits.
 
 ## Done (newest first)
+- 2026-12-09 `phase-1` pushed to GitHub. Owner creating the Singapore Render service `magnm-repair-api` (steps in the 2026-12-09 decision); then rebuild Vercel + APK against it. Legal details so far: support email burhanuddin.magnm@gmail.com; MAGNM Udyam certificate to come.
 - 2026-12-08 Web app deployed to Vercel (`fixpro-web`, https://fixpro-web-one.vercel.app) from `stage-0`; runbook `docs/runbooks/deploy-web-vercel.md`. Owner decided: Vercel for the web app, Render kept for the API, Cloud Run deferred. Sign-in on the site needs the owner's CORS + Google origin settings (runbook).
 - 2026-12-08 `phase-1` (all by agy, reviewed by Claude):
   - 1.6 3-step intake + review (walk-in phone job: 3 taps + Create); 1.7 printouts per category (all identifiers, humanised tags, lock never printed). Legal pages: removed iOS/inventory/push claims (also on `stage-0`).

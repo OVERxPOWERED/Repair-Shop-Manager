@@ -126,3 +126,9 @@ Record every significant technical or product decision here (newest first). The 
 ## 2026-12-08: Web app on Vercel, API stays on Render
 Owner's choice, replacing the Cloud Run move for now (no card yet). The static export is deployed as prebuilt files to the Vercel project `fixpro-web`. Vercel Hobby cron runs at most daily, so it cannot keep Render awake; UptimeRobot (5 min) does that. Revisit before paying shops: Vercel Hobby is non-commercial only, and Render's free disk loses uploaded photos on restart.
 
+## 2026-12-09: Per-shop device categories confirmed
+Owner approved the Phase 1.1 design: a `DeviceCategory` table per shop, seeded from the shop type at signup; owners switch categories on/off and add their own (Hindi names allowed). Codes stay plain strings on devices and brands.
+
+## 2026-12-09: API moves to a new Render service in Singapore
+Cloud Run waits for a card. The Neon database is in AWS Asia Pacific 1 (Singapore) but the old Render service `fixpro-api` was in Oregon, so every query crossed the Pacific. Render cannot change a service's region, so a new free service `magnm-repair-api` (region singapore, branch `phase-1`) replaces it; the old one is suspended, then deleted. The brand-neutral name keeps the API address valid if the product is renamed. Later hosts should also be in Singapore (Cloud Run `asia-southeast1`).
+

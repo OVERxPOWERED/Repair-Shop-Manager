@@ -1,6 +1,7 @@
 services:
   - type: web
-    name: fixpro-api
+    name: magnm-repair-api
+    region: singapore      # same region as the Neon database (AWS ap-southeast-1)
     runtime: docker
     rootDir: backend
     plan: free
@@ -41,5 +42,7 @@ services:
         sync: false
       - key: MEDIA_S3_SECRET
         sync: false
+      - key: ALLOW_LOCAL_MEDIA
+        sync: false          # "true" only until MEDIA_BUCKET exists; photos are lost on restart
 
 
