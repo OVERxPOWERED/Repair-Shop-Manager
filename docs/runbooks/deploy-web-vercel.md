@@ -20,7 +20,7 @@ vercel deploy --prod --yes
 Check afterwards: `/`, `/welcome/`, `/login/`, `/jobs/detail/?id=x` return 200.
 
 ## One-time settings (owner)
-1. **Render → fixpro-api → Environment:** set `CORS_ALLOWED_ORIGINS` to
+1. **Render → magnm-repair-api → Environment:** (done 2026-12-09) set `CORS_ALLOWED_ORIGINS` to
    `https://fixpro-web-one.vercel.app,https://localhost,capacitor://localhost,http://localhost,http://localhost:3000,http://127.0.0.1:3000`
    Keep the localhost entries: setting the variable replaces the default list, and `https://localhost` is the Android app.
 2. **Google Cloud console → APIs & Services → Credentials → the Web client → Authorized JavaScript origins:** add `https://fixpro-web-one.vercel.app` (needed for "Sign in with Google" on the website).
