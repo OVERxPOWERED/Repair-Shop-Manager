@@ -14,7 +14,7 @@ Owner decided on 2026-12-09 to build Phase 3 **before** the pilot (shops will ex
 | 3G | 3.10 | Old-phone purchase register (after owner answers on police format) |
 | 3H | 3.11 | CSV import (needs a real shop's sheet) |
 
-Proposed cut line: pilot can start after 3A–3F; 3G–3H follow during the pilot.
+**Cut line (owner, 2026-12-09):** the pilot starts after 3A–3F; 3G–3H follow during the pilot. MAGNM is in Madhya Pradesh: 3G follows MP police record-keeping for second-hand phone purchases (TODO(verify) the exact format before building).
 
 ## Shared decisions
 1. **Reuse, never duplicate:** `inventory.Item`, `StockMovement`, `stock.move_stock` (already locks the item row), `billing` invoice engine, `tax.py`, `numbering.py`, `billing.payments.record_payment`, `core.time` (IST helpers), `core.cron.CRON_JOBS`, the job photo storage pattern, `audit`.
