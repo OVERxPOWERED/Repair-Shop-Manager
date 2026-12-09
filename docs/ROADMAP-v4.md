@@ -156,7 +156,7 @@ Goal: nothing false in the app or docs, nothing unsafe in production, and a demo
 | 0.8 | Fix whatever 0.6 and 0.7 find (sign-in, print layout, scan confirm step) | Re-test passes and is logged | 1–3 d | 🤖 | ⬜ |
 | 0.9 | Demo shop: convincing fake data, seeded with `seed_demo_data --email <your gmail> --trade <trade>` | A new phone shows a believable shop in 2 minutes | 0.5 d | 🤖 | ✅ (on `phase-1`) |
 | 0.10 | Privacy policy and terms in MAGNM's name; remove claims about unbuilt features (push, inventory) | Public URL works; matches what the app does | 0.5 d | 🤖 after 🧑‍🔧 details | ⏸ needs MAGNM details |
-| 0.11 | Interim always-on **without a card**: an UptimeRobot (free, no card) check every 5 min on `https://fixpro-api.onrender.com/static/admin/css/base.css` (served by WhiteNoise, never touches the database, so Neon can still sleep), so Render stays awake | First request after an hour idle answers in under 3 s | 15 min | 🧑‍🔧 + 👀 | ⬜ |
+| 0.11 | Interim always-on **without a card**: an UptimeRobot (free, no card) check every 5 min on `https://magnm-repair-api.onrender.com/static/admin/css/base.css` (served by WhiteNoise, never touches the database, so Neon can still sleep), so Render stays awake | First request after an hour idle answers in under 3 s | 15 min | 🧑‍🔧 + 👀 | ⬜ |
 | 0.12 | Real always-on: Cloud Run Mumbai, billing with the **$8 alert**, AI Pro credit, fresh Neon database, R2 photos, backups, restore test; then suspend Render and merge `stage-0` | `docs/runbooks/deploy-cloud-run.md` done end to end | 1 d | 🧑‍🔧 card, then 👀 deploys | ⏸ card later |
 | 0.13 | Upload key, signed AAB, Play closed test started (12+ testers, 14 days) | Closed-test link installs the app | 0.5 d | 🧑‍🔧 | ⬜ |
 

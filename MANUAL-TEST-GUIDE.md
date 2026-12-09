@@ -2,7 +2,7 @@
 
 > **Live Production Test Document**  
 > **App URL**: `https://repair-shop-manager-13q.pages.dev`  
-> **Backend API**: `https://fixpro-api.onrender.com/api/v1`  
+> **Backend API**: `https://magnm-repair-api.onrender.com/api/v1`  
 > **Target Audience**: Shop Owner, Manager, Front Desk, and Technician testing from mobile phone browser and desktop browser.
 
 ---
@@ -230,7 +230,7 @@ Open Job #1 from the Jobs list:
 ## Step 8: Public Customer Tracking Link (`/t/<token>/`)
 
 * [ ] **8.1 Open Tracking Link in Incognito / Other Device**:
-  * From Job Detail, tap **Share** -> copy the Tracking Link (e.g. `https://fixpro-api.onrender.com/t/<token>/`).
+  * From Job Detail, tap **Share** -> copy the Tracking Link (e.g. `https://magnm-repair-api.onrender.com/t/<token>/`).
   * Open this link in an **Incognito window** or a friend's phone (zero login required).
 * [ ] **8.2 Privacy & Security Verification**:
   * Customer First Name only is displayed (e.g. `Hello, Suresh`).

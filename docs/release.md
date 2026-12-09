@@ -6,7 +6,7 @@ Fill this in during releases. Keep keystores, certificates, API keys and signing
 | Env | Web App URL | API Base URL | Database | Hosting |
 |---|---|---|---|---|
 | dev | `http://localhost:3000` | `http://localhost:8000/api/v1` | Local PostgreSQL 16 (port 5432) | Docker Compose |
-| staging / pilot | `https://fixpro.pages.dev` | `https://fixpro-api.onrender.com/api/v1` | Neon Serverless PostgreSQL (ap-southeast-1) | Cloudflare Pages + Render (free) |
+| staging / pilot | `https://fixpro.pages.dev` | `https://magnm-repair-api.onrender.com/api/v1` | Neon Serverless PostgreSQL (ap-southeast-1) | Cloudflare Pages + Render (free) |
 | prod (Phase 2+) | `https://app.fixpro.in` | `https://api.fixpro.in/api/v1` | Dedicated PostgreSQL 16 on VPS | Hetzner / DigitalOcean VPS |
 
 ## Secrets Directory (Where Each Secret Lives)
@@ -30,7 +30,7 @@ Fill this in during releases. Keep keystores, certificates, API keys and signing
 
 1. In `frontend/`, create `frontend/.env.production` (git-ignored):
    ```env
-   NEXT_PUBLIC_API_BASE_URL=https://fixpro-api.onrender.com/api/v1
+   NEXT_PUBLIC_API_BASE_URL=https://magnm-repair-api.onrender.com/api/v1
    NEXT_PUBLIC_APP_VERSION=0.17.0
    NEXT_PUBLIC_ENABLE_DEV_PAGES=false
    NEXT_PUBLIC_SENTRY_DSN=https://<public-key>@sentry.io/<project-id>

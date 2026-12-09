@@ -15,9 +15,9 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: ALLOWED_HOSTS
-        sync: false          # e.g. fixpro-api.onrender.com
+        sync: false          # e.g. magnm-repair-api.onrender.com
       - key: CSRF_TRUSTED_ORIGINS
-        sync: false          # e.g. https://fixpro-api.onrender.com
+        sync: false          # e.g. https://magnm-repair-api.onrender.com
       - key: CORS_ALLOWED_ORIGINS
         sync: false          # https://<pages-domain>,https://localhost,capacitor://localhost
       - key: NUM_PROXIES

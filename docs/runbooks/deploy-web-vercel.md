@@ -27,7 +27,7 @@ Check afterwards: `/`, `/welcome/`, `/login/`, `/jobs/detail/?id=x` return 200.
 
 ## Keeping Render awake
 Vercel cannot do this on the free Hobby plan: its cron jobs run at most once a day ([docs](https://vercel.com/docs/cron-jobs/usage-and-pricing)), and Render's free service sleeps after 15 idle minutes. Use UptimeRobot (free, every 5 minutes) on
-`https://fixpro-api.onrender.com/static/admin/css/base.css`, which does not touch the database.
+`https://magnm-repair-api.onrender.com/static/admin/css/base.css`, which does not touch the database.
 
 ## Limits to know
 - Vercel Hobby is for non-commercial personal use only ([fair use guidelines](https://vercel.com/docs/limits/fair-use-guidelines)). Fine while building; before paying shops use it, move to Vercel Pro or Cloudflare Pages (free, commercial use allowed, already allowed by the backend's CORS regex for `*.pages.dev`).
