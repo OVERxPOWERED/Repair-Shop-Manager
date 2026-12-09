@@ -434,7 +434,13 @@ export type DuesListMeta = ListMeta & {
 };
 
 export type LedgerEntryKind = "opening_balance" | "adjustment";
-export type LedgerItemKind = "job_delivered" | "payment" | "refund" | LedgerEntryKind;
+export type LedgerItemKind =
+  | "job_delivered"
+  | "sale_completed"
+  | "sale_return"
+  | "payment"
+  | "refund"
+  | LedgerEntryKind;
 
 export type CustomerLedgerItem = {
   id: string;
@@ -446,6 +452,8 @@ export type CustomerLedgerItem = {
   description: string;
   job_id: string | null;
   job_no: number | null;
+  sale_id: string | null;
+  sale_no: number | null;
   payment_id: string | null;
   entry_id: string | null;
   mode: PaymentMode | null;

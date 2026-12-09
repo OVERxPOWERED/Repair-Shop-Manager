@@ -26,6 +26,7 @@ class PaymentSerializer(serializers.ModelSerializer):
             "id",
             "invoice_id",
             "job_id",
+            "sale_id",
             "customer_id",
             "customer_name",
             "direction",
@@ -133,6 +134,7 @@ class InvoiceSerializer(serializers.ModelSerializer):
         fields = (
             "id",
             "job_id",
+            "sale_id",
             "customer_id",
             "kind",
             "status",
@@ -171,6 +173,7 @@ class InvoiceSerializer(serializers.ModelSerializer):
         read_only_fields = (
             "id",
             "job_id",
+            "sale_id",
             "customer_id",
             "kind",
             "status",

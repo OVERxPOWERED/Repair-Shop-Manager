@@ -118,7 +118,11 @@ def recalculate_invoice_totals(invoice: Invoice) -> Invoice:
         customer_gstin=invoice.customer_gstin,
         place_of_supply_state=invoice.place_of_supply_state,
     )
-    charge_tax = invoice.kind == Invoice.Kind.TAX_INVOICE
+    charge_tax = (
+        invoice.original_invoice.kind == Invoice.Kind.TAX_INVOICE
+        if invoice.kind == Invoice.Kind.CREDIT_NOTE and invoice.original_invoice_id
+        else invoice.kind == Invoice.Kind.TAX_INVOICE
+    )
 
     subtotal_paise = 0
     discount_paise = 0
@@ -243,10 +247,16 @@ def issue_invoice(*, invoice: Invoice, actor, request=None) -> Invoice:
             "gstin": locked_invoice.customer_gstin or "",
         }
 
-        # Link job payments
+        # Link job or sale payments
         if locked_invoice.job:
-            job_payments = locked_invoice.job.payments.filter(deleted_at__isnull=True)
-            job_payments.filter(invoice__isnull=True).update(invoice=locked_invoice)
+            target_payments = locked_invoice.job.payments.filter(deleted_at__isnull=True)
+        elif locked_invoice.sale:
+            target_payments = locked_invoice.sale.payments.filter(deleted_at__isnull=True)
+        else:
+            target_payments = None
+
+        if target_payments is not None:
+            target_payments.filter(invoice__isnull=True).update(invoice=locked_invoice)
             inn = (
                 locked_invoice.payments.filter(direction=Payment.Direction.IN).aggregate(Sum("amount_paise"))[
                     "amount_paise__sum"
@@ -320,6 +330,7 @@ def cancel_invoice(*, invoice: Invoice, actor, reason: str, request=None) -> tup
         credit_note = Invoice.objects.create(
             shop=locked_invoice.shop,
             job=locked_invoice.job,
+            sale=locked_invoice.sale,
             customer=locked_invoice.customer,
             kind=Invoice.Kind.CREDIT_NOTE,
             status=Invoice.Status.DRAFT,
@@ -384,6 +395,95 @@ def cancel_invoice(*, invoice: Invoice, actor, reason: str, request=None) -> tup
             },
         )
         return locked_invoice, credit_note
+
+
+def issue_partial_credit_note(
+    *,
+    original_invoice: Invoice,
+    lines_data: list[dict],
+    actor,
+    reason: str,
+    sale=None,
+    request=None,
+) -> Invoice:
+    """
+    Issues a credit note for specific returned lines against an issued invoice,
+    leaving the original invoice intact (e.g. partial counter-sale return).
+    """
+    if original_invoice.status != Invoice.Status.ISSUED:
+        raise ConflictError("Original invoice is not issued.", code="invoice.not_issued")
+
+    clean_reason = (reason or "").strip()
+    if not clean_reason:
+        raise DomainError("Cancellation reason is required.", code="invoice.cancel_reason_required", status=422)
+
+    with transaction.atomic():
+        locked_invoice = Invoice.objects.select_for_update().get(
+            id=original_invoice.id,
+            shop=original_invoice.shop,
+        )
+        today = today_ist()
+        series, last_num, display = next_invoice_number(
+            shop=locked_invoice.shop,
+            kind="credit_note",
+            issue_date=today,
+        )
+
+        credit_note = Invoice.objects.create(
+            shop=locked_invoice.shop,
+            job=locked_invoice.job,
+            sale=sale or locked_invoice.sale,
+            customer=locked_invoice.customer,
+            kind=Invoice.Kind.CREDIT_NOTE,
+            status=Invoice.Status.DRAFT,
+            series=series,
+            number=last_num,
+            number_display=display,
+            issue_date=today,
+            original_invoice=locked_invoice,
+            place_of_supply_state=locked_invoice.place_of_supply_state,
+            customer_gstin=locked_invoice.customer_gstin,
+            amount_paid_paise=0,
+            shop_snapshot=locked_invoice.shop_snapshot,
+            customer_snapshot=locked_invoice.customer_snapshot,
+            notes=f"Credit note against {locked_invoice.number_display}. Reason: {clean_reason}",
+            terms=locked_invoice.terms,
+            issued_by=actor,
+            issued_at=timezone.now(),
+        )
+
+        for idx, line_dict in enumerate(lines_data):
+            InvoiceLine.objects.create(
+                shop=locked_invoice.shop,
+                invoice=credit_note,
+                position=idx,
+                description=line_dict["description"],
+                hsn_sac=line_dict.get("hsn_sac", "") or "",
+                quantity=Decimal(str(line_dict["quantity"])),
+                unit_price_paise=int(line_dict["unit_price_paise"]),
+                discount_paise=int(line_dict.get("discount_paise", 0)),
+                tax_inclusive=bool(line_dict.get("tax_inclusive", False)),
+                tax_rate_bp=int(line_dict.get("tax_rate_bp", 0)),
+            )
+
+        recalculate_invoice_totals(credit_note)
+        credit_note.status = Invoice.Status.ISSUED
+        credit_note.save(update_fields=["status", "updated_at", "version"])
+
+        record_audit(
+            action="invoice.credit_note_issued",
+            entity=credit_note,
+            actor=actor,
+            shop=locked_invoice.shop,
+            request=request,
+            after={
+                "original_invoice_id": str(locked_invoice.id),
+                "number_display": credit_note.number_display,
+                "total_paise": credit_note.total_paise,
+                "reason": clean_reason,
+            },
+        )
+        return credit_note
 
 
 def update_draft_invoice(*, invoice: Invoice, actor, data: dict, request=None) -> Invoice:

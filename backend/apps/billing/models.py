@@ -64,6 +64,13 @@ class Invoice(ShopScopedModel):
         blank=True,
         related_name="invoices",
     )
+    sale = models.ForeignKey(
+        "pos.Sale",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="invoices",
+    )
     customer = models.ForeignKey(
         "customers.Customer",
         on_delete=models.PROTECT,
@@ -135,6 +142,12 @@ class Invoice(ShopScopedModel):
                 condition=models.Q(job__isnull=False, status__in=["draft", "issued"], deleted_at__isnull=True)
                 & ~models.Q(kind="credit_note"),
                 name="inv_uniq_live_job_invoice",
+            ),
+            models.UniqueConstraint(
+                fields=["sale"],
+                condition=models.Q(sale__isnull=False, status__in=["draft", "issued"], deleted_at__isnull=True)
+                & ~models.Q(kind="credit_note"),
+                name="inv_uniq_live_sale_invoice",
             ),
             models.CheckConstraint(
                 condition=models.Q(
@@ -264,6 +277,13 @@ class Payment(ShopScopedModel):
     )
     job = models.ForeignKey(
         "jobs.Job",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="payments",
+    )
+    sale = models.ForeignKey(
+        "pos.Sale",
         on_delete=models.PROTECT,
         null=True,
         blank=True,

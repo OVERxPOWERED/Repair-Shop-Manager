@@ -12,6 +12,7 @@ import {
   Loader2,
   AlertCircle,
   AlertTriangle,
+  Package,
   RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -44,6 +45,7 @@ export default function JobsSettingsPage() {
     default_warranty_days: 30,
     tracking_enabled: true,
     tracking_expiry_days: 30,
+    track_inventory: true,
   });
 
   const [conflictError, setConflictError] = useState(false);
@@ -58,6 +60,7 @@ export default function JobsSettingsPage() {
         default_warranty_days: shop.default_warranty_days ?? 30,
         tracking_enabled: shop.tracking_enabled ?? true,
         tracking_expiry_days: shop.tracking_expiry_days ?? 30,
+        track_inventory: shop.track_inventory ?? true,
       });
       setConflictError(false);
     }
@@ -92,6 +95,7 @@ export default function JobsSettingsPage() {
           default_warranty_days: Number(formData.default_warranty_days),
           tracking_enabled: formData.tracking_enabled,
           tracking_expiry_days: Number(formData.tracking_expiry_days),
+          track_inventory: formData.track_inventory,
         },
         version: shop.version,
       });
@@ -342,6 +346,33 @@ export default function JobsSettingsPage() {
                 )}
               </div>
             )}
+          </div>
+
+          {/* Parts & Inventory */}
+          <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-5 space-y-4">
+            <div className="flex items-center gap-2 border-b border-neutral-100 pb-3">
+              <Package className="w-4 h-4 text-neutral-600" />
+              <h2 className="text-sm font-bold text-neutral-900">{t("jobs.inventorySectionTitle")}</h2>
+            </div>
+
+            <div className="flex items-center justify-between py-1">
+              <div className="space-y-0.5 pr-4">
+                <Label htmlFor="track-inventory" className="text-xs font-semibold text-neutral-800">
+                  {t("jobs.trackInventory")}
+                </Label>
+                <p className="text-[11px] text-neutral-400">
+                  {t("jobs.trackInventoryDesc")}
+                </p>
+              </div>
+              <Switch
+                id="track-inventory"
+                checked={formData.track_inventory}
+                onCheckedChange={(checked) =>
+                  setFormData({ ...formData, track_inventory: checked })
+                }
+                disabled={!canEdit || updateMutation.isPending}
+              />
+            </div>
           </div>
 
           {/* Submit CTA */}

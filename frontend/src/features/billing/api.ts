@@ -216,7 +216,16 @@ export type CurrentShopDetails = {
   name: string;
   upi_id?: string | null;
   phone?: string;
+  address_line1?: string;
+  city?: string;
+  pincode?: string;
   gst_enabled: boolean;
+  gstin?: string | null;
+  registration_type?: "regular" | "composition" | "unregistered";
+  state_code?: string;
+  round_off_enabled?: boolean;
+  require_open_register_for_cash?: boolean;
+  track_inventory?: boolean;
 };
 
 export function useCurrentShopDetails() {

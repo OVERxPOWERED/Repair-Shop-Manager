@@ -87,6 +87,10 @@ export function CustomerLedgerSection({
     switch (item.kind) {
       case "job_delivered":
         return t("kindJobDelivered");
+      case "sale_completed":
+        return t("kindSaleCompleted");
+      case "sale_return":
+        return t("kindSaleReturn");
       case "payment":
         return item.mode ? `${t("kindPayment")} · ${item.mode.toUpperCase()}` : t("kindPayment");
       case "refund":
@@ -240,6 +244,15 @@ export function CustomerLedgerSection({
                           className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline"
                         >
                           <span>{t("openJobLink", { jobNo: item.job_no ?? "" })}</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </Link>
+                      )}
+                      {item.sale_id && (
+                        <Link
+                          href={`/pos/sales/detail/?id=${item.sale_id}`}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline"
+                        >
+                          <span>{t("openSaleLink", { saleNo: item.sale_no ?? "" })}</span>
                           <ExternalLink className="w-3 h-3" />
                         </Link>
                       )}

@@ -24,6 +24,7 @@ export interface RepairDetailsSectionProps {
   onOpenPayment: () => void;
   onOpenUpiQr: () => void;
   shopUpiId?: string | null;
+  trackInventory?: boolean;
 }
 
 export function RepairDetailsSection({
@@ -35,11 +36,13 @@ export function RepairDetailsSection({
   onOpenPayment,
   onOpenUpiQr,
   shopUpiId,
+  trackInventory = true,
 }: RepairDetailsSectionProps) {
   const t = useTranslations("billing");
   const canSeeCost = usePermission("money.see_cost_profit");
   const canRecordPayment = usePermission("payments.record");
   const canViewInventory = usePermission("inventory.view");
+  const showAddStockPart = canViewInventory && trackInventory;
 
   const { data: lineItems = [], isLoading } = useJobLineItems(job.id);
   const deleteMutation = useDeleteLineItem(job.id);
@@ -95,7 +98,7 @@ export function RepairDetailsSection({
 
         {canModifyItems && (
           <div className="flex items-center gap-2 flex-wrap">
-            {canViewInventory && (
+            {showAddStockPart && (
               <Button
                 type="button"
                 size="sm"
@@ -109,10 +112,10 @@ export function RepairDetailsSection({
             <Button
               type="button"
               size="sm"
-              variant={canViewInventory ? "outline" : "default"}
+              variant={showAddStockPart ? "outline" : "default"}
               onClick={onOpenAddLineItem}
               className={`h-9 rounded-xl gap-1.5 font-semibold text-xs ${
-                canViewInventory
+                showAddStockPart
                   ? ""
                   : "bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100"
               }`}

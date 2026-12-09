@@ -11,6 +11,7 @@ import { useInvoice } from "@/features/invoices/api";
 import { useCurrentShopDetails, useJobPayments } from "@/features/billing/api";
 import { useRegisterSession } from "@/features/khata/api";
 import { useLowStockItems } from "@/features/inventory/api";
+import { useSaleReceipt } from "@/features/pos/api";
 import { groupLowStockBySupplier } from "@/features/inventory/reorder";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +26,7 @@ import {
   paymentReceiptModel,
   registerCloseReceiptModel,
   reorderListReceiptModel,
+  saleReceiptModel,
   testReceiptModel,
   type ReceiptModel,
 } from "@/lib/printer/receipt";
@@ -51,6 +53,7 @@ function ReceiptPrintContent() {
     type === "register" ? id : null
   );
   const { data: lowStockItems, isLoading: isLoadingReorder } = useLowStockItems(type === "reorder");
+  const { data: saleReceipt, isLoading: isLoadingSale } = useSaleReceipt(type === "sale" ? id : null);
   const { data: currentShop } = useCurrentShopDetails();
   const { data: categories = [] } = useDeviceCategories();
 
@@ -85,6 +88,8 @@ function ReceiptPrintContent() {
     model = registerCloseReceiptModel(registerSession, currentShop);
   } else if (type === "reorder" && lowStockItems) {
     model = reorderListReceiptModel(groupLowStockBySupplier(lowStockItems), currentShop);
+  } else if (type === "sale" && saleReceipt) {
+    model = saleReceiptModel(saleReceipt, currentShop);
   } else if (type === "test") {
     model = testReceiptModel(currentShop);
   }
@@ -113,7 +118,8 @@ function ReceiptPrintContent() {
     (type === "invoice" && isLoadingInvoice) ||
     (type === "payment" && (isLoadingJob || isLoadingPayments)) ||
     (type === "register" && isLoadingRegister) ||
-    (type === "reorder" && isLoadingReorder)
+    (type === "reorder" && isLoadingReorder) ||
+    (type === "sale" && isLoadingSale)
   ) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] p-8 space-y-3">

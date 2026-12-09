@@ -84,6 +84,7 @@ SHOP_FIELDS = (
     "tracking_expiry_days",
     "auto_sms_events",
     "require_open_register_for_cash",
+    "track_inventory",
     "version",
     "created_at",
     "updated_at",

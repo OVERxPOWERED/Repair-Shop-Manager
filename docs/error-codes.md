@@ -44,4 +44,18 @@ Add a row in the same commit that introduces a code (ROADMAP Recipe R8).
 | job.device_customer_mismatch | 400 | Device belongs to another customer |
 | job.locked | 409 | Repair job is locked and cannot be edited |
 | job.cannot_delete_in_progress | 409 | Cannot delete a repair job that is currently in progress |
+| expense_category.in_use | 400 | Expense category has expenses; deactivate it instead |
+| expense_category.system_locked | 400 | System expense category (e.g. parts purchase) cannot be changed or deleted |
+| expense.register_closed | 409 | Expense is linked to a closed drawer session and cannot be changed |
+| register.already_open | 409 | A drawer session is already open for this shop |
+| register.not_open | 409 | No open drawer session (and the shop requires one for cash) |
+| item_category.in_use | 400 | Part category has items; deactivate it instead |
+| item_category.system_locked | 400 | Seeded part category code cannot be changed or deleted |
+| stock.zero_quantity | 400 | Stock movement quantity cannot be zero |
+| stock.invalid_sign | 400 | Quantity sign does not match the movement kind |
+| purchase.overpaid | 400 | Amount paid is more than the purchase total; use Pay supplier for advances |
+| sale.empty | 400 | A sale needs at least one line |
+| sale.overpaid | 400 | Payments are more than the sale total |
+| sale.payment_short | 400 | Payments are less than the total and no customer is set for udhaar |
+| sale.return_exceeds | 400 | Return quantity is more than sold minus already returned |
 | server.error | 500 | Unexpected; quote `request_id` to support |

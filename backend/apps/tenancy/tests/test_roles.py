@@ -41,3 +41,14 @@ def test_system_roles_seeded(world):
     assert "register.reopen" not in manager.permissions
     assert "register.reopen" not in front_desk.permissions
     assert "register.reopen" not in engineer.permissions
+
+    # POS permissions (3E)
+    assert "pos.sell" in owner.permissions
+    assert "pos.sell" in manager.permissions
+    assert "pos.sell" in front_desk.permissions
+    assert "pos.sell" not in engineer.permissions
+
+    assert "pos.refund" in owner.permissions
+    assert "pos.refund" in manager.permissions
+    assert "pos.refund" not in front_desk.permissions
+    assert "pos.refund" not in engineer.permissions

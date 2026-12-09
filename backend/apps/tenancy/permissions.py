@@ -58,6 +58,9 @@ PERMISSION_CODES = {
     "expenses.manage": "Create, edit, and delete shop expenses and categories",
     "register.close": "Open and close the daily cash register",
     "register.reopen": "Reopen a closed cash register session",
+    # POS Counter & Quick Bill (P3)
+    "pos.sell": "Create counter sales and quick bills",
+    "pos.refund": "Process counter sale returns and refunds",
 }
 
 # Predefined role permission matrices
@@ -100,6 +103,7 @@ SYSTEM_ROLES = {
         "printers.configure",
         "inventory.view",
         "register.close",
+        "pos.sell",
     ],
     "Engineer": [
         "jobs.view",

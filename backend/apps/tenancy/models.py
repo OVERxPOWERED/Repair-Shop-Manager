@@ -106,6 +106,10 @@ class Shop(UUIDModel, TimeStampedModel, SoftDeletableModel):
         default=False,
         help_text="Require an open cash register session before recording cash payments or cash expenses",
     )
+    track_inventory = models.BooleanField(
+        default=True,
+        help_text="Track parts inventory and stock levels in the UI",
+    )
     version = models.PositiveIntegerField(default=1)
 
     # Master Join Code configuration

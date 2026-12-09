@@ -31,6 +31,7 @@ export type ShopSettings = {
   tracking_expiry_days: number;
   auto_sms_events: string[];
   require_open_register_for_cash: boolean;
+  track_inventory: boolean;
   version: number;
   created_at: string;
   updated_at: string;

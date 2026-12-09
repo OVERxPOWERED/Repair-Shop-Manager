@@ -29,6 +29,17 @@ export interface InvoiceMessageData {
   trackingUrl?: string | null;
 }
 
+export interface SaleMessageData {
+  customerName?: string | null;
+  shopName: string;
+  saleNo: number | string;
+  invoiceNo?: string | null;
+  totalPaise: number;
+  paidPaise: number;
+  balancePaise: number;
+  upiVpa?: string | null;
+}
+
 /**
  * Normalizes any locale string to one of the 3 supported locales: en, hi, hi-Latn.
  */
@@ -195,5 +206,53 @@ export async function sendDuesReminderWhatsApp(
   locale?: string | null,
 ): Promise<void> {
   const text = buildDuesReminderMessage(data, locale);
+  await openWhatsApp(phone, text);
+}
+
+/**
+ * Builds the POS Sale / Quick Bill receipt WhatsApp message.
+ */
+export function buildSaleReceiptMessage(data: SaleMessageData, localeInput?: string | null): string {
+  const locale = normalizeLocale(localeInput);
+  const name = data.customerName?.trim() || (locale === "hi" ? "ग्राहक" : "Customer");
+  const shop = data.shopName.trim();
+  const docRef = data.invoiceNo?.trim() || `#${data.saleNo}`;
+  const total = formatPaise(data.totalPaise);
+  const paid = formatPaise(data.paidPaise);
+  const bal = data.balancePaise > 0 ? formatPaise(data.balancePaise) : "";
+  const vpa = data.upiVpa?.trim() || "";
+  const upiLink =
+    vpa && data.balancePaise > 0
+      ? buildUpiUri({
+          vpa,
+          payeeName: shop,
+          amountPaise: data.balancePaise,
+          note: `Sale ${docRef}`,
+        })
+      : "";
+
+  if (locale === "hi") {
+    const balLine = bal ? ` शेष बकाया: ${bal}।` : "";
+    const upiLine = upiLink ? ` UPI: ${upiLink}` : "";
+    return `नमस्ते ${name}, ${shop} से आपका बिल ${docRef} कुल ${total} (भुगतान ${paid})।${balLine}${upiLine}\nधन्यवाद!`;
+  }
+
+  if (locale === "hi-Latn") {
+    const balLine = bal ? ` Balance due: ${bal}.` : "";
+    const upiLine = upiLink ? ` UPI: ${upiLink}` : "";
+    return `Namaste ${name}, ${shop} se aapka bill ${docRef} total ${total} (paid ${paid}).${balLine}${upiLine}\nDhanyavaad!`;
+  }
+
+  const balLine = bal ? ` Balance due: ${bal}.` : "";
+  const upiLine = upiLink ? ` Pay by UPI: ${upiLink}` : "";
+  return `Namaste ${name}, here is your receipt ${docRef} from ${shop} for ${total} (paid ${paid}).${balLine}${upiLine}\nThank you!`;
+}
+
+export async function sendSaleWhatsApp(
+  phone: string,
+  data: SaleMessageData,
+  locale?: string | null,
+): Promise<void> {
+  const text = buildSaleReceiptMessage(data, locale);
   await openWhatsApp(phone, text);
 }

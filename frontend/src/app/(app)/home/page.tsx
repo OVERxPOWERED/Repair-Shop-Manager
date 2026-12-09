@@ -17,12 +17,15 @@ import {
   Vault,
   BookOpen,
   AlertTriangle,
+  Zap,
+  ShoppingBag,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAuthStore, usePermission } from "@/lib/auth/store";
 import { todayIst } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { useDashboardSummary, useJobs } from "@/features/jobs/api";
+import { useCurrentShopDetails } from "@/features/billing/api";
 import { useCurrentRegister, useDues } from "@/features/khata/api";
 import { useLowStockItems } from "@/features/inventory/api";
 import { OpenDrawerSheet } from "@/features/khata/OpenDrawerSheet";
@@ -41,6 +44,9 @@ export default function HomePage() {
   const canCloseRegister = usePermission("register.close");
   const canViewPayments = usePermission("payments.view");
   const canViewInventory = usePermission("inventory.view");
+  const canSellPos = usePermission("pos.sell");
+  const { data: currentShop } = useCurrentShopDetails();
+  const trackInventory = currentShop?.track_inventory === true;
   const { data: pendingStaffRequests = [] } = usePendingJoinRequests();
   const [stolenCheckOpen, setStolenCheckOpen] = React.useState(false);
   const [openDrawerSheetOpen, setOpenDrawerSheetOpen] = React.useState(false);
@@ -57,7 +63,9 @@ export default function HomePage() {
   });
   const totalDuePaise = duesSummary?.meta?.total_paise ?? 0;
 
-  const { data: lowStockItems = [], refetch: refetchLowStock } = useLowStockItems(canViewInventory);
+  const { data: lowStockItems = [], refetch: refetchLowStock } = useLowStockItems(
+    canViewInventory && trackInventory,
+  );
 
   const today = todayIst();
   const {
@@ -89,7 +97,7 @@ export default function HomePage() {
       refetchVisitsToday(),
       ...(canCloseRegister ? [refetchRegister()] : []),
       ...(canViewPayments ? [refetchDues()] : []),
-      ...(canViewInventory ? [refetchLowStock()] : []),
+      ...(canViewInventory && trackInventory ? [refetchLowStock()] : []),
     ]);
   };
 
@@ -324,8 +332,8 @@ export default function HomePage() {
         </Link>
       )}
 
-      {/* Low Stock (N) compact card (gated to inventory.view, hidden when N = 0) */}
-      {canViewInventory && lowStockItems.length > 0 && (
+      {/* Low Stock (N) compact card (gated to inventory.view and track_inventory, hidden when N = 0) */}
+      {canViewInventory && trackInventory && lowStockItems.length > 0 && (
         <Link
           href="/inventory/low-stock/"
           className="flex items-center justify-between px-4 py-3 rounded-2xl bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/60 text-amber-950 dark:text-amber-100 hover:bg-amber-100/70 dark:hover:bg-amber-950/40 transition-colors"
@@ -452,6 +460,25 @@ export default function HomePage() {
             <span className="text-[11px] font-bold leading-tight">{t("checkImei")}</span>
           </button>
         </div>
+
+        {canSellPos && (
+          <div className="grid grid-cols-2 gap-2.5 mt-2.5">
+            <Link
+              href="/pos/?mode=quick"
+              className="min-h-12 px-3.5 py-2.5 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/90 dark:border-amber-800/60 text-amber-950 dark:text-amber-100 hover:bg-amber-100/80 flex items-center justify-center gap-2 shadow-sm active:scale-95 transition-all"
+            >
+              <Zap className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+              <span className="text-xs font-bold">{t("quickBill")}</span>
+            </Link>
+            <Link
+              href="/pos/"
+              className="min-h-12 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-card border border-neutral-200/90 dark:border-border text-neutral-800 dark:text-neutral-200 hover:border-sky-500 flex items-center justify-center gap-2 shadow-sm active:scale-95 transition-all"
+            >
+              <ShoppingBag className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+              <span className="text-xs font-bold">{t("counterSale")}</span>
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* 4. Recent Job Sheets Section */}

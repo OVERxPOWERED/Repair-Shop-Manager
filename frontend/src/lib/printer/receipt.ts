@@ -5,6 +5,7 @@ import type { Invoice } from "@/features/invoices/api";
 import type { Payment } from "@/features/billing/api";
 import type { CashRegisterSession } from "@/features/khata/api";
 import type { ReorderSupplierGroup } from "@/features/inventory/reorder";
+import type { SaleReceiptData } from "@/features/pos/api";
 import { formatQuantity } from "@/features/inventory/utils";
 
 export interface ReceiptLine {
@@ -453,5 +454,110 @@ export function reorderListReceiptModel(
     },
     lines,
     footer: [`Total items to reorder: ${totalItems}`],
+  };
+}
+
+export function saleReceiptModel(
+  receipt: SaleReceiptData,
+  shop?: ShopReceiptInfo | null,
+  labels?: Record<string, string>,
+): ReceiptModel {
+  const shopName = receipt.header.shop_name || shop?.name || "Repair Shop";
+  const shopAddress =
+    receipt.header.shop_address ||
+    [shop?.address_line1, shop?.city, shop?.pincode].filter(Boolean).join(", ");
+  const shopPhone = receipt.header.shop_phone || shop?.phone;
+  const shopGstin = receipt.header.shop_gstin || shop?.gstin;
+
+  const lines: ReceiptLine[] = [{ left: "ITEMIZED PARTICULARS", bold: true }];
+
+  for (const line of receipt.lines) {
+    lines.push({
+      left: line.description,
+      right: formatPaise(line.line_total_paise),
+    });
+    const qtyNum = Number(line.quantity);
+    if (qtyNum !== 1 || line.discount_paise > 0) {
+      const cleanQty = line.quantity.replace(/\.?0+$/, "");
+      const details = `${cleanQty} × ${formatPaise(line.unit_price_paise)}${
+        line.discount_paise > 0 ? ` (disc -${formatPaise(line.discount_paise)})` : ""
+      }`;
+      lines.push({ left: `  ${details}` });
+    }
+  }
+
+  lines.push({ separator: true, left: "" });
+  lines.push({ left: "Subtotal:", right: formatPaise(receipt.subtotal_paise) });
+
+  if (receipt.discount_paise > 0) {
+    lines.push({ left: "Discount:", right: `-${formatPaise(receipt.discount_paise)}` });
+  }
+  if (receipt.cgst_paise > 0) {
+    lines.push({ left: "CGST:", right: formatPaise(receipt.cgst_paise) });
+    lines.push({ left: "SGST:", right: formatPaise(receipt.sgst_paise) });
+  } else if (receipt.igst_paise > 0) {
+    lines.push({ left: "IGST:", right: formatPaise(receipt.igst_paise) });
+  }
+  if (receipt.round_off_paise !== 0) {
+    lines.push({
+      left: "Round Off:",
+      right: `${receipt.round_off_paise > 0 ? "+" : ""}${formatPaise(receipt.round_off_paise)}`,
+    });
+  }
+
+  lines.push({ separator: true, left: "" });
+  lines.push({ left: "Grand Total:", right: formatPaise(receipt.total_paise), bold: true });
+  if (receipt.returned_value_paise > 0) {
+    lines.push({ left: "Returned:", right: `-${formatPaise(receipt.returned_value_paise)}` });
+  }
+  lines.push({ left: "Paid:", right: formatPaise(receipt.paid_paise) });
+  if (receipt.balance_paise > 0) {
+    lines.push({ left: "Balance Due:", right: formatPaise(receipt.balance_paise), bold: true });
+  }
+
+  if (receipt.payments.length > 0) {
+    lines.push({ separator: true, left: "" });
+    for (const p of receipt.payments) {
+      const prefix = p.direction === "out" ? "Refund" : "Paid";
+      lines.push({
+        left: `${prefix} (${p.mode.toUpperCase()}):`,
+        right: formatPaise(p.amount_paise),
+      });
+    }
+  }
+
+  let qr: { data: string; caption?: string } | undefined;
+  const qrData =
+    receipt.upi_uri ||
+    (receipt.balance_paise > 0 && shop?.upi_id
+      ? buildUpiUri({
+          vpa: shop.upi_id,
+          payeeName: shopName,
+          amountPaise: receipt.balance_paise,
+          note: receipt.header.document_number,
+        })
+      : "");
+  if (qrData) {
+    qr = {
+      data: qrData,
+      caption: labels?.scanToPay || "Scan to pay via UPI",
+    };
+  }
+
+  return {
+    title: receipt.title,
+    header: {
+      shopName,
+      shopPhone,
+      shopAddress: shopAddress || undefined,
+      shopGstin: shopGstin || undefined,
+      date: receipt.header.date,
+      documentNumber: receipt.header.document_number,
+      customerName: receipt.header.customer_name || undefined,
+      customerPhone: receipt.header.customer_phone || undefined,
+    },
+    lines,
+    qr,
+    footer: ["Thank you for your business!", "Computer generated receipt."],
   };
 }

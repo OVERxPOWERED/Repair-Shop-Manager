@@ -33,8 +33,11 @@ import {
   Package,
   ArrowDownToLine,
   Truck,
+  ShoppingBag,
+  History,
 } from "lucide-react";
 import { useAuthStore, useCurrentShop, usePermission, type MyShop, type User as AuthUser } from "@/lib/auth/store";
+import { useShopSettings } from "@/features/settings/api";
 import { useLocaleStore } from "@/i18n/store";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 import { api, ApiError } from "@/lib/api/client";
@@ -82,6 +85,9 @@ export default function MorePage() {
   const canViewPayments = usePermission("payments.view");
   const canViewInventory = usePermission("inventory.view");
   const canEditInventory = usePermission("inventory.edit");
+  const canSellPos = usePermission("pos.sell");
+  const { data: shopSettings } = useShopSettings();
+  const trackInventory = shopSettings?.track_inventory ?? true;
   const { locale, setLocale } = useLocaleStore();
 
   const [languageDialogOpen, setLanguageDialogOpen] = useState(false);
@@ -260,6 +266,43 @@ export default function MorePage() {
           {t("salesAndBilling")}
         </h2>
         <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm overflow-hidden divide-y divide-neutral-100">
+          {canSellPos && (
+            <>
+              <button
+                type="button"
+                onClick={() => router.push("/pos/")}
+                className="w-full flex items-center justify-between p-3.5 hover:bg-neutral-50 active:bg-neutral-100 transition-colors text-left"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-700">
+                    <ShoppingBag className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-neutral-900">{t("counterSale")}</p>
+                    <p className="text-[11px] text-neutral-500">{t("counterSaleSubtitle")}</p>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-neutral-400" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => router.push("/pos/sales/")}
+                className="w-full flex items-center justify-between p-3.5 hover:bg-neutral-50 active:bg-neutral-100 transition-colors text-left"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-700">
+                    <History className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-neutral-900">{t("salesHistory")}</p>
+                    <p className="text-[11px] text-neutral-500">{t("salesHistorySubtitle")}</p>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-neutral-400" />
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={() => router.push("/invoices/")}
@@ -282,7 +325,7 @@ export default function MorePage() {
       </div>
 
       {/* 2b. Group: Parts & Stock */}
-      {canViewInventory && (
+      {canViewInventory && trackInventory && (
         <div className="space-y-1.5">
           <h2 className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 px-1">
             {t("partsAndStock")}

@@ -30,6 +30,7 @@ urlpatterns = [
     path("api/v1/", include("apps.messaging.urls")),
     path("api/v1/", include("apps.khata.urls")),
     path("api/v1/", include("apps.inventory.urls")),
+    path("api/v1/", include("apps.pos.urls")),
 ]
 
 if settings.DEBUG:

@@ -1,5 +1,6 @@
 import pytest
 
+from apps.audit.models import AuditLog
 from apps.tenancy.models import Shop
 
 pytestmark = pytest.mark.django_db
@@ -78,3 +79,52 @@ def test_gst_validation_rules(client_for, world):
     data = r3.json()["data"]
     assert data["state_code"] == "29"
     assert data["registration_type"] == Shop.RegistrationTypeChoices.REGULAR
+
+
+def test_track_inventory_setting_permissions_and_audit(client_for, world):
+    c_owner = client_for(world.owner_a, world.shop_a)
+    c_fd = client_for(world.front_desk_a, world.shop_a)
+
+    # Defaults to True
+    r_get = c_owner.get("/api/v1/shops/current/")
+    assert r_get.status_code == 200
+    assert r_get.json()["data"]["track_inventory"] is True
+
+    # Front Desk cannot change shop settings -> 403
+    r_fd = c_fd.patch(
+        "/api/v1/shops/current/",
+        {"track_inventory": False},
+        format="json",
+        HTTP_IF_MATCH="1",
+    )
+    assert r_fd.status_code == 403
+    assert r_fd.json()["error"]["code"] == "permission.denied"
+
+    # Owner toggles off -> 200 & audited
+    r_off = c_owner.patch(
+        "/api/v1/shops/current/",
+        {"track_inventory": False},
+        format="json",
+        HTTP_IF_MATCH="1",
+    )
+    assert r_off.status_code == 200
+    assert r_off.json()["data"]["track_inventory"] is False
+
+    log = AuditLog.objects.filter(
+        shop=world.shop_a,
+        action="shop.settings_updated",
+        entity_id=str(world.shop_a.id),
+    ).latest("created_at")
+    assert log.actor == world.owner_a
+    assert log.before["track_inventory"] is True
+    assert log.after["track_inventory"] is False
+
+    # Owner toggles back on
+    r_on = c_owner.patch(
+        "/api/v1/shops/current/",
+        {"track_inventory": True},
+        format="json",
+        HTTP_IF_MATCH=str(r_off.json()["data"]["version"]),
+    )
+    assert r_on.status_code == 200
+    assert r_on.json()["data"]["track_inventory"] is True

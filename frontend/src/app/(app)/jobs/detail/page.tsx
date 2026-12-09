@@ -748,6 +748,7 @@ function JobDetailContent() {
           onOpenPayment={() => handleOpenPayment("cash", false)}
           onOpenUpiQr={() => setIsUpiQrOpen(true)}
           shopUpiId={currentShop?.upi_id}
+          trackInventory={currentShop?.track_inventory ?? true}
         />
       </div>
 
