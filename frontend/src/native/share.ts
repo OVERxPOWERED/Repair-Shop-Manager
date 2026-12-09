@@ -146,3 +146,39 @@ export async function openWhatsApp(phone: string, text: string): Promise<void> {
   const waUrl = `https://wa.me/${digits}?text=${encodedText}`;
   openExternalUrl(waUrl);
 }
+
+/**
+ * Shares plain text via native share sheet, Web Share API, or clipboard fallback.
+ * Returns "shared" if shared via OS/Web share, "copied" if copied to clipboard, or "cancelled".
+ */
+export async function shareText(opts: {
+  title: string;
+  text: string;
+}): Promise<"shared" | "copied" | "cancelled"> {
+  if (isNative()) {
+    await Share.share({
+      title: opts.title,
+      text: opts.text,
+      dialogTitle: opts.title,
+    });
+    return "shared";
+  }
+
+  if (typeof navigator !== "undefined" && navigator.share) {
+    try {
+      await navigator.share({ title: opts.title, text: opts.text });
+      return "shared";
+    } catch (err: unknown) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return "cancelled";
+      }
+    }
+  }
+
+  if (typeof navigator !== "undefined" && navigator.clipboard) {
+    await navigator.clipboard.writeText(opts.text);
+    return "copied";
+  }
+
+  return "cancelled";
+}

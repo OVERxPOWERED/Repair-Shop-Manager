@@ -135,6 +135,17 @@
     },
     "device": {
       "category_invalid": "चुनी गई डिवाइस श्रेणी अमान्य या निष्क्रिय है।"
+    },
+    "register": {
+      "not_open": "कैश रजिस्टर खुला नहीं है। पहले गल्ला खोलें।",
+      "already_open": "एक कैश रजिस्टर सेशन पहले से खुला है।"
+    },
+    "expense": {
+      "register_closed": "बंद रजिस्टर से जुड़े खर्च को बदला या हटाया नहीं जा सकता।"
+    },
+    "expense_category": {
+      "system_locked": "डिफ़ॉल्ट श्रेणी हटाई नहीं जा सकती। इसे छिपाएं।",
+      "in_use": "यह श्रेणी पुराने खर्चों में उपयोग हो चुकी है। इसे छिपाएं।"
     }
   },
   "auth": {
@@ -352,7 +363,10 @@
     "devicesLoadFailed": "डिवाइस लोड नहीं हो सके।",
     "noActiveDevices": "कोई सक्रिय डिवाइस नहीं मिला।",
     "deviceCategories": "डिवाइस श्रेणियाँ",
-    "deviceCategoriesSubtitle": "डिवाइस प्रकार, समस्या चिप्स और लॉक नियम"
+    "deviceCategoriesSubtitle": "डिवाइस प्रकार, समस्या चिप्स और लॉक नियम",
+    "expensesSubtitle": "दैनिक दुकान खर्च और मासिक बिल ट्रैक करें",
+    "dayClose": "दिन बंद और कैश रजिस्टर",
+    "dayCloseSubtitle": "गल्ला गिनें और पिछले सेशन देखें"
   },
   "settings": {
     "title": "सेटिंग्स",
@@ -439,7 +453,10 @@
       "upiIdPlaceholder": "उदा. mobilehub@okaxis या shopname@upi",
       "upiIdHint": "थर्मल और PDF बिल पर BharatPe/UPI डायनेमिक QR कोड बनाने के लिए उपयोग होता है।",
       "defaultTermsLabel": "डिफ़ॉल्ट शर्तें (बिल के नीचे प्रिंट होंगी)",
-      "defaultTermsPlaceholder": "1. बिका हुआ सामान वापस नहीं लिया जाएगा।\n2. वारंटी केवल निर्माण दोष पर लागू है।\n3. टूट-फूट या पानी से नुकसान पर वारंटी समाप्त हो जाएगी।"
+      "defaultTermsPlaceholder": "1. बिका हुआ सामान वापस नहीं लिया जाएगा।\n2. वारंटी केवल निर्माण दोष पर लागू है।\n3. टूट-फूट या पानी से नुकसान पर वारंटी समाप्त हो जाएगी।",
+      "registerSectionTitle": "कैश रजिस्टर",
+      "requireOpenRegister": "नकद लेन-देन के लिए गल्ला खुला होना ज़रूरी",
+      "requireOpenRegisterDesc": "गल्ला खुले बिना नकद भुगतान और नकद खर्च रोकें।"
     },
     "jobs": {
       "title": "जॉब्स और कार्यप्रवाह",
@@ -812,6 +829,13 @@
     },
     "audit": {
       "view": "दुकान का ऑडिट लॉग देखें"
+    },
+    "expenses": {
+      "manage": "खर्च और श्रेणियां प्रबंधित करें"
+    },
+    "register": {
+      "close": "कैश रजिस्टर खोलें और बंद करें",
+      "reopen": "बंद कैश रजिस्टर फिर से खोलें"
     }
   },
   "invites": {
@@ -1898,5 +1922,164 @@
     "console": "गेमिंग कंसोल",
     "appliance": "अन्य उपकरण",
     "other": "अन्य"
+  },
+  "expenseCategories": {
+    "rent": "किराया",
+    "electricity": "बिजली",
+    "internet": "इंटरनेट",
+    "salary": "वेतन",
+    "tea_snacks": "चाय / नाश्ता",
+    "transport": "आवाजाही / भाड़ा",
+    "parts_purchase": "पार्ट्स खरीद",
+    "old_phone_purchase": "पुराना फोन खरीद",
+    "other": "अन्य"
+  },
+  "khata": {
+    "back": "वापस",
+    "modes": {
+      "cash": "नकद",
+      "upi": "UPI",
+      "card": "कार्ड",
+      "bank": "बैंक"
+    },
+    "home": {
+      "todaysDrawer": "आज का गल्ला",
+      "drawerClosed": "गल्ला बंद है",
+      "openDrawerBtn": "गल्ला खोलें",
+      "closeDayBtn": "दिन बंद करें",
+      "cashAndUpi": "नकद {cash} · UPI {upi}"
+    },
+    "expenses": {
+      "title": "खर्च",
+      "subtitle": "दैनिक खर्च और मासिक बिल",
+      "addShort": "जोड़ें",
+      "tabExpenses": "खर्च",
+      "tabRecurring": "नियमित",
+      "periodTotal": "अवधि का कुल खर्च",
+      "countLabel": "{count} प्रविष्टियाँ",
+      "preset": {
+        "today": "आज",
+        "month": "इस महीने",
+        "all": "सभी"
+      },
+      "allCategories": "सभी",
+      "emptyTitle": "अभी कोई खर्च नहीं",
+      "emptyBody": "दुकान का खर्च ट्रैक करने के लिए किराया, चाय, भाड़ा या पार्ट्स खर्च जोड़ें।",
+      "addTitle": "खर्च जोड़ें",
+      "editTitle": "खर्च बदलें",
+      "sheetDesc": "दुकान से हुआ खर्च दर्ज करें",
+      "lockedDesc": "यह खर्च बंद रजिस्टर सेशन से जुड़ा है",
+      "lockedNotice": "बंद रजिस्टर से जुड़ा है। बदलने या हटाने के लिए सेशन फिर से खोलें।",
+      "lockedBadge": "रजिस्टर बंद",
+      "amountLabel": "राशि (₹)",
+      "categoryLabel": "श्रेणी",
+      "paidViaLabel": "भुगतान माध्यम",
+      "dateLabel": "तारीख",
+      "noteLabel": "नोट (वैकल्पिक)",
+      "notePlaceholder": "जैसे: स्टाफ के लिए चाय, बिजली बिल",
+      "photoLabel": "बिल फोटो (वैकल्पिक)",
+      "addPhoto": "बिल फोटो जोड़ें",
+      "removePhoto": "फोटो हटाएं",
+      "saveBtn": "बदलाव सहेजें",
+      "addBtn": "खर्च सहेजें",
+      "amountRequired": "₹0 से अधिक राशि दर्ज करें।",
+      "categoryRequired": "एक श्रेणी चुनें।",
+      "createdToast": "खर्च सहेजा गया।",
+      "updatedToast": "खर्च अपडेट किया गया।",
+      "deletedToast": "खर्च हटाया गया।"
+    },
+    "categories": {
+      "manageBtn": "श्रेणियां",
+      "title": "खर्च श्रेणियां",
+      "subtitle": "नई श्रेणी जोड़ें या अनुपयोगी श्रेणियां छिपाएं",
+      "namePlaceholder": "नई श्रेणी का नाम (हिंदी या अंग्रेज़ी)",
+      "addBtn": "जोड़ें",
+      "systemBadge": "डिफ़ॉल्ट",
+      "deleteAria": "{name} हटाएं",
+      "toggleAria": "{name} चालू/बंद करें",
+      "addedToast": "श्रेणी जोड़ी गई।",
+      "deletedToast": "श्रेणी हटाई गई।"
+    },
+    "recurring": {
+      "addShort": "नियम जोड़ें",
+      "emptyTitle": "कोई नियमित खर्च नहीं",
+      "emptyBody": "हर महीने अपने आप दर्ज करने के लिए किराया, इंटरनेट या वेतन जोड़ें।",
+      "addTitle": "नियमित खर्च जोड़ें",
+      "editTitle": "नियमित खर्च बदलें",
+      "sheetDesc": "हर महीने अपने आप खर्च बनता है",
+      "nameLabel": "नाम",
+      "namePlaceholder": "जैसे: दुकान का किराया, फाइबर इंटरनेट",
+      "dayLabel": "महीने की तारीख (1–28)",
+      "activeLabel": "सक्रिय",
+      "addBtn": "नियम जोड़ें",
+      "pausedBadge": "रुका हुआ",
+      "dayHint": "हर महीने की {day} तारीख",
+      "nameRequired": "नाम दर्ज करें।",
+      "dayRangeError": "तारीख 1 से 28 के बीच होनी चाहिए।",
+      "createdToast": "नियमित खर्च जोड़ा गया।",
+      "updatedToast": "नियमित खर्च अपडेट किया गया।",
+      "deletedToast": "नियमित खर्च हटाया गया।"
+    },
+    "register": {
+      "title": "दिन बंद",
+      "subtitle": "गल्ला गिनें और नकद मिलान करें",
+      "openDrawerTitle": "कैश गल्ला खोलें",
+      "openDrawerDesc": "आज गल्ले में शुरुआत की नकद राशि दर्ज करें।",
+      "openingCashLabel": "शुरुआती नकद",
+      "opening": "खुल रहा है...",
+      "confirmOpen": "गल्ला खोलें",
+      "openedToast": "गल्ला खुल गया।",
+      "closedToast": "दिन सफलतापूर्वक बंद हुआ।",
+      "copiedToast": "सारांश कॉपी किया गया।",
+      "reopenedToast": "रजिस्टर सेशन फिर से खोला गया।",
+      "closedSummaryTitle": "दिन बंद सारांश",
+      "expectedCash": "अपेक्षित नकद",
+      "countedCash": "गिना गया नकद",
+      "difference": "अंतर",
+      "printBtn": "प्रिंट",
+      "shareBtn": "शेयर",
+      "shareTitle": "दिन बंद रिपोर्ट",
+      "doneBtn": "हो गया",
+      "drawerClosedTitle": "गल्ला बंद है",
+      "drawerClosedDesc": "नकद लेन-देन ट्रैक करने के लिए गल्ला खोलें।",
+      "openDrawerBtn": "गल्ला खोलें",
+      "expectedTotalsTitle": "अपेक्षित हिसाब",
+      "openedAtHint": "{time} पर {name} द्वारा खोला गया",
+      "openBadge": "खुला",
+      "cashIn": "नकद भुगतान आया",
+      "cashRefunds": "नकद रिफंड गया",
+      "cashExpenses": "नकद खर्च",
+      "upiExpensesNote": "इस सेशन में UPI खर्च: {amount} (इससे प्राप्त UPI कम नहीं होता)",
+      "outsideSessionNotice": "आज गल्ला खुले बिना {count} भुगतान (कुल {amount}) दर्ज हुए हैं।",
+      "countDrawerTitle": "गल्ले के नोट गिनें",
+      "decreaseNoteAria": "₹{note} के नोट घटाएं",
+      "noteCountAria": "₹{note} के नोट",
+      "increaseNoteAria": "₹{note} के नोट बढ़ाएं",
+      "coinsLabel": "सिक्के (₹)",
+      "diffTone": {
+        "exact": "बिल्कुल सही मिलान",
+        "short": "नकद कम",
+        "excess": "नकद ज़्यादा"
+      },
+      "notesLabel": "नोट (वैकल्पिक)",
+      "notesPlaceholder": "कम या ज़्यादा नकद का कारण...",
+      "closing": "बंद हो रहा है...",
+      "confirmCloseBtn": "पुष्टि करें और दिन बंद करें",
+      "historyTitle": "पिछले सेशन",
+      "historyEmpty": "अभी कोई रजिस्टर सेशन नहीं है।",
+      "openedBy": "{name} ने खोला",
+      "closedBy": "{name} ने बंद किया",
+      "expectedShort": "अपेक्षित",
+      "countedShort": "गिना गया",
+      "reopenedReasonNote": "फिर से खोला गया: {reason}",
+      "reopenBtn": "फिर खोलें",
+      "reopenDialogTitle": "रजिस्टर सेशन फिर से खोलें",
+      "reopenDialogDesc": "फिर से खोलने पर जुड़े खर्च संपादित किए जा सकेंगे और दोबारा गिनती हो सकेगी।",
+      "reopenReasonLabel": "कारण",
+      "reopenReasonPlaceholder": "जैसे: शाम का नकद बिल छूट गया",
+      "reopenReasonRequired": "कम से कम 2 अक्षरों का कारण दर्ज करें।",
+      "cancelBtn": "रद्द करें",
+      "confirmReopenBtn": "सेशन फिर खोलें"
+    }
   }
 }

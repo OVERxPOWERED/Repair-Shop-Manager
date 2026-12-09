@@ -3,6 +3,7 @@ import { buildUpiUri } from "@/lib/upi";
 import type { Job } from "@/features/jobs/api";
 import type { Invoice } from "@/features/invoices/api";
 import type { Payment } from "@/features/billing/api";
+import type { CashRegisterSession } from "@/features/khata/api";
 
 export interface ReceiptLine {
   left: string;
@@ -336,5 +337,65 @@ export function testReceiptModel(shop?: ShopReceiptInfo | null): ReceiptModel {
       caption: "fixpro.in",
     },
     footer: ["All systems operational.", "सब कुछ ठीक से काम कर रहा है।"],
+  };
+}
+
+export function registerCloseReceiptModel(
+  session: CashRegisterSession,
+  shop?: ShopReceiptInfo | null,
+  labels?: Record<string, string>,
+): ReceiptModel {
+  const shopName = shop?.name || "Repair Shop";
+  const shopAddress = [shop?.address_line1, shop?.city, shop?.pincode].filter(Boolean).join(", ");
+  const dateStr = new Date(session.closed_at || session.opened_at).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
+  const diff = session.difference_paise ?? 0;
+  const diffSign = diff > 0 ? "+" : "";
+  const totals = session.totals;
+
+  const lines: ReceiptLine[] = [
+    { left: "CASH FLOW", bold: true },
+    { left: "Opening Cash:", right: formatPaise(session.opening_cash_paise) },
+    { left: "Cash In:", right: formatPaise(totals?.cash_in_paise ?? 0) },
+    { left: "Cash Refunds:", right: `-${formatPaise(totals?.cash_out_paise ?? 0)}` },
+    { left: "Cash Expenses:", right: `-${formatPaise(totals?.cash_expenses_paise ?? 0)}` },
+    { separator: true, left: "" },
+    { left: "Expected Cash:", right: formatPaise(session.expected_cash_paise), bold: true },
+    { left: "Counted Cash:", right: formatPaise(session.counted_cash_paise ?? 0), bold: true },
+    { left: "Difference:", right: `${diffSign}${formatPaise(diff)}`, bold: true },
+    { separator: true, left: "" },
+    { left: "OTHER MODES", bold: true },
+    { left: "UPI Received:", right: formatPaise(session.expected_upi_paise) },
+    { left: "Card Received:", right: formatPaise(session.expected_card_paise) },
+    { left: "Bank Received:", right: formatPaise(session.expected_bank_paise) },
+  ];
+
+  if (totals && totals.upi_expenses_paise > 0) {
+    lines.push({ left: "UPI Expenses:", right: formatPaise(totals.upi_expenses_paise) });
+  }
+  if (session.notes) {
+    lines.push({ separator: true, left: "" });
+    lines.push({ left: "Notes:", right: session.notes });
+  }
+
+  return {
+    title: labels?.dayCloseReport || "DAY CLOSE REPORT",
+    header: {
+      shopName,
+      shopPhone: shop?.phone,
+      shopAddress: shopAddress || undefined,
+      shopGstin: shop?.gstin || undefined,
+      date: dateStr,
+      documentNumber: `CLOSE-${session.id.slice(0, 8).toUpperCase()}`,
+    },
+    lines,
+    footer: [
+      `Opened by: ${session.opened_by_name}`,
+      ...(session.closed_by_name ? [`Closed by: ${session.closed_by_name}`] : []),
+    ],
   };
 }

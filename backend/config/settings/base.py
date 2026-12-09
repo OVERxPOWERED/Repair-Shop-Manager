@@ -62,6 +62,7 @@ LOCAL_APPS = [
     "apps.tracking.apps.TrackingConfig",
     "apps.messaging.apps.MessagingConfig",
     "apps.inventory.apps.InventoryConfig",
+    "apps.khata.apps.KhataConfig",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

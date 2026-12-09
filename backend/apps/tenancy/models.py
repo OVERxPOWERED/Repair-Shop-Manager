@@ -102,6 +102,10 @@ class Shop(UUIDModel, TimeStampedModel, SoftDeletableModel):
     auto_sms_events = models.JSONField(
         default=list, blank=True, help_text="List of events that trigger automated customer SMS"
     )
+    require_open_register_for_cash = models.BooleanField(
+        default=False,
+        help_text="Require an open cash register session before recording cash payments or cash expenses",
+    )
     version = models.PositiveIntegerField(default=1)
 
     # Master Join Code configuration

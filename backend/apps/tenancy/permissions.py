@@ -54,6 +54,10 @@ PERMISSION_CODES = {
     "inventory.view": "View inventory items and stock levels",
     "inventory.edit": "Create and edit inventory items, categories, and suppliers",
     "stock.adjust": "Record manual stock adjustments and movements",
+    # Khata, Expenses & Cash Register (P2)
+    "expenses.manage": "Create, edit, and delete shop expenses and categories",
+    "register.close": "Open and close the daily cash register",
+    "register.reopen": "Reopen a closed cash register session",
 }
 
 # Predefined role permission matrices
@@ -69,6 +73,7 @@ SYSTEM_ROLES = {
             "roles.manage",
             "billing.subscription",
             "audit.view",
+            "register.reopen",
         )
     ],
     "Front Desk": [
@@ -94,6 +99,7 @@ SYSTEM_ROLES = {
         "staff.view",
         "printers.configure",
         "inventory.view",
+        "register.close",
     ],
     "Engineer": [
         "jobs.view",
@@ -133,4 +139,6 @@ class HasShopPermission(permissions.BasePermission):
         code = view.get_required_permission()
         if membership is None or code is None:
             return False
+        if isinstance(code, (tuple, list, set)):
+            return any(c == ANY_MEMBER or membership.has_perm(c) for c in code)
         return code == ANY_MEMBER or membership.has_perm(code)

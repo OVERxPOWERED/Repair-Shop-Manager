@@ -14,6 +14,7 @@ CRON_JOBS = {
     "purge-idempotency": "purge_idempotency_records",
     "purge-trash": "purge_trash",
     "process-account-deletions": "process_account_deletions",
+    "generate-recurring-expenses": "generate_recurring_expenses",
 }
 
 

@@ -14,12 +14,15 @@ import {
   Coins,
   Users,
   MapPin,
+  Vault,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAuthStore, usePermission } from "@/lib/auth/store";
 import { todayIst } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { useDashboardSummary, useJobs } from "@/features/jobs/api";
+import { useCurrentRegister } from "@/features/khata/api";
+import { OpenDrawerSheet } from "@/features/khata/OpenDrawerSheet";
 import { usePendingJoinRequests } from "@/features/staff/api";
 import { JobCard } from "@/features/jobs/components/JobCard";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,11 +31,20 @@ import { CheckImeiSheet } from "@/features/devices/CheckImeiSheet";
 
 export default function HomePage() {
   const t = useTranslations("home");
+  const tKhata = useTranslations("khata");
   const { user, pendingInvites } = useAuthStore();
   const canViewReports = usePermission("reports.view_basic");
   const canManageStaff = usePermission("staff.manage");
+  const canCloseRegister = usePermission("register.close");
   const { data: pendingStaffRequests = [] } = usePendingJoinRequests();
   const [stolenCheckOpen, setStolenCheckOpen] = React.useState(false);
+  const [openDrawerSheetOpen, setOpenDrawerSheetOpen] = React.useState(false);
+
+  const {
+    data: currentRegister,
+    isLoading: isLoadingRegister,
+    refetch: refetchRegister,
+  } = useCurrentRegister(canCloseRegister);
 
   const today = todayIst();
   const {
@@ -58,7 +70,12 @@ export default function HomePage() {
   const isRefreshing = isRefetchingSummary || isRefetchingRecent || isRefetchingVisitsToday;
 
   const handleRefresh = async () => {
-    await Promise.all([refetchSummary(), refetchRecent(), refetchVisitsToday()]);
+    await Promise.all([
+      refetchSummary(),
+      refetchRecent(),
+      refetchVisitsToday(),
+      ...(canCloseRegister ? [refetchRegister()] : []),
+    ]);
   };
 
   const now = new Date();
@@ -269,6 +286,69 @@ export default function HomePage() {
         </Link>
       )}
 
+      {/* Today's Drawer Card (gated to register.close) */}
+      {canCloseRegister && (
+        <div className="p-4 rounded-2xl bg-white dark:bg-card border border-neutral-200/90 dark:border-border shadow-sm">
+          {isLoadingRegister ? (
+            <div className="flex items-center justify-between gap-3">
+              <div className="space-y-1.5">
+                <Skeleton className="h-3.5 w-28" />
+                <Skeleton className="h-5 w-36" />
+              </div>
+              <Skeleton className="h-10 w-24 rounded-xl" />
+            </div>
+          ) : currentRegister ? (
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <Vault className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-neutral-600 dark:text-neutral-300 uppercase tracking-wider">
+                    {tKhata("home.todaysDrawer")}
+                  </p>
+                  <p className="text-sm font-extrabold text-neutral-900 dark:text-white tabular-nums truncate">
+                    {tKhata("home.cashAndUpi", {
+                      cash: formatPaise(currentRegister.totals.expected_cash_paise),
+                      upi: formatPaise(currentRegister.totals.expected_upi_paise),
+                    })}
+                  </p>
+                </div>
+              </div>
+              <Link href="/more/register/" className="shrink-0">
+                <Button size="sm" className="h-10 px-3.5 rounded-xl text-xs font-bold bg-neutral-900 text-white hover:bg-neutral-800">
+                  {tKhata("home.closeDayBtn")}
+                </Button>
+              </Link>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 flex items-center justify-center shrink-0">
+                  <Vault className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-neutral-600 dark:text-neutral-300 uppercase tracking-wider">
+                    {tKhata("home.todaysDrawer")}
+                  </p>
+                  <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+                    {tKhata("home.drawerClosed")}
+                  </p>
+                </div>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setOpenDrawerSheetOpen(true)}
+                className="h-10 px-3.5 rounded-xl text-xs font-bold bg-neutral-900 text-white hover:bg-neutral-800 shrink-0"
+              >
+                {tKhata("home.openDrawerBtn")}
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* 3. Quick actions: only features that work today (audit M6) */}
       <div>
         <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 mb-2.5">
@@ -364,6 +444,13 @@ export default function HomePage() {
         open={stolenCheckOpen}
         onOpenChange={setStolenCheckOpen}
       />
+
+      {canCloseRegister && (
+        <OpenDrawerSheet
+          open={openDrawerSheetOpen}
+          onOpenChange={setOpenDrawerSheetOpen}
+        />
+      )}
     </div>
   );
 }

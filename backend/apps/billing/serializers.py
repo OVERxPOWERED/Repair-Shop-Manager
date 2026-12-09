@@ -35,6 +35,7 @@ class PaymentSerializer(serializers.ModelSerializer):
             "received_by_name",
             "received_at",
             "refunds_payment_id",
+            "register_session_id",
             "notes",
             "created_at",
         )

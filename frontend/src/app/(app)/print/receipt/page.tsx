@@ -9,6 +9,7 @@ import { Printer, ChevronLeft, Loader2 } from "lucide-react";
 import { useJob } from "@/features/jobs/api";
 import { useInvoice } from "@/features/invoices/api";
 import { useCurrentShopDetails, useJobPayments } from "@/features/billing/api";
+import { useRegisterSession } from "@/features/khata/api";
 import { Button } from "@/components/ui/button";
 import {
   useDeviceCategories,
@@ -20,6 +21,7 @@ import {
   jobReceiptModel,
   invoiceReceiptModel,
   paymentReceiptModel,
+  registerCloseReceiptModel,
   testReceiptModel,
   type ReceiptModel,
 } from "@/lib/printer/receipt";
@@ -41,6 +43,9 @@ function ReceiptPrintContent() {
   const { data: invoice, isLoading: isLoadingInvoice } = useInvoice(type === "invoice" ? id : null);
   const { data: paymentsSummary, isLoading: isLoadingPayments } = useJobPayments(
     type === "payment" ? (jobId || undefined) : undefined
+  );
+  const { data: registerSession, isLoading: isLoadingRegister } = useRegisterSession(
+    type === "register" ? id : null
   );
   const { data: currentShop } = useCurrentShopDetails();
   const { data: categories = [] } = useDeviceCategories();
@@ -72,6 +77,8 @@ function ReceiptPrintContent() {
         job.balance_paise ?? 0
       );
     }
+  } else if (type === "register" && registerSession) {
+    model = registerCloseReceiptModel(registerSession, currentShop);
   } else if (type === "test") {
     model = testReceiptModel(currentShop);
   }
@@ -98,7 +105,8 @@ function ReceiptPrintContent() {
   if (
     (type === "job" && isLoadingJob) ||
     (type === "invoice" && isLoadingInvoice) ||
-    (type === "payment" && (isLoadingJob || isLoadingPayments))
+    (type === "payment" && (isLoadingJob || isLoadingPayments)) ||
+    (type === "register" && isLoadingRegister)
   ) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] p-8 space-y-3">

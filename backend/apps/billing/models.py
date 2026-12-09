@@ -289,6 +289,13 @@ class Payment(ShopScopedModel):
         blank=True,
         related_name="refunds",
     )
+    register_session = models.ForeignKey(
+        "khata.CashRegisterSession",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="payments",
+    )
     idempotency_key = models.UUIDField()
     notes = models.TextField(blank=True, default="")
 

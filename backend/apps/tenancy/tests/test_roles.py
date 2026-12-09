@@ -25,3 +25,19 @@ def test_system_roles_seeded(world):
     assert "audit.view" not in manager.permissions
     assert "audit.view" not in front_desk.permissions
     assert "audit.view" not in engineer.permissions
+
+    # Khata & Register permissions (3A)
+    assert "expenses.manage" in owner.permissions
+    assert "expenses.manage" in manager.permissions
+    assert "expenses.manage" not in front_desk.permissions
+    assert "expenses.manage" not in engineer.permissions
+
+    assert "register.close" in owner.permissions
+    assert "register.close" in manager.permissions
+    assert "register.close" in front_desk.permissions
+    assert "register.close" not in engineer.permissions
+
+    assert "register.reopen" in owner.permissions
+    assert "register.reopen" not in manager.permissions
+    assert "register.reopen" not in front_desk.permissions
+    assert "register.reopen" not in engineer.permissions

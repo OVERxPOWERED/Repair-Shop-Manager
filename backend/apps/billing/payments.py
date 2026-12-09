@@ -5,9 +5,27 @@ from django.db.models import Q, Sum
 from django.utils import timezone
 
 from apps.audit.services import record_audit, snapshot
-from apps.billing.models import Payment
+from apps.billing.models import Payment, PaymentMode
 from apps.core.api.errors import DomainError
 from apps.jobs.models import Job
+
+
+def _resolve_register_session(*, shop, mode: str):
+    """Return the shop's open register session (locked), enforcing require_open_register_for_cash for cash."""
+    from apps.khata.models import CashRegisterSession
+
+    open_session = (
+        CashRegisterSession.objects.select_for_update()
+        .filter(shop=shop, closed_at__isnull=True, deleted_at__isnull=True)
+        .first()
+    )
+    if mode == PaymentMode.CASH and open_session is None and getattr(shop, "require_open_register_for_cash", False):
+        raise DomainError(
+            "Cash register is not open. Open the drawer before recording cash payments.",
+            code="register.not_open",
+            status=409,
+        )
+    return open_session
 
 
 def job_paid_paise(job: Job) -> int:
@@ -63,6 +81,7 @@ def record_payment(
         issued_invoice = (
             locked_job.invoices.filter(status="issued", deleted_at__isnull=True).exclude(kind="credit_note").first()
         )
+        open_session = _resolve_register_session(shop=shop, mode=mode)
 
         payment = Payment.objects.create(
             shop=shop,
@@ -75,6 +94,7 @@ def record_payment(
             reference=reference or "",
             received_by=actor,
             received_at=timezone.now(),
+            register_session=open_session,
             idempotency_key=idempotency_key,
             notes=notes or "",
         )
@@ -133,6 +153,7 @@ def refund_payment(
             )
 
         locked_payment = Payment.objects.select_for_update().get(id=payment.id)
+        open_session = _resolve_register_session(shop=locked_payment.shop, mode=locked_payment.mode)
 
         already_refunded = (
             Payment.objects.filter(
@@ -163,6 +184,7 @@ def refund_payment(
             received_by=actor,
             received_at=timezone.now(),
             refunds_payment=locked_payment,
+            register_session=open_session,
             idempotency_key=idempotency_key,
             notes=reason or "",
         )

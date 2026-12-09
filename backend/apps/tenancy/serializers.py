@@ -83,6 +83,7 @@ SHOP_FIELDS = (
     "tracking_enabled",
     "tracking_expiry_days",
     "auto_sms_events",
+    "require_open_register_for_cash",
     "version",
     "created_at",
     "updated_at",

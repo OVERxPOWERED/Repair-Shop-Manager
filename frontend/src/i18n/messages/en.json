@@ -135,6 +135,17 @@
     },
     "device": {
       "category_invalid": "Selected device category is unknown or inactive."
+    },
+    "register": {
+      "not_open": "Cash register is not open. Open the drawer first.",
+      "already_open": "A cash register session is already open."
+    },
+    "expense": {
+      "register_closed": "Expenses from a closed register session cannot be edited or deleted."
+    },
+    "expense_category": {
+      "system_locked": "System categories cannot be deleted. Hide it instead.",
+      "in_use": "This category is used by existing expenses. Hide it instead."
     }
   },
   "auth": {
@@ -352,7 +363,10 @@
     "devicesLoadFailed": "Failed to load devices.",
     "noActiveDevices": "No active devices found.",
     "deviceCategories": "Device Categories",
-    "deviceCategoriesSubtitle": "Device types, fault chips and lock rules"
+    "deviceCategoriesSubtitle": "Device types, fault chips and lock rules",
+    "expensesSubtitle": "Track daily shop expenses & recurring bills",
+    "dayClose": "Day Close & Register",
+    "dayCloseSubtitle": "Count drawer cash and view session history"
   },
   "settings": {
     "title": "Settings",
@@ -439,7 +453,10 @@
       "upiIdPlaceholder": "e.g. mobilehub@okaxis or shopname@upi",
       "upiIdHint": "Used to generate BharatPe/UPI dynamic QR codes on thermal and PDF bills.",
       "defaultTermsLabel": "Default Terms (printed at the bottom of bills)",
-      "defaultTermsPlaceholder": "1. Goods once sold will not be taken back.\n2. Warranty covers manufacturing defects only.\n3. Physical / water damage voids warranty."
+      "defaultTermsPlaceholder": "1. Goods once sold will not be taken back.\n2. Warranty covers manufacturing defects only.\n3. Physical / water damage voids warranty.",
+      "registerSectionTitle": "Cash Register",
+      "requireOpenRegister": "Require open drawer for cash",
+      "requireOpenRegisterDesc": "Block cash payments and cash expenses until the daily drawer is opened."
     },
     "jobs": {
       "title": "Jobs & Workflow",
@@ -812,6 +829,13 @@
     },
     "audit": {
       "view": "View the shop audit log"
+    },
+    "expenses": {
+      "manage": "Manage expenses & categories"
+    },
+    "register": {
+      "close": "Open & close cash register",
+      "reopen": "Reopen closed register session"
     }
   },
   "invites": {
@@ -1898,5 +1922,164 @@
     "console": "Gaming Console",
     "appliance": "Other Appliance",
     "other": "Other"
+  },
+  "expenseCategories": {
+    "rent": "Rent",
+    "electricity": "Electricity",
+    "internet": "Internet",
+    "salary": "Salary",
+    "tea_snacks": "Tea & Snacks",
+    "transport": "Transport",
+    "parts_purchase": "Parts Purchase",
+    "old_phone_purchase": "Old Phone Purchase",
+    "other": "Other"
+  },
+  "khata": {
+    "back": "Back",
+    "modes": {
+      "cash": "Cash",
+      "upi": "UPI",
+      "card": "Card",
+      "bank": "Bank"
+    },
+    "home": {
+      "todaysDrawer": "Today’s drawer",
+      "drawerClosed": "Drawer is closed",
+      "openDrawerBtn": "Open drawer",
+      "closeDayBtn": "Close day",
+      "cashAndUpi": "Cash {cash} · UPI {upi}"
+    },
+    "expenses": {
+      "title": "Expenses",
+      "subtitle": "Daily spend & recurring bills",
+      "addShort": "Add",
+      "tabExpenses": "Expenses",
+      "tabRecurring": "Recurring",
+      "periodTotal": "Total for period",
+      "countLabel": "{count} entries",
+      "preset": {
+        "today": "Today",
+        "month": "This month",
+        "all": "All"
+      },
+      "allCategories": "All",
+      "emptyTitle": "No expenses yet",
+      "emptyBody": "Add rent, tea, transport, or parts purchases to track your shop spend.",
+      "addTitle": "Add expense",
+      "editTitle": "Edit expense",
+      "sheetDesc": "Record shop money spent",
+      "lockedDesc": "This expense belongs to a closed register session",
+      "lockedNotice": "Linked to a closed register session. Reopen the session to edit or delete.",
+      "lockedBadge": "Closed register",
+      "amountLabel": "Amount (₹)",
+      "categoryLabel": "Category",
+      "paidViaLabel": "Paid via",
+      "dateLabel": "Date",
+      "noteLabel": "Note (optional)",
+      "notePlaceholder": "e.g. Tea for staff, electricity bill",
+      "photoLabel": "Bill photo (optional)",
+      "addPhoto": "Attach bill photo",
+      "removePhoto": "Remove photo",
+      "saveBtn": "Save changes",
+      "addBtn": "Save expense",
+      "amountRequired": "Enter an amount greater than ₹0.",
+      "categoryRequired": "Select a category.",
+      "createdToast": "Expense saved.",
+      "updatedToast": "Expense updated.",
+      "deletedToast": "Expense deleted."
+    },
+    "categories": {
+      "manageBtn": "Categories",
+      "title": "Expense categories",
+      "subtitle": "Add custom categories or hide unused ones",
+      "namePlaceholder": "New category name (English or Hindi)",
+      "addBtn": "Add",
+      "systemBadge": "Default",
+      "deleteAria": "Delete {name}",
+      "toggleAria": "Toggle {name}",
+      "addedToast": "Category added.",
+      "deletedToast": "Category deleted."
+    },
+    "recurring": {
+      "addShort": "Add rule",
+      "emptyTitle": "No recurring expenses",
+      "emptyBody": "Add monthly rent, internet, or salaries to auto-create each month.",
+      "addTitle": "Add recurring expense",
+      "editTitle": "Edit recurring expense",
+      "sheetDesc": "Automatically creates an expense every month",
+      "nameLabel": "Name",
+      "namePlaceholder": "e.g. Shop Rent, Fiber Internet",
+      "dayLabel": "Day of month (1–28)",
+      "activeLabel": "Active",
+      "addBtn": "Add recurring rule",
+      "pausedBadge": "Paused",
+      "dayHint": "Day {day} monthly",
+      "nameRequired": "Enter a name.",
+      "dayRangeError": "Day must be between 1 and 28.",
+      "createdToast": "Recurring expense added.",
+      "updatedToast": "Recurring expense updated.",
+      "deletedToast": "Recurring expense deleted."
+    },
+    "register": {
+      "title": "Day Close",
+      "subtitle": "Count drawer & reconcile cash",
+      "openDrawerTitle": "Open cash drawer",
+      "openDrawerDesc": "Enter the starting cash float in your drawer today.",
+      "openingCashLabel": "Opening cash",
+      "opening": "Opening...",
+      "confirmOpen": "Open drawer",
+      "openedToast": "Cash drawer opened.",
+      "closedToast": "Day closed successfully.",
+      "copiedToast": "Summary copied to clipboard.",
+      "reopenedToast": "Register session reopened.",
+      "closedSummaryTitle": "Day close summary",
+      "expectedCash": "Expected cash",
+      "countedCash": "Counted cash",
+      "difference": "Difference",
+      "printBtn": "Print",
+      "shareBtn": "Share",
+      "shareTitle": "Day Close Report",
+      "doneBtn": "Done",
+      "drawerClosedTitle": "Drawer is closed",
+      "drawerClosedDesc": "Open the drawer to start tracking cash in and out.",
+      "openDrawerBtn": "Open drawer",
+      "expectedTotalsTitle": "Expected totals",
+      "openedAtHint": "Opened {time} by {name}",
+      "openBadge": "Open",
+      "cashIn": "Cash payments in",
+      "cashRefunds": "Cash refunds out",
+      "cashExpenses": "Cash expenses",
+      "upiExpensesNote": "UPI expenses recorded in this session: {amount} (does not reduce UPI received)",
+      "outsideSessionNotice": "{count} payment(s) totalling {amount} were recorded outside an open drawer today.",
+      "countDrawerTitle": "Count cash drawer",
+      "decreaseNoteAria": "Decrease ₹{note} notes",
+      "noteCountAria": "₹{note} notes",
+      "increaseNoteAria": "Increase ₹{note} notes",
+      "coinsLabel": "Coins (₹)",
+      "diffTone": {
+        "exact": "Exact match",
+        "short": "Cash short",
+        "excess": "Cash excess"
+      },
+      "notesLabel": "Notes (optional)",
+      "notesPlaceholder": "Reason for any short/excess cash...",
+      "closing": "Closing...",
+      "confirmCloseBtn": "Confirm & close day",
+      "historyTitle": "Session history",
+      "historyEmpty": "No register sessions yet.",
+      "openedBy": "Opened by {name}",
+      "closedBy": "Closed by {name}",
+      "expectedShort": "Expected",
+      "countedShort": "Counted",
+      "reopenedReasonNote": "Reopened: {reason}",
+      "reopenBtn": "Reopen",
+      "reopenDialogTitle": "Reopen register session",
+      "reopenDialogDesc": "Reopening unlocks linked expenses and lets you recount this session.",
+      "reopenReasonLabel": "Reason",
+      "reopenReasonPlaceholder": "e.g. Missed evening cash bill",
+      "reopenReasonRequired": "Enter a reason (at least 2 characters).",
+      "cancelBtn": "Cancel",
+      "confirmReopenBtn": "Reopen session"
+    }
   }
 }

@@ -56,6 +56,7 @@ export default function BillingSettingsPage() {
     round_off_enabled: true,
     default_terms: "",
     upi_id: "",
+    require_open_register_for_cash: false,
   });
 
   const [conflictError, setConflictError] = useState(false);
@@ -71,6 +72,7 @@ export default function BillingSettingsPage() {
         round_off_enabled: shop.round_off_enabled ?? true,
         default_terms: shop.default_terms || "",
         upi_id: shop.upi_id || "",
+        require_open_register_for_cash: Boolean(shop.require_open_register_for_cash),
       });
       setConflictError(false);
     }
@@ -113,6 +115,7 @@ export default function BillingSettingsPage() {
           round_off_enabled: formData.round_off_enabled,
           default_terms: formData.default_terms.trim(),
           upi_id: formData.upi_id.trim() || null,
+          require_open_register_for_cash: formData.require_open_register_for_cash,
         },
         version: shop.version,
       });
@@ -360,6 +363,30 @@ export default function BillingSettingsPage() {
               {fieldErrors.upi_id && (
                 <p className="text-xs text-rose-500 font-medium">{fieldErrors.upi_id}</p>
               )}
+            </div>
+          </div>
+
+          {/* Cash Register Policy */}
+          <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-5 space-y-4">
+            <h2 className="text-sm font-bold text-neutral-900 border-b border-neutral-100 pb-3">
+              {t("billing.registerSectionTitle")}
+            </h2>
+            <div className="flex items-center justify-between pt-1">
+              <div className="space-y-0.5 pr-4">
+                <Label className="text-xs font-semibold text-neutral-800">
+                  {t("billing.requireOpenRegister")}
+                </Label>
+                <p className="text-[11px] text-neutral-400">
+                  {t("billing.requireOpenRegisterDesc")}
+                </p>
+              </div>
+              <Switch
+                checked={formData.require_open_register_for_cash}
+                onCheckedChange={(checked) =>
+                  setFormData({ ...formData, require_open_register_for_cash: checked })
+                }
+                disabled={!canEdit || updateMutation.isPending}
+              />
             </div>
           </div>
 

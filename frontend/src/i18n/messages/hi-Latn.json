@@ -135,6 +135,17 @@
     },
     "device": {
       "category_invalid": "Select ki gayi device category unknown ya inactive hai."
+    },
+    "register": {
+      "not_open": "Cash register khula nahi hai. Pehle galla kholein.",
+      "already_open": "Ek cash register session pehle se khula hai."
+    },
+    "expense": {
+      "register_closed": "Band register session ke kharch ko edit ya delete nahi kar sakte."
+    },
+    "expense_category": {
+      "system_locked": "Default category delete nahi ho sakti. Ise hide karein.",
+      "in_use": "Yeh category purane kharchon mein use ho chuki hai. Ise hide karein."
     }
   },
   "auth": {
@@ -352,7 +363,10 @@
     "devicesLoadFailed": "Devices load nahi ho paaye.",
     "noActiveDevices": "Koi active device nahi mila.",
     "deviceCategories": "Device Categories",
-    "deviceCategoriesSubtitle": "Device types, fault chips aur lock rules"
+    "deviceCategoriesSubtitle": "Device types, fault chips aur lock rules",
+    "expensesSubtitle": "Rozana dukaan ke kharch aur monthly bills track karein",
+    "dayClose": "Day Close aur Cash Register",
+    "dayCloseSubtitle": "Galla ginein aur pichhle sessions dekhein"
   },
   "settings": {
     "title": "Settings",
@@ -439,7 +453,10 @@
       "upiIdPlaceholder": "e.g. mobilehub@okaxis ya shopname@upi",
       "upiIdHint": "Thermal aur PDF bills par BharatPe/UPI dynamic QR codes banane ke liye use hota hai.",
       "defaultTermsLabel": "Default Terms (bills ke neeche print hongi)",
-      "defaultTermsPlaceholder": "1. Bika hua samaan wapas nahi liya jayega.\n2. Warranty sirf manufacturing defects par valid hai.\n3. Physical / water damage par warranty void hogi."
+      "defaultTermsPlaceholder": "1. Bika hua samaan wapas nahi liya jayega.\n2. Warranty sirf manufacturing defects par valid hai.\n3. Physical / water damage par warranty void hogi.",
+      "registerSectionTitle": "Cash Register",
+      "requireOpenRegister": "Cash ke liye galla khula hona zaroori",
+      "requireOpenRegisterDesc": "Galla khole bina cash payment aur cash expense rokein."
     },
     "jobs": {
       "title": "Jobs & Workflow",
@@ -812,6 +829,13 @@
     },
     "audit": {
       "view": "Shop ka audit log dekhein"
+    },
+    "expenses": {
+      "manage": "Kharch aur categories manage karein"
+    },
+    "register": {
+      "close": "Cash register kholein aur band karein",
+      "reopen": "Band register session dobara kholein"
     }
   },
   "invites": {
@@ -1898,5 +1922,164 @@
     "console": "Gaming Console",
     "appliance": "Other Appliance",
     "other": "Other"
+  },
+  "expenseCategories": {
+    "rent": "Kiraya",
+    "electricity": "Bijli",
+    "internet": "Internet",
+    "salary": "Salary",
+    "tea_snacks": "Chai / Nashta",
+    "transport": "Transport / Bhada",
+    "parts_purchase": "Parts Kharid",
+    "old_phone_purchase": "Purana Phone Kharid",
+    "other": "Other"
+  },
+  "khata": {
+    "back": "Wapas",
+    "modes": {
+      "cash": "Cash",
+      "upi": "UPI",
+      "card": "Card",
+      "bank": "Bank"
+    },
+    "home": {
+      "todaysDrawer": "Aaj ka galla",
+      "drawerClosed": "Galla band hai",
+      "openDrawerBtn": "Galla kholein",
+      "closeDayBtn": "Day close",
+      "cashAndUpi": "Cash {cash} · UPI {upi}"
+    },
+    "expenses": {
+      "title": "Expenses",
+      "subtitle": "Rozana kharch aur recurring bills",
+      "addShort": "Add",
+      "tabExpenses": "Expenses",
+      "tabRecurring": "Recurring",
+      "periodTotal": "Is samay ka kul kharch",
+      "countLabel": "{count} entries",
+      "preset": {
+        "today": "Aaj",
+        "month": "Is mahine",
+        "all": "Sabhi"
+      },
+      "allCategories": "Sabhi",
+      "emptyTitle": "Abhi koi expense nahi",
+      "emptyBody": "Dukaan ka kharch track karne ke liye kiraya, chai, bhada ya parts kharid add karein.",
+      "addTitle": "Expense add karein",
+      "editTitle": "Expense edit karein",
+      "sheetDesc": "Dukaan ka kharch darj karein",
+      "lockedDesc": "Yeh expense band register session se juda hai",
+      "lockedNotice": "Band register se juda hai. Edit ya delete karne ke liye session dobara kholein.",
+      "lockedBadge": "Register band",
+      "amountLabel": "Amount (₹)",
+      "categoryLabel": "Category",
+      "paidViaLabel": "Payment mode",
+      "dateLabel": "Date",
+      "noteLabel": "Note (optional)",
+      "notePlaceholder": "Jaise: Staff ke liye chai, bijli bill",
+      "photoLabel": "Bill photo (optional)",
+      "addPhoto": "Bill photo lagayein",
+      "removePhoto": "Photo hatayein",
+      "saveBtn": "Save karein",
+      "addBtn": "Expense save karein",
+      "amountRequired": "₹0 se zyada amount daalein.",
+      "categoryRequired": "Category select karein.",
+      "createdToast": "Expense save ho gaya.",
+      "updatedToast": "Expense update ho gaya.",
+      "deletedToast": "Expense delete ho gaya."
+    },
+    "categories": {
+      "manageBtn": "Categories",
+      "title": "Expense categories",
+      "subtitle": "Nayi category add karein ya purani hide karein",
+      "namePlaceholder": "Nayi category ka naam (English ya Hindi)",
+      "addBtn": "Add",
+      "systemBadge": "Default",
+      "deleteAria": "{name} delete karein",
+      "toggleAria": "{name} on/off karein",
+      "addedToast": "Category add ho gayi.",
+      "deletedToast": "Category delete ho gayi."
+    },
+    "recurring": {
+      "addShort": "Add rule",
+      "emptyTitle": "Koi recurring expense nahi",
+      "emptyBody": "Har mahine auto-entry ke liye kiraya, internet ya salary add karein.",
+      "addTitle": "Recurring expense add karein",
+      "editTitle": "Recurring expense edit karein",
+      "sheetDesc": "Har mahine automatically expense banata hai",
+      "nameLabel": "Naam",
+      "namePlaceholder": "Jaise: Shop Rent, Fiber Internet",
+      "dayLabel": "Mahine ki tarikh (1–28)",
+      "activeLabel": "Active",
+      "addBtn": "Rule add karein",
+      "pausedBadge": "Paused",
+      "dayHint": "Har mahine {day} tarikh",
+      "nameRequired": "Naam daalein.",
+      "dayRangeError": "Tarikh 1 se 28 ke beech honi chahiye.",
+      "createdToast": "Recurring expense add ho gaya.",
+      "updatedToast": "Recurring expense update ho gaya.",
+      "deletedToast": "Recurring expense delete ho gaya."
+    },
+    "register": {
+      "title": "Day Close",
+      "subtitle": "Galla ginein aur cash match karein",
+      "openDrawerTitle": "Cash galla kholein",
+      "openDrawerDesc": "Aaj shuruat mein galle mein rakha cash daalein.",
+      "openingCashLabel": "Opening cash",
+      "opening": "Khul raha hai...",
+      "confirmOpen": "Galla kholein",
+      "openedToast": "Cash galla khul gaya.",
+      "closedToast": "Day close safaltapoorvak hua.",
+      "copiedToast": "Summary copy ho gayi.",
+      "reopenedToast": "Register session dobara khola gaya.",
+      "closedSummaryTitle": "Day close summary",
+      "expectedCash": "Expected cash",
+      "countedCash": "Gina gaya cash",
+      "difference": "Difference",
+      "printBtn": "Print",
+      "shareBtn": "Share",
+      "shareTitle": "Day Close Report",
+      "doneBtn": "Done",
+      "drawerClosedTitle": "Galla band hai",
+      "drawerClosedDesc": "Cash hisab track karne ke liye galla kholein.",
+      "openDrawerBtn": "Galla kholein",
+      "expectedTotalsTitle": "Expected hisab",
+      "openedAtHint": "{time} par {name} ne khola",
+      "openBadge": "Open",
+      "cashIn": "Cash payments aaye",
+      "cashRefunds": "Cash refunds gaye",
+      "cashExpenses": "Cash expenses",
+      "upiExpensesNote": "Is session mein UPI kharch: {amount} (isse UPI received kam nahi hota)",
+      "outsideSessionNotice": "Aaj galla khole bina {count} payment(s) ({amount}) darj hue hain.",
+      "countDrawerTitle": "Galle ke note ginein",
+      "decreaseNoteAria": "₹{note} ke note ghatayein",
+      "noteCountAria": "₹{note} notes",
+      "increaseNoteAria": "₹{note} ke note badhayein",
+      "coinsLabel": "Coins (₹)",
+      "diffTone": {
+        "exact": "Exact match",
+        "short": "Cash kam hai",
+        "excess": "Cash zyada hai"
+      },
+      "notesLabel": "Notes (optional)",
+      "notesPlaceholder": "Kam ya zyada cash ki wajah...",
+      "closing": "Band ho raha hai...",
+      "confirmCloseBtn": "Confirm & close day",
+      "historyTitle": "Session history",
+      "historyEmpty": "Abhi koi register session nahi hai.",
+      "openedBy": "{name} ne khola",
+      "closedBy": "{name} ne band kiya",
+      "expectedShort": "Expected",
+      "countedShort": "Counted",
+      "reopenedReasonNote": "Dobara khola gaya: {reason}",
+      "reopenBtn": "Reopen",
+      "reopenDialogTitle": "Register session reopen karein",
+      "reopenDialogDesc": "Reopen karne se jude expenses edit ho sakenge aur aap dobara ginti kar sakenge.",
+      "reopenReasonLabel": "Reason",
+      "reopenReasonPlaceholder": "Jaise: Shaam ka cash bill reh gaya",
+      "reopenReasonRequired": "Kam se kam 2 akshar ka reason daalein.",
+      "cancelBtn": "Cancel",
+      "confirmReopenBtn": "Session reopen karein"
+    }
   }
 }
