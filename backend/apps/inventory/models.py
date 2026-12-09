@@ -3,25 +3,57 @@ Inventory models for FixPro (Phase 2).
 Implements items, categories, suppliers, stock ledger movements, hardware compatibility, and customer demands.
 """
 
+import uuid
 from decimal import Decimal
 
 from django.conf import settings
 from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 from django.utils import timezone
+from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
+from apps.billing.models import PaymentMode
 from apps.core.models import (
+    AllShopScopedManager,
+    ShopScopedManager,
     ShopScopedModel,
     ShopScopedQuerySet,
     UUIDModel,
 )
+from apps.core.time import today_ist
+
+
+def derive_category_code(shop, name: str) -> str:
+    """Derive a unique slug code for an ItemCategory within a shop."""
+    existing_codes = (
+        set(ItemCategory.objects.filter(shop=shop).values_list("code", flat=True)) if shop is not None else set()
+    )
+    base = slugify(name or "").replace("-", "_")[:30].strip("_")
+    if not base:
+        while True:
+            candidate = f"custom_{uuid.uuid4().hex[:8]}"
+            if candidate not in existing_codes:
+                return candidate
+    if base not in existing_codes:
+        return base
+    idx = 2
+    while True:
+        suffix = f"_{idx}"
+        candidate = f"{base[: 30 - len(suffix)].rstrip('_')}{suffix}"
+        if candidate not in existing_codes:
+            return candidate
+        idx += 1
 
 
 class ItemCategory(ShopScopedModel):
     """Hierarchical category for inventory parts, accessories, and consumables."""
 
+    code = models.SlugField(max_length=40, blank=True, default="")
     name = models.CharField(max_length=100)
+    is_system = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    sort_order = models.PositiveSmallIntegerField(default=100)
     parent = models.ForeignKey(
         "self",
         on_delete=models.SET_NULL,
@@ -33,16 +65,27 @@ class ItemCategory(ShopScopedModel):
     class Meta:
         verbose_name = _("Item Category")
         verbose_name_plural = _("Item Categories")
+        ordering = ["sort_order", "name"]
         constraints = [
             models.UniqueConstraint(
                 fields=["shop", "name"],
                 condition=models.Q(deleted_at__isnull=True),
                 name="item_category_unique_shop_name",
-            )
+            ),
+            models.UniqueConstraint(
+                fields=["shop", "code"],
+                condition=models.Q(deleted_at__isnull=True),
+                name="itemcat_uniq_code_per_shop",
+            ),
         ]
         indexes = [
             models.Index(fields=["shop", "name"], name="item_cat_shop_name_idx"),
         ]
+
+    def save(self, *args, **kwargs):
+        if not self.code:
+            self.code = derive_category_code(self.shop, self.name)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         if self.parent:
@@ -360,3 +403,144 @@ class Demand(ShopScopedModel):
 
     def __str__(self):
         return f"{self.item_text} x{self.quantity} ({self.status})"
+
+
+class ImmutablePurchaseQuerySet(ShopScopedQuerySet):
+    """Guarantees that purchase records cannot be mutated or deleted."""
+
+    def update(self, **kwargs):
+        raise RuntimeError("stock_purchase is immutable")
+
+    def delete(self):
+        raise RuntimeError("stock_purchase is immutable")
+
+    def hard_delete(self):
+        raise RuntimeError("stock_purchase is immutable")
+
+
+class ImmutablePurchaseManager(ShopScopedManager.from_queryset(ImmutablePurchaseQuerySet)):
+    pass
+
+
+class AllImmutablePurchaseManager(AllShopScopedManager.from_queryset(ImmutablePurchaseQuerySet)):
+    pass
+
+
+class StockPurchase(ShopScopedModel):
+    """
+    Immutable stock-in / wholesale purchase header.
+    Mistakes are corrected via manual stock adjustments, never by editing/deleting the purchase.
+    """
+
+    supplier = models.ForeignKey(
+        Supplier,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="purchases",
+    )
+    bill_no = models.CharField(max_length=64, blank=True, default="")
+    purchase_date = models.DateField(default=today_ist, db_index=True)
+    total_paise = models.BigIntegerField()
+    amount_paid_paise = models.BigIntegerField(default=0)
+    paid_via = models.CharField(max_length=8, choices=PaymentMode.choices, default=PaymentMode.CASH)
+    note = models.TextField(blank=True, default="")
+    expense = models.ForeignKey(
+        "khata.Expense",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+
+    objects = ImmutablePurchaseManager()
+    all_objects = AllImmutablePurchaseManager()
+
+    class Meta:
+        verbose_name = _("Stock Purchase")
+        verbose_name_plural = _("Stock Purchases")
+        ordering = ["-purchase_date", "-created_at"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(total_paise__gte=0), name="stkpurch_total_nonneg"),
+            models.CheckConstraint(condition=models.Q(amount_paid_paise__gte=0), name="stkpurch_paid_nonneg"),
+        ]
+        indexes = [
+            models.Index(fields=["shop", "-purchase_date"], name="stkpurch_shop_date_idx"),
+            models.Index(fields=["shop", "supplier", "-purchase_date"], name="stkpurch_shop_supp_date_idx"),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise RuntimeError("stock_purchase is immutable")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise RuntimeError("stock_purchase is immutable")
+
+    def soft_delete(self):
+        raise RuntimeError("stock_purchase is immutable")
+
+    def hard_delete(self, *args, **kwargs):
+        raise RuntimeError("stock_purchase is immutable")
+
+    def restore(self):
+        raise RuntimeError("stock_purchase is immutable")
+
+    def __str__(self):
+        label = self.bill_no or str(self.purchase_date)
+        return f"Purchase {label} ({self.total_paise}p)"
+
+
+class StockPurchaseLine(ShopScopedModel):
+    """Immutable line item belonging to a StockPurchase."""
+
+    purchase = models.ForeignKey(
+        StockPurchase,
+        on_delete=models.PROTECT,
+        related_name="lines",
+    )
+    item = models.ForeignKey(
+        Item,
+        on_delete=models.PROTECT,
+        related_name="purchase_lines",
+    )
+    quantity = models.DecimalField(max_digits=10, decimal_places=3)
+    unit_cost_paise = models.BigIntegerField()
+    line_total_paise = models.BigIntegerField()
+
+    objects = ImmutablePurchaseManager()
+    all_objects = AllImmutablePurchaseManager()
+
+    class Meta:
+        verbose_name = _("Stock Purchase Line")
+        verbose_name_plural = _("Stock Purchase Lines")
+        ordering = ["created_at"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(quantity__gt=0), name="stkpurchln_qty_positive"),
+            models.CheckConstraint(condition=models.Q(unit_cost_paise__gte=0), name="stkpurchln_cost_nonneg"),
+            models.CheckConstraint(condition=models.Q(line_total_paise__gte=0), name="stkpurchln_total_nonneg"),
+        ]
+        indexes = [
+            models.Index(fields=["shop", "purchase"], name="stkpurchln_shop_purch_idx"),
+            models.Index(fields=["shop", "item"], name="stkpurchln_shop_item_idx"),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise RuntimeError("stock_purchase_line is immutable")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise RuntimeError("stock_purchase_line is immutable")
+
+    def soft_delete(self):
+        raise RuntimeError("stock_purchase_line is immutable")
+
+    def hard_delete(self, *args, **kwargs):
+        raise RuntimeError("stock_purchase_line is immutable")
+
+    def restore(self):
+        raise RuntimeError("stock_purchase_line is immutable")
+
+    def __str__(self):
+        return f"{self.item.name} x{self.quantity} @ {self.unit_cost_paise}p"

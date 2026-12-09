@@ -50,6 +50,15 @@ with connection.cursor() as cur:
                 shop_ids = [r[0] for r in cur.fetchall()]
                 if shop_ids:
                     for tbl in [
+                        "inventory_stockpurchaseline",
+                        "inventory_stockpurchase",
+                        "inventory_pricehistory",
+                        "inventory_stockmovement",
+                        "inventory_itemcompatibility",
+                        "inventory_demand",
+                        "inventory_item",
+                        "inventory_supplier",
+                        "inventory_itemcategory",
                         "khata_customerledgerentry",
                         "khata_expense",
                         "khata_recurringexpense",

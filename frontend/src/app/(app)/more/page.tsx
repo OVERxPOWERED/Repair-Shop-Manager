@@ -30,6 +30,9 @@ import {
   MessageSquare,
   Vault,
   BookOpen,
+  Package,
+  ArrowDownToLine,
+  Truck,
 } from "lucide-react";
 import { useAuthStore, useCurrentShop, usePermission, type MyShop, type User as AuthUser } from "@/lib/auth/store";
 import { useLocaleStore } from "@/i18n/store";
@@ -77,6 +80,8 @@ export default function MorePage() {
   const canManageExpenses = usePermission("expenses.manage");
   const canCloseRegister = usePermission("register.close");
   const canViewPayments = usePermission("payments.view");
+  const canViewInventory = usePermission("inventory.view");
+  const canEditInventory = usePermission("inventory.edit");
   const { locale, setLocale } = useLocaleStore();
 
   const [languageDialogOpen, setLanguageDialogOpen] = useState(false);
@@ -275,6 +280,69 @@ export default function MorePage() {
           </button>
         </div>
       </div>
+
+      {/* 2b. Group: Parts & Stock */}
+      {canViewInventory && (
+        <div className="space-y-1.5">
+          <h2 className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 px-1">
+            {t("partsAndStock")}
+          </h2>
+          <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm overflow-hidden divide-y divide-neutral-100">
+            <button
+              type="button"
+              onClick={() => router.push("/inventory/")}
+              className="w-full flex items-center justify-between p-3.5 hover:bg-neutral-50 active:bg-neutral-100 transition-colors text-left"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-700">
+                  <Package className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-neutral-900">{t("partsCatalog")}</p>
+                  <p className="text-[11px] text-neutral-500">{t("partsCatalogSubtitle")}</p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-neutral-400" />
+            </button>
+
+            {canEditInventory && (
+              <button
+                type="button"
+                onClick={() => router.push("/inventory/stock-in/")}
+                className="w-full flex items-center justify-between p-3.5 hover:bg-neutral-50 active:bg-neutral-100 transition-colors text-left"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-700">
+                    <ArrowDownToLine className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-neutral-900">{t("stockIn")}</p>
+                    <p className="text-[11px] text-neutral-500">{t("stockInSubtitle")}</p>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-neutral-400" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => router.push("/inventory/suppliers/")}
+              className="w-full flex items-center justify-between p-3.5 hover:bg-neutral-50 active:bg-neutral-100 transition-colors text-left"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-700">
+                  <Truck className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-neutral-900">{t("suppliers")}</p>
+                  <p className="text-[11px] text-neutral-500">{t("suppliersSubtitle")}</p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-neutral-400" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 3. Group: Finance & Reports */}
       <div className="space-y-1.5">
