@@ -30,6 +30,13 @@ Owner decided on 2026-12-09 to build Phase 3 **before** the pilot (shops will ex
 11. **Corrections:** append-only models (stock movements, ledger, issued invoices) are corrected with new entries (adjustments, credit notes), never edits.
 12. **Photos** (expense bills, ID proofs) use the job photo storage. Until a bucket exists (`ALLOW_LOCAL_MEDIA=true` on Render) they are lost on restart; ID-proof photos (3G) are viewable only with `oldbuy.manage`, numbers masked.
 13. **Buying parts is not an expense in profit** (decided 2026-12-09). A stock-in (purchase) records the goods; money paid for it is an `Expense` in the system category `parts_purchase` (linked to the supplier, and to the drawer by the same-day rule), so the drawer and supplier balance stay right. Profit (3F) counts parts **when used or sold**, at the cost recorded then (item 9), and **excludes** `parts_purchase` expenses (shown separately as "spent on parts"). A part bought from the market for one job and not stocked is entered as a job line with its cost, not as an expense. Supplier balance = Σ purchase totals − Σ `parts_purchase` expenses for that supplier.
+14. **Profit is counted on work done, money in is shown separately** (decided 2026-12-10). For a period (IST dates):
+    - **Earned** = delivered, not cancelled jobs by delivery date (job total; for a job with an issued invoice, the invoice's taxable amount, so GST collected is not income) + completed sales by sale date (taxable amount) − sale returns by return date (returned value, ex-GST where invoiced).
+    - **Parts cost** = Σ quantity × `unit_cost_paise` of part lines on those delivered jobs (stock or market-bought) + sale line costs − returned sale line costs.
+    - **Expenses** = expenses by `expense_date`, **excluding** `parts_purchase` (item 13).
+    - **Profit** = earned − parts cost − expenses.
+    - **Money in** (cash / UPI / card) = payments in − refunds by `received_at`, shown next to profit with **udhaar given** (earned in the period still unpaid) so the owner sees both "what I earned" and "what I collected".
+    - Computed live with a fixed number of aggregate queries; no summary cache table until data size needs one.
 
 ## New permission codes (add to `tenancy/permissions.py`; system roles re-sync after migrate)
 | Code | Owner | Manager | Front Desk | Engineer |
