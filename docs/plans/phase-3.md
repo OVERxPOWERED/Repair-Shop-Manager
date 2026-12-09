@@ -29,6 +29,7 @@ Owner decided on 2026-12-09 to build Phase 3 **before** the pilot (shops will ex
 10. **Tax:** the owner enters each item's GST rate and HSN; the app does not guess. Invoices for parts and counter sales go through the existing engine (GST and non-GST shops). CA review happens in roadmap 2.5.
 11. **Corrections:** append-only models (stock movements, ledger, issued invoices) are corrected with new entries (adjustments, credit notes), never edits.
 12. **Photos** (expense bills, ID proofs) use the job photo storage. Until a bucket exists (`ALLOW_LOCAL_MEDIA=true` on Render) they are lost on restart; ID-proof photos (3G) are viewable only with `oldbuy.manage`, numbers masked.
+13. **Buying parts is not an expense in profit** (decided 2026-12-09). A stock-in (purchase) records the goods; money paid for it is an `Expense` in the system category `parts_purchase` (linked to the supplier, and to the drawer by the same-day rule), so the drawer and supplier balance stay right. Profit (3F) counts parts **when used or sold**, at the cost recorded then (item 9), and **excludes** `parts_purchase` expenses (shown separately as "spent on parts"). A part bought from the market for one job and not stocked is entered as a job line with its cost, not as an expense. Supplier balance = Σ purchase totals − Σ `parts_purchase` expenses for that supplier.
 
 ## New permission codes (add to `tenancy/permissions.py`; system roles re-sync after migrate)
 | Code | Owner | Manager | Front Desk | Engineer |
