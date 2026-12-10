@@ -13,6 +13,7 @@
 - How work is done: `agy` (Gemini 4 Hydrogen high) implements from briefs in `.agents/tasks/`; Claude reviews, runs the checks and commits.
 
 ## Done (newest first)
+- 2026-12-10 **Phase 3A–3F merged into `main`** (fast-forward to a98348d) and deployed: Render ran the migrations on Neon (new `/sales/`, `/khata/summary/` endpoints answer 401 unauthenticated), website redeployed to Vercel, debug APK rebuilt (07:09 IST) for phone testing. Nightly backup switched to age + GitHub artifact (30 days); waiting for the owner's key and database secret.
 - 2026-12-10 `phase-3` (not merged): 3F Khata / profit: day, month and custom summaries (earned ex-GST, parts cost at time of use, expenses excluding stock purchases, profit, money in by mode, udhaar given, counts), daily breakdown, Home "Today" card; profit fields only with `reports.view_profit` + `money.see_cost_profit`. **Pilot cut line (3A–3F) reached.**
 - 2026-12-10 `phase-3` (not merged): 3E counter sale + Quick Bill + returns: atomic checkout (stock, split payments with drawer rules, optional GST invoice), udhaar from sales included in dues and collect, returns with computed refund (dues first) and partial credit notes, idempotent checkout and returns. Shop setting "Track parts and stock" (off hides stock menus, part-from-stock, low-stock card and POS item search).
 - 2026-12-09 `phase-3` (not merged): 3D parts on jobs: stock part lines are reserved while the job is open, deducted once on delivery or invoice issue (at the cost captured when added), kept in step with later edits, returned on cancel / returned unrepaired; negative stock allowed with a warning; low-stock list with per-supplier reorder text and Home card.
@@ -59,7 +60,7 @@
 - SMS OTP deferred on purpose (no DLT, no budget). Login is Google Sign-In plus the join code.
 
 ## Known issues
-- Phone test APK: the 2026-12-09 17:46 debug build in `frontend/android/app/build/outputs/apk/debug/`, from `main` eaec983, against `https://magnm-repair-api.onrender.com/api/v1`. Website https://fixpro-web-one.vercel.app redeployed from the same build.
+- Phone test APK: the 2026-12-10 07:09 debug build (Phase 3 included), replacing the 2026-12-09 17:46 debug build in `frontend/android/app/build/outputs/apk/debug/`, from `main` eaec983, against `https://magnm-repair-api.onrender.com/api/v1`. Website https://fixpro-web-one.vercel.app redeployed from the same build.
 - Daily maintenance workflow (`cron.yml`: OTP/idempotency/trash purges, **account deletions**) has never run: repo secrets `API_BASE_URL` and `CRON_SECRET` are missing. Owner sets them (CRON_SECRET = the value in Render).
 - Toasts (bottom-right) cover the bottom nav for a few seconds at 360 px, so taps there can miss; `e2e/khata.spec.ts` works around it with `dispatchEvent`. Fix: give `<Toaster>` a bottom offset above the nav. (0.8 list)
 - `phase-3` is based on `phase-1` before c43a067 (Neon storage settings); rebase before merging.
