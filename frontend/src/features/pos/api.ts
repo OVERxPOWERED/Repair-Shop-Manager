@@ -271,6 +271,7 @@ export function useCheckoutSale() {
       qc.invalidateQueries({ queryKey: ["customer-ledger"] });
       qc.invalidateQueries({ queryKey: ["invoices"] });
       qc.invalidateQueries({ queryKey: ["dashboard"] });
+      qc.invalidateQueries({ queryKey: ["khata-summary"] });
     },
   });
 }
@@ -299,6 +300,7 @@ export function useReturnSale(saleId: string) {
       qc.invalidateQueries({ queryKey: ["customer-ledger"] });
       qc.invalidateQueries({ queryKey: ["invoices"] });
       qc.invalidateQueries({ queryKey: ["dashboard"] });
+      qc.invalidateQueries({ queryKey: ["khata-summary"] });
     },
   });
 }

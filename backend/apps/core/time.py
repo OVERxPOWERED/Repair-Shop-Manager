@@ -19,6 +19,12 @@ def financial_year_start(d: date) -> int:
     return d.year if d.month >= 4 else d.year - 1
 
 
+def fy_bounds(d: date) -> tuple[date, date]:
+    """Return inclusive (start_date, end_date) of the Indian financial year (April–March) containing `d`."""
+    start_year = financial_year_start(d)
+    return date(start_year, 4, 1), date(start_year + 1, 3, 31)
+
+
 def financial_year_label(fy_start: int) -> str:
     """2026 -> '26-27'."""
     return f"{fy_start % 100:02d}-{(fy_start + 1) % 100:02d}"

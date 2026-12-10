@@ -348,6 +348,7 @@ export function useChangeJobStatus() {
       qc.invalidateQueries({ queryKey: ["item"] });
       qc.invalidateQueries({ queryKey: ["item-movements"] });
       qc.invalidateQueries({ queryKey: ["low-stock"] });
+      qc.invalidateQueries({ queryKey: ["khata-summary"] });
     },
   });
 }
@@ -376,6 +377,7 @@ export function useReopenJob() {
       qc.invalidateQueries({ queryKey: ["item"] });
       qc.invalidateQueries({ queryKey: ["item-movements"] });
       qc.invalidateQueries({ queryKey: ["low-stock"] });
+      qc.invalidateQueries({ queryKey: ["khata-summary"] });
     },
   });
 }

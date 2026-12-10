@@ -25,5 +25,6 @@ urlpatterns = [
         views.CustomerLedgerEntriesView.as_view(),
         name="customer-ledger-entries",
     ),
+    path("khata/summary/", views.KhataSummaryView.as_view(), name="khata-summary"),
     *router.urls,
 ]

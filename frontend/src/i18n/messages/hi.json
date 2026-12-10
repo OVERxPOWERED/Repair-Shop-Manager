@@ -307,7 +307,12 @@
     "lowStockTitle": "कम स्टॉक ({count})",
     "lowStockSubtitle": "रीऑर्डर स्तर पर या उससे कम पार्ट्स",
     "quickBill": "त्वरित बिल",
-    "counterSale": "काउंटर बिक्री"
+    "counterSale": "काउंटर बिक्री",
+    "todayMoneyTitle": "आज का हिसाब",
+    "todayEarned": "कमाई",
+    "todayMoneyIn": "आया पैसा",
+    "todayProfit": "मुनाफा",
+    "openKhata": "खाता"
   },
   "more": {
     "title": "अधिक",
@@ -399,7 +404,9 @@
     "dayCloseSubtitle": "गल्ला गिनें और पिछले सेशन देखें",
     "counterSale": "काउंटर बिक्री",
     "counterSaleSubtitle": "बारकोड स्कैन करें, पार्ट्स और सामान बेचें",
-    "salesHistorySubtitle": "बिल, रसीदें और वापसी देखें"
+    "salesHistorySubtitle": "बिल, रसीदें और वापसी देखें",
+    "khataProfit": "खाता / मुनाफा",
+    "khataProfitSubtitle": "दैनिक और मासिक मुनाफा, कमाई और खर्च"
   },
   "settings": {
     "title": "सेटिंग्स",
@@ -2208,6 +2215,42 @@
       "kindSaleCompleted": "काउंटर बिक्री",
       "kindSaleReturn": "बिक्री वापसी",
       "openSaleLink": "बिक्री #{saleNo} खोलें"
+    },
+    "profit": {
+      "title": "खाता / मुनाफा",
+      "subtitle": "दुकान की रोज़ाना और मासिक कमाई",
+      "day": "दिन",
+      "month": "महीना",
+      "today": "आज",
+      "thisMonth": "यह महीना",
+      "prevPeriod": "पिछला",
+      "nextPeriod": "अगला",
+      "heroProfit": "मुनाफा",
+      "heroEarned": "कुल कमाई",
+      "profitHelp": "डिलीवर किए काम और बेचे गए सामान की कीमत, इस्तेमाल हुए पार्ट्स और दुकान के खर्च घटाकर।",
+      "earnedTitle": "कमाई",
+      "earnedJobs": "रिपेयर काम",
+      "earnedSales": "काउंटर बिक्री",
+      "returns": "वापसी",
+      "countsSummary": "{delivered} डिलीवर · {received} आए · {sales} बिक्री",
+      "partsCostTitle": "पार्ट्स की लागत",
+      "partsCostJobs": "रिपेयर में पार्ट्स",
+      "partsCostSales": "बेचे गए आइटम",
+      "expensesTitle": "खर्च",
+      "viewExpenses": "खर्च देखें",
+      "noExpenses": "कोई दुकान खर्च नहीं",
+      "moneyInTitle": "आया पैसा",
+      "udhaarGivenTitle": "दिया उधार",
+      "udhaarGivenHint": "इस अवधि के काम और बिक्री का बकाया",
+      "viewDues": "उधार देखें",
+      "partsPurchasesTitle": "पार्ट्स खरीद पर खर्च (स्टॉक)",
+      "notCountedInProfit": "मुनाफे में नहीं गिना गया",
+      "dailyBreakdownTitle": "दिन के हिसाब से विवरण",
+      "dailyEarned": "कमाई",
+      "dailyMoneyIn": "आया",
+      "dailyProfit": "मुनाफा",
+      "emptyTitle": "इस अवधि में कोई गतिविधि नहीं",
+      "emptyBody": "इस अवधि के डिलीवर जॉब्स, बिक्री, पेमेंट और खर्च यहाँ दिखेंगे।"
     }
   },
   "inventory": {

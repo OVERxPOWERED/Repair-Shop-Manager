@@ -369,3 +369,49 @@ class CollectDuesSerializer(serializers.Serializer):
     mode = serializers.ChoiceField(choices=PaymentMode.choices)
     reference = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
     idempotency_key = serializers.UUIDField(required=False, allow_null=True)
+
+
+class KhataExpenseCategorySummarySerializer(serializers.Serializer):
+    category_id = serializers.CharField()
+    name = serializers.CharField()
+    code = serializers.CharField()
+    amount = serializers.IntegerField()
+
+
+class KhataMoneyInSerializer(serializers.Serializer):
+    cash = serializers.IntegerField()
+    upi = serializers.IntegerField()
+    card = serializers.IntegerField()
+    bank = serializers.IntegerField()
+    total = serializers.IntegerField()
+
+
+class KhataDailyPointSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    earned = serializers.IntegerField()
+    profit = serializers.IntegerField(allow_null=True)
+    money_in = serializers.IntegerField()
+
+
+class KhataSummarySerializer(serializers.Serializer):
+    period = serializers.ChoiceField(choices=("day", "month", "custom"))
+    start_date = serializers.DateField()
+    end_date = serializers.DateField()
+    can_see_profit = serializers.BooleanField()
+    earned_jobs = serializers.IntegerField()
+    earned_sales = serializers.IntegerField()
+    returns = serializers.IntegerField()
+    earned_total = serializers.IntegerField()
+    parts_cost_jobs = serializers.IntegerField(allow_null=True)
+    parts_cost_sales = serializers.IntegerField(allow_null=True)
+    parts_cost_total = serializers.IntegerField(allow_null=True)
+    expenses_total = serializers.IntegerField(allow_null=True)
+    expenses_by_category = KhataExpenseCategorySummarySerializer(many=True, allow_null=True)
+    parts_purchases_total = serializers.IntegerField(allow_null=True)
+    profit = serializers.IntegerField(allow_null=True)
+    money_in = KhataMoneyInSerializer()
+    udhaar_given = serializers.IntegerField()
+    jobs_received = serializers.IntegerField()
+    jobs_delivered = serializers.IntegerField()
+    sales_count = serializers.IntegerField()
+    daily = KhataDailyPointSerializer(many=True, allow_null=True)

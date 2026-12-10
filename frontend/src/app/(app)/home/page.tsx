@@ -26,7 +26,8 @@ import { todayIst } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { useDashboardSummary, useJobs } from "@/features/jobs/api";
 import { useCurrentShopDetails } from "@/features/billing/api";
-import { useCurrentRegister, useDues } from "@/features/khata/api";
+import { useCurrentRegister, useDues, useKhataSummary } from "@/features/khata/api";
+import { formatKhataPaise } from "@/features/khata/khata-utils";
 import { useLowStockItems } from "@/features/inventory/api";
 import { OpenDrawerSheet } from "@/features/khata/OpenDrawerSheet";
 import { usePendingJoinRequests } from "@/features/staff/api";
@@ -40,6 +41,8 @@ export default function HomePage() {
   const tKhata = useTranslations("khata");
   const { user, pendingInvites } = useAuthStore();
   const canViewReports = usePermission("reports.view_basic");
+  const canViewProfit = usePermission("reports.view_profit");
+  const canSeeCostProfit = usePermission("money.see_cost_profit");
   const canManageStaff = usePermission("staff.manage");
   const canCloseRegister = usePermission("register.close");
   const canViewPayments = usePermission("payments.view");
@@ -76,6 +79,13 @@ export default function HomePage() {
   } = useDashboardSummary(today);
 
   const {
+    data: khataToday,
+    isLoading: isLoadingKhataToday,
+    isRefetching: isRefetchingKhataToday,
+    refetch: refetchKhataToday,
+  } = useKhataSummary({ period: "day", date: today, enabled: canViewReports });
+
+  const {
     data: recentJobsData,
     isLoading: isLoadingRecent,
     isRefetching: isRefetchingRecent,
@@ -88,13 +98,15 @@ export default function HomePage() {
     refetch: refetchVisitsToday,
   } = useJobs({ visits_today: true, page_size: 1 });
 
-  const isRefreshing = isRefetchingSummary || isRefetchingRecent || isRefetchingVisitsToday;
+  const isRefreshing =
+    isRefetchingSummary || isRefetchingRecent || isRefetchingVisitsToday || isRefetchingKhataToday;
 
   const handleRefresh = async () => {
     await Promise.all([
       refetchSummary(),
       refetchRecent(),
       refetchVisitsToday(),
+      ...(canViewReports ? [refetchKhataToday()] : []),
       ...(canCloseRegister ? [refetchRegister()] : []),
       ...(canViewPayments ? [refetchDues()] : []),
       ...(canViewInventory && trackInventory ? [refetchLowStock()] : []),
@@ -283,29 +295,76 @@ export default function HomePage() {
         </Link>
       )}
 
-      {/* Today's Collection Card (gated to reports.view_basic) */}
-      {canViewReports && summary?.collected_today_paise !== null && summary?.collected_today_paise !== undefined && (
+      {/* Today's Money Card (gated to reports.view_basic) */}
+      {canViewReports && (
         <Link
-          href="/more/reports/"
-          className="flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-card border border-neutral-200/90 dark:border-border shadow-sm hover:border-emerald-500/50 transition-colors"
+          href="/more/khata/"
+          data-testid="home-today-money-card"
+          className="block p-4 rounded-2xl bg-white dark:bg-card border border-neutral-200/90 dark:border-border shadow-sm hover:border-emerald-500/50 transition-colors space-y-2.5"
         >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <Coins className="w-5 h-5" />
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <Coins className="w-4 h-4" />
+              </div>
+              <span className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-300">
+                {t("todayMoneyTitle")}
+              </span>
             </div>
-            <div>
-              <p className="text-[11px] font-bold text-neutral-600 dark:text-neutral-300 uppercase tracking-wider">
-                {t("todaysCollection")}
-              </p>
-              <p className="text-lg font-black text-neutral-900 dark:text-white tabular-nums">
-                {formatPaise(summary.collected_today_paise)}
-              </p>
+            <div className="flex items-center gap-1 text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+              <span>{t("openKhata")}</span>
+              <ChevronRight className="w-4 h-4" />
             </div>
           </div>
-          <div className="flex items-center gap-1 text-xs font-semibold text-neutral-600 dark:text-neutral-300">
-            <span>{t("viewReports")}</span>
-            <ChevronRight className="w-4 h-4" />
-          </div>
+
+          {isLoadingKhataToday ? (
+            <div className="grid grid-cols-3 gap-2">
+              <Skeleton className="h-10 rounded-xl" />
+              <Skeleton className="h-10 rounded-xl" />
+              <Skeleton className="h-10 rounded-xl" />
+            </div>
+          ) : khataToday ? (
+            <div
+              className={`grid gap-2 ${
+                canViewProfit && canSeeCostProfit && khataToday.profit !== null
+                  ? "grid-cols-3"
+                  : "grid-cols-2"
+              }`}
+            >
+              <div>
+                <p className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                  {t("todayEarned")}
+                </p>
+                <p className="text-sm font-black text-neutral-950 dark:text-white tabular-nums">
+                  {formatKhataPaise(khataToday.earned_total)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                  {t("todayMoneyIn")}
+                </p>
+                <p className="text-sm font-black text-neutral-950 dark:text-white tabular-nums">
+                  {formatKhataPaise(khataToday.money_in.total)}
+                </p>
+              </div>
+              {canViewProfit && canSeeCostProfit && khataToday.profit !== null && (
+                <div>
+                  <p className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                    {t("todayProfit")}
+                  </p>
+                  <p
+                    className={`text-sm font-black tabular-nums ${
+                      khataToday.profit >= 0
+                        ? "text-emerald-700 dark:text-emerald-400"
+                        : "text-rose-700 dark:text-rose-400"
+                    }`}
+                  >
+                    {formatKhataPaise(khataToday.profit)}
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : null}
         </Link>
       )}
 

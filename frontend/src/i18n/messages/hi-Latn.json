@@ -307,7 +307,12 @@
     "lowStockTitle": "Low stock ({count})",
     "lowStockSubtitle": "Reorder level par ya usse kam parts",
     "quickBill": "Quick Bill",
-    "counterSale": "Counter sale"
+    "counterSale": "Counter sale",
+    "todayMoneyTitle": "Aaj ka Hisab",
+    "todayEarned": "Kamai",
+    "todayMoneyIn": "Aaya Paisa",
+    "todayProfit": "Munafa",
+    "openKhata": "Khata"
   },
   "more": {
     "title": "More",
@@ -399,7 +404,9 @@
     "dayCloseSubtitle": "Galla ginein aur pichhle sessions dekhein",
     "counterSale": "Counter sale",
     "counterSaleSubtitle": "Barcode scan karein, parts aur accessories bechein",
-    "salesHistorySubtitle": "Bills, receipts aur returns dekhein"
+    "salesHistorySubtitle": "Bills, receipts aur returns dekhein",
+    "khataProfit": "Khata / Profit",
+    "khataProfitSubtitle": "Rozana aur mahine ka munafa, kamai aur kharch"
   },
   "settings": {
     "title": "Settings",
@@ -2208,6 +2215,42 @@
       "kindSaleCompleted": "Counter sale",
       "kindSaleReturn": "Sale return",
       "openSaleLink": "Sale #{saleNo} kholein"
+    },
+    "profit": {
+      "title": "Khata / Profit",
+      "subtitle": "Dukaan ki rozana aur mahine ki kamai",
+      "day": "Din",
+      "month": "Mahina",
+      "today": "Aaj",
+      "thisMonth": "Yeh mahina",
+      "prevPeriod": "Pichhla",
+      "nextPeriod": "Agla",
+      "heroProfit": "Munafa",
+      "heroEarned": "Kul Kamai",
+      "profitHelp": "Deliver kiye kaam aur beche gaye saaman ki kamai, lagaye gaye parts aur dukaan ke kharch ghatakar.",
+      "earnedTitle": "Kamai",
+      "earnedJobs": "Repairs",
+      "earnedSales": "Counter sales",
+      "returns": "Returns",
+      "countsSummary": "{delivered} delivered · {received} aaye · {sales} sales",
+      "partsCostTitle": "Parts ki lagat",
+      "partsCostJobs": "Repairs mein parts",
+      "partsCostSales": "Beche gaye items",
+      "expensesTitle": "Kharch",
+      "viewExpenses": "Expenses dekhein",
+      "noExpenses": "Koi dukaan kharch nahi",
+      "moneyInTitle": "Aaya paisa",
+      "udhaarGivenTitle": "Diya udhaar",
+      "udhaarGivenHint": "Is period ke kaam aur sales ka baki paisa",
+      "viewDues": "Dues dekhein",
+      "partsPurchasesTitle": "Parts khareed par kharch (stock)",
+      "notCountedInProfit": "Profit mein nahi gina gaya",
+      "dailyBreakdownTitle": "Din ke hisab se",
+      "dailyEarned": "Kamai",
+      "dailyMoneyIn": "Aaya",
+      "dailyProfit": "Profit",
+      "emptyTitle": "Is period mein koi activity nahi",
+      "emptyBody": "Is period ke delivered jobs, sales, payments aur kharch yahan dikhenge."
     }
   },
   "inventory": {

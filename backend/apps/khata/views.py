@@ -1,3 +1,4 @@
+import calendar
 import datetime
 import re
 
@@ -5,7 +6,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import BigIntegerField, F, Q, Sum, Value
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -17,6 +18,7 @@ from apps.core.api.concurrency import expected_version, save_with_version
 from apps.core.api.errors import DomainError
 from apps.core.api.idempotency import idempotent
 from apps.core.api.renderers import Enveloped
+from apps.core.time import today_ist
 from apps.customers.models import Customer
 from apps.customers.visibility import can_see_customer_phone, present_phone
 from apps.khata.dues import (
@@ -28,6 +30,7 @@ from apps.khata.dues import (
 )
 from apps.khata.filters import ExpenseFilter
 from apps.khata.models import CashRegisterSession, Expense, ExpenseCategory, RecurringExpense
+from apps.khata.profit import period_summary
 from apps.khata.serializers import (
     CashRegisterSessionSerializer,
     CollectDuesSerializer,
@@ -37,6 +40,7 @@ from apps.khata.serializers import (
     ExpenseCategorySerializer,
     ExpensePhotoUploadSerializer,
     ExpenseSerializer,
+    KhataSummarySerializer,
     RecurringExpenseSerializer,
     RegisterCloseSerializer,
     RegisterOpenSerializer,
@@ -512,3 +516,120 @@ class CustomerLedgerEntriesView(ShopScopedAPIView):
         data = CustomerLedgerEntrySerializer(entry, context={"request": request}).data
         data["balance_paise"] = customer_balance_paise(customer)
         return Response(data, status=status.HTTP_201_CREATED)
+
+
+@extend_schema(tags=["Khata"])
+class KhataSummaryView(ShopScopedAPIView):
+    permission_map = {"get": "reports.view_basic"}
+    http_method_names = ["get", "head", "options"]
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="period",
+                type=str,
+                required=False,
+                enum=["day", "month", "custom"],
+                description="Summary period: day, month, or custom.",
+            ),
+            OpenApiParameter(
+                name="date",
+                type=str,
+                required=False,
+                description="IST date YYYY-MM-DD (used for day and month; defaults to today IST).",
+            ),
+            OpenApiParameter(
+                name="from",
+                type=str,
+                required=False,
+                description="Start IST date YYYY-MM-DD (required when period=custom).",
+            ),
+            OpenApiParameter(
+                name="to",
+                type=str,
+                required=False,
+                description="End IST date YYYY-MM-DD (required when period=custom, max 366 days).",
+            ),
+        ],
+        responses={200: KhataSummarySerializer},
+    )
+    def get(self, request):
+        period = (request.query_params.get("period") or "day").strip().lower()
+        if period not in ("day", "month", "custom"):
+            raise DomainError(
+                "Invalid period; expected day, month, or custom.",
+                code="validation.failed",
+                status=400,
+                fields={"period": ["Expected day, month, or custom."]},
+            )
+
+        if period in ("day", "month"):
+            target_date = _parse_optional_date(request.query_params.get("date"), "date") or today_ist()
+            if period == "day":
+                start_date = end_date = target_date
+            else:
+                last_day = calendar.monthrange(target_date.year, target_date.month)[1]
+                start_date = target_date.replace(day=1)
+                end_date = target_date.replace(day=last_day)
+        else:
+            from_date = _parse_optional_date(request.query_params.get("from"), "from")
+            to_date = _parse_optional_date(request.query_params.get("to"), "to")
+            if from_date is None or to_date is None:
+                missing = {}
+                if from_date is None:
+                    missing["from"] = ["'from' date is required when period=custom."]
+                if to_date is None:
+                    missing["to"] = ["'to' date is required when period=custom."]
+                raise DomainError(
+                    "Both 'from' and 'to' dates are required for custom period.",
+                    code="validation.failed",
+                    status=400,
+                    fields=missing,
+                )
+            if to_date < from_date:
+                raise DomainError(
+                    "'to' date cannot be earlier than 'from' date.",
+                    code="validation.failed",
+                    status=400,
+                    fields={"to": ["'to' date cannot be earlier than 'from' date."]},
+                )
+            if (to_date - from_date).days > 366:
+                raise DomainError(
+                    "Custom date range cannot exceed 366 days.",
+                    code="validation.failed",
+                    status=400,
+                    fields={"to": ["Date range cannot exceed 366 days."]},
+                )
+            start_date, end_date = from_date, to_date
+
+        include_daily = period == "month"
+        summary = period_summary(request.shop, start_date, end_date, include_daily=include_daily)
+
+        membership = getattr(request, "membership", None)
+        can_see_profit = bool(
+            membership and membership.has_perm("reports.view_profit") and membership.has_perm("money.see_cost_profit")
+        )
+
+        if not can_see_profit:
+            summary["parts_cost_jobs"] = None
+            summary["parts_cost_sales"] = None
+            summary["parts_cost_total"] = None
+            summary["expenses_total"] = None
+            summary["expenses_by_category"] = None
+            summary["parts_purchases_total"] = None
+            summary["profit"] = None
+            if include_daily and summary.get("daily") is not None:
+                for day_row in summary["daily"]:
+                    day_row["profit"] = None
+
+        payload = {
+            "period": period,
+            "start_date": start_date.isoformat(),
+            "end_date": end_date.isoformat(),
+            "can_see_profit": can_see_profit,
+            **summary,
+        }
+        if not include_daily:
+            payload["daily"] = None
+
+        return Response(payload)

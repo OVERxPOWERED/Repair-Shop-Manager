@@ -136,6 +136,8 @@ export const khataKeys = {
     ["dues", shopId, sort, q] as const,
   customerLedger: (shopId: string | null, customerId: string | null) =>
     ["customer-ledger", shopId, customerId] as const,
+  summary: (shopId: string | null, period: string, date: string) =>
+    ["khata-summary", shopId, period, date] as const,
 };
 
 export function useExpenseCategories({ activeOnly = false, enabled = true } = {}) {
@@ -229,6 +231,7 @@ export function useCreateExpense() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["expenses"] });
       qc.invalidateQueries({ queryKey: ["register"] });
+      qc.invalidateQueries({ queryKey: ["khata-summary"] });
     },
   });
 }
@@ -245,6 +248,7 @@ export function useUpdateExpense() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["expenses"] });
       qc.invalidateQueries({ queryKey: ["register"] });
+      qc.invalidateQueries({ queryKey: ["khata-summary"] });
     },
   });
 }
@@ -256,6 +260,7 @@ export function useDeleteExpense() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["expenses"] });
       qc.invalidateQueries({ queryKey: ["register"] });
+      qc.invalidateQueries({ queryKey: ["khata-summary"] });
     },
   });
 }
@@ -542,6 +547,7 @@ export function useCollectDues(customerId: string) {
       qc.invalidateQueries({ queryKey: ["jobs"] });
       qc.invalidateQueries({ queryKey: ["register"] });
       qc.invalidateQueries({ queryKey: ["dashboard"] });
+      qc.invalidateQueries({ queryKey: ["khata-summary"] });
     },
   });
 }
@@ -565,5 +571,69 @@ export function useAddLedgerEntry(customerId: string) {
       qc.invalidateQueries({ queryKey: ["customer"] });
       qc.invalidateQueries({ queryKey: ["customer-ledger"] });
     },
+  });
+}
+
+export type KhataExpenseCategorySummary = {
+  category_id: string;
+  name: string;
+  code: string;
+  amount: number;
+};
+
+export type KhataDailyPoint = {
+  date: string;
+  earned: number;
+  profit: number | null;
+  money_in: number;
+};
+
+export type KhataSummary = {
+  period: "day" | "month" | "custom";
+  start_date: string;
+  end_date: string;
+  can_see_profit: boolean;
+  earned_jobs: number;
+  earned_sales: number;
+  returns: number;
+  earned_total: number;
+  parts_cost_jobs: number | null;
+  parts_cost_sales: number | null;
+  parts_cost_total: number | null;
+  expenses_total: number | null;
+  expenses_by_category: KhataExpenseCategorySummary[] | null;
+  parts_purchases_total: number | null;
+  profit: number | null;
+  money_in: {
+    cash: number;
+    upi: number;
+    card: number;
+    bank: number;
+    total: number;
+  };
+  udhaar_given: number;
+  jobs_received: number;
+  jobs_delivered: number;
+  sales_count: number;
+  daily: KhataDailyPoint[] | null;
+};
+
+export function useKhataSummary({
+  period,
+  date,
+  enabled = true,
+}: {
+  period: "day" | "month";
+  date: string;
+  enabled?: boolean;
+}) {
+  const shopId = useAuthStore((s) => s.shopId);
+  return useQuery({
+    queryKey: khataKeys.summary(shopId, period, date),
+    queryFn: () => {
+      const params = new URLSearchParams({ period, date });
+      return api<KhataSummary>(`/khata/summary/?${params.toString()}`);
+    },
+    enabled: Boolean(shopId) && Boolean(date) && enabled,
   });
 }

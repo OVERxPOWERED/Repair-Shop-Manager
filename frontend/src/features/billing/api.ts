@@ -176,6 +176,7 @@ export function useRecordPayment(jobId: string) {
       queryClient.invalidateQueries({ queryKey: ["customer"] });
       queryClient.invalidateQueries({ queryKey: ["customer-ledger"] });
       queryClient.invalidateQueries({ queryKey: ["register"] });
+      queryClient.invalidateQueries({ queryKey: ["khata-summary"] });
     },
   });
 }
@@ -207,6 +208,7 @@ export function useRefundPayment() {
       queryClient.invalidateQueries({ queryKey: ["customer"] });
       queryClient.invalidateQueries({ queryKey: ["customer-ledger"] });
       queryClient.invalidateQueries({ queryKey: ["register"] });
+      queryClient.invalidateQueries({ queryKey: ["khata-summary"] });
     },
   });
 }

@@ -87,5 +87,72 @@ test.describe("Khata Expenses and Day Close Flow", () => {
 
     await expect(page.getByText(/session history/i)).toBeVisible();
     await expect(page.getByText(/opened by vikram shah/i)).toBeVisible();
+
+    // 4. Create one paid job (₹1,500 UPI) and deliver it -> Khata day view shows Earned ₹1,500 and Profit ₹1,450
+    await page.locator("nav").getByRole("link", { name: /home/i }).dispatchEvent("click");
+    await expect(page).toHaveURL(/\/home\/?/);
+
+    await page.getByRole("link", { name: /add job sheet/i }).first().click();
+    await expect(page).toHaveURL(/\/jobs\/new\/?/);
+
+    await page.getByRole("button", { name: /new customer/i }).click();
+    await page.getByLabel(/customer name/i).fill("Suresh Patil");
+    await page.getByLabel(/mobile number/i).fill("7777033445");
+
+    await page.getByRole("button", { name: /^mobile$/i }).click();
+    await page.getByRole("button", { name: /\+ other brand/i }).click();
+    await page.getByPlaceholder(/specify brand name/i).fill("Samsung");
+    await page.locator("#intake-device-model").fill("Galaxy A54");
+    await page.getByRole("button", { name: /^next$/i }).click();
+
+    await page.getByLabel(/fault description/i).fill("Charging port replacement");
+    await page.getByRole("button", { name: /^next$/i }).click();
+
+    const estimateInput = page.locator("#intake-estimate-cost");
+    await expect(estimateInput).toBeVisible();
+    await estimateInput.fill("1500");
+    await page.getByRole("button", { name: /^review$/i }).click();
+    await page.getByRole("button", { name: /create job sheet/i }).click();
+    await expect(page).toHaveURL(/\/jobs\/detail\/\?id=/, { timeout: 15000 });
+
+    // Record ₹1,500 UPI payment
+    await page.getByRole("button", { name: /^collect$/i }).dispatchEvent("click");
+    await expect(page.getByText(/record payment/i).first()).toBeVisible();
+    await page.getByRole("button", { name: /^upi$/i }).click();
+    await page.getByRole("button", { name: /save payment/i }).click();
+    await expect(page.getByText(/save payment/i)).toHaveCount(0, { timeout: 10000 });
+
+    // Deliver the job
+    const advanceStatus = async (targetPattern: RegExp) => {
+      await page.getByRole("button", { name: /update status/i }).dispatchEvent("click");
+      await page.getByRole("button", { name: targetPattern }).click();
+      await page.getByRole("button", { name: /confirm status change/i }).click();
+      await expect(page.getByRole("button", { name: /confirm status change/i })).toHaveCount(0, {
+        timeout: 10000,
+      });
+    };
+
+    await advanceStatus(/in repair/i);
+    await advanceStatus(/^repaired$/i);
+    await advanceStatus(/ready for pickup/i);
+    await advanceStatus(/^delivered$/i);
+
+    // 5. Home Today money card shows Earned ₹1,500, Money in ₹1,500, Profit ₹1,450 (1500 - 50 expense)
+    await page.locator("nav").getByRole("link", { name: /home/i }).dispatchEvent("click");
+    await expect(page).toHaveURL(/\/home\/?/);
+
+    const todayCard = page.getByTestId("home-today-money-card");
+    await expect(todayCard).toBeVisible({ timeout: 10000 });
+    await expect(todayCard).toContainText("₹1,500");
+    await expect(todayCard).toContainText("₹1,450");
+
+    // 6. Tap Home card -> Khata day view shows Earned ₹1,500 and Profit ₹1,450
+    await todayCard.click();
+    await expect(page).toHaveURL(/\/more\/khata\/?/);
+
+    await expect(page.getByTestId("khata-hero-profit")).toHaveText("₹1,450", { timeout: 10000 });
+    await expect(page.getByTestId("khata-earned-total")).toHaveText("₹1,500");
+    await expect(page.getByTestId("khata-money-in-total")).toHaveText("₹1,500");
+    await expect(page.getByText(/work delivered and items sold/i)).toBeVisible();
   });
 });

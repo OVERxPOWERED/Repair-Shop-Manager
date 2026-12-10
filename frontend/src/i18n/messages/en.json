@@ -307,7 +307,12 @@
     "lowStockTitle": "Low stock ({count})",
     "lowStockSubtitle": "Parts at or below reorder level",
     "quickBill": "Quick Bill",
-    "counterSale": "Counter sale"
+    "counterSale": "Counter sale",
+    "todayMoneyTitle": "Today",
+    "todayEarned": "Earned",
+    "todayMoneyIn": "Money in",
+    "todayProfit": "Profit",
+    "openKhata": "Khata"
   },
   "more": {
     "title": "More",
@@ -399,7 +404,9 @@
     "dayCloseSubtitle": "Count drawer cash and view session history",
     "counterSale": "Counter sale",
     "counterSaleSubtitle": "Scan barcode, sell parts & accessories",
-    "salesHistorySubtitle": "View bills, receipts & returns"
+    "salesHistorySubtitle": "View bills, receipts & returns",
+    "khataProfit": "Khata / Profit",
+    "khataProfitSubtitle": "Daily & monthly profit, earned, expenses"
   },
   "settings": {
     "title": "Settings",
@@ -2208,6 +2215,42 @@
       "kindSaleCompleted": "Counter sale",
       "kindSaleReturn": "Sale return",
       "openSaleLink": "Open sale #{saleNo}"
+    },
+    "profit": {
+      "title": "Khata / Profit",
+      "subtitle": "Daily & monthly shop profit",
+      "day": "Day",
+      "month": "Month",
+      "today": "Today",
+      "thisMonth": "This month",
+      "prevPeriod": "Previous",
+      "nextPeriod": "Next",
+      "heroProfit": "Profit",
+      "heroEarned": "Earned",
+      "profitHelp": "Work delivered and items sold, minus parts used and shop expenses.",
+      "earnedTitle": "Earned",
+      "earnedJobs": "Repairs",
+      "earnedSales": "Counter sales",
+      "returns": "Returns",
+      "countsSummary": "{delivered} delivered · {received} received · {sales} sales",
+      "partsCostTitle": "Parts cost",
+      "partsCostJobs": "Parts on repairs",
+      "partsCostSales": "Items sold",
+      "expensesTitle": "Expenses",
+      "viewExpenses": "View expenses",
+      "noExpenses": "No shop expenses",
+      "moneyInTitle": "Money in",
+      "udhaarGivenTitle": "Udhaar given",
+      "udhaarGivenHint": "Unpaid balance from work & sales in this period",
+      "viewDues": "View dues",
+      "partsPurchasesTitle": "Spent on parts (stock purchases)",
+      "notCountedInProfit": "Not counted in profit",
+      "dailyBreakdownTitle": "Day-by-day breakdown",
+      "dailyEarned": "Earned",
+      "dailyMoneyIn": "Money in",
+      "dailyProfit": "Profit",
+      "emptyTitle": "No activity in this period",
+      "emptyBody": "Delivered jobs, counter sales, payments, and expenses for this period will show up here."
     }
   },
   "inventory": {
