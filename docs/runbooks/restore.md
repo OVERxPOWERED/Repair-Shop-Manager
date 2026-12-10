@@ -5,33 +5,30 @@
 ## Prerequisites
 
 1. **Age CLI** installed (`sudo apt-get install age` or `brew install age`).
-2. **PostgreSQL 16 client tools** (`pg_restore` matching PostgreSQL 16 server version).
-3. **Private Age Decryption Key**: `fixpro-backup.key` stored securely in password manager / secrets vault.
-4. **AWS CLI / rclone** configured with access to the backup S3 bucket (or manual download from Cloudflare R2 dashboard).
+2. **PostgreSQL 18 client tools** (`pg_restore` 18; backups are made with `pg_dump` 18).
+3. **Private age key**: `~/fixpro-backup-key.txt` on the owner's laptop, with copies on a USB drive and in a password manager. Without it no backup can be opened.
+4. **GitHub CLI** (`gh`) signed in to the repository (backups are GitHub Actions artifacts, kept 30 days). Google Drive copies, once set up, are in `fixpro-backups/daily/`.
 5. **Target Database URL** with superuser/admin privileges on the target instance (e.g. Neon scratch database or local test container).
 
 ---
 
 ## 1. Download Encrypted Backup
 
-Identify the backup filename from the bucket:
+List recent backup runs and download the newest artifact (each artifact is named after its file):
 ```bash
-aws s3 ls s3://$BACKUP_BUCKET/daily/ --endpoint-url $BACKUP_S3_ENDPOINT
+gh run list --workflow backup.yml --limit 5
+gh run download <run-id> --dir /tmp/fixpro-restore
+mv /tmp/fixpro-restore/*/fixpro-*.dump.age fixpro-backup.dump.age
 ```
-
-Download the desired snapshot:
-```bash
-aws s3 cp "s3://$BACKUP_BUCKET/daily/fixpro-YYYYMMDDTHHMMSSZ.dump.age" fixpro-backup.dump.age \
-  --endpoint-url $BACKUP_S3_ENDPOINT
-```
+Or in the browser: GitHub → Actions → Database backup → a run → Artifacts.
 
 ---
 
 ## 2. Decrypt Archive
 
-Using the private key `fixpro-backup.key`:
+Using the private key `~/fixpro-backup-key.txt`:
 ```bash
-age -d -i fixpro-backup.key fixpro-backup.dump.age > fixpro-backup.dump
+age -d -i ~/fixpro-backup-key.txt fixpro-backup.dump.age > fixpro-backup.dump
 ```
 
 Verify that the output file is a valid PostgreSQL custom-format dump:

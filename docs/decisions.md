@@ -138,3 +138,6 @@ Owner: shops will expect money management on day one, so Phase 3 is built before
 
 ## 2026-12-09: Legal pages: MAGNM is a partnership; partner contact shown
 Owner: MAGNM is a partnership firm (Udyam registered, micro, services). The legal pages show Pranav Dubey's contact details alongside the support email. Grievance officer name to come from the owner. The Udyam number and certificate are not published or committed.
+
+## 2026-12-10: Backups: age encryption, GitHub artifacts first, Google Drive before the pilot
+Owner chose age over gpg (simpler key, no expiry, one-command restore). Nightly `pg_dump` (client 18) is encrypted with the owner's age public key and kept as a GitHub Actions artifact for 30 days; no Google sign-in needed to start. A second copy to Google Drive (rclone, 60 days) is added before the first pilot shop enters real customers, so backups survive a problem with the GitHub account. The private key lives only with the owner (laptop, USB, password manager).
