@@ -54,6 +54,7 @@ def record_payment(
     idempotency_key,
     notes: str = "",
     request=None,
+    allow_exceed_balance: bool = False,
 ) -> Payment:
     """
     Records an incoming payment against a job.
@@ -70,13 +71,14 @@ def record_payment(
         if existing:
             return existing
 
-        balance = job_balance_paise(locked_job)
-        if amount_paise > balance:
-            raise DomainError(
-                "Payment amount exceeds outstanding balance.",
-                code="payment.exceeds_balance",
-                fields={"amount_paise": ["Payment amount exceeds outstanding balance."]},
-            )
+        if not allow_exceed_balance:
+            balance = job_balance_paise(locked_job)
+            if amount_paise > balance:
+                raise DomainError(
+                    "Payment amount exceeds outstanding balance.",
+                    code="payment.exceeds_balance",
+                    fields={"amount_paise": ["Payment amount exceeds outstanding balance."]},
+                )
 
         issued_invoice = (
             locked_job.invoices.filter(status="issued", deleted_at__isnull=True).exclude(kind="credit_note").first()
@@ -378,4 +380,5 @@ def record_advance(
         idempotency_key=idempotency_key,
         notes="Advance payment at intake",
         request=request,
+        allow_exceed_balance=True,
     )

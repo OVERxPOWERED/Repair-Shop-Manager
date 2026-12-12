@@ -103,7 +103,7 @@ export default function KhataProfitPage() {
 
   if (!canViewBasic) {
     return (
-      <div className="min-h-screen bg-neutral-50 dark:bg-background pb-24">
+      <div className="flex-1 bg-neutral-50 dark:bg-background pb-6">
         <header className="sticky top-0 z-30 bg-white/95 dark:bg-background/95 backdrop-blur-md border-b border-neutral-200/80 dark:border-border px-4 py-3.5">
           <div className="max-w-xl mx-auto flex items-center gap-3">
             <button
@@ -145,7 +145,7 @@ export default function KhataProfitPage() {
     period === "day" ? formatDayLabel(selectedDate, locale) : formatMonthLabel(selectedDate, locale);
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-background pb-24">
+    <div className="flex-1 bg-neutral-50 dark:bg-background pb-6">
       {/* Header + Day/Month Toggle + Date Stepper */}
       <header className="sticky top-0 z-30 bg-white/95 dark:bg-background/95 backdrop-blur-md border-b border-neutral-200/80 dark:border-border px-4 py-3 space-y-2.5">
         <div className="max-w-xl mx-auto flex items-center justify-between gap-2">

@@ -11,7 +11,8 @@
     "loading": "Loading ho raha hai...",
     "close": "Band karein",
     "appName": "FixPro",
-    "submitting": "Submit ho raha hai..."
+    "submitting": "Submit ho raha hai...",
+    "optional": "optional"
   },
   "nav": {
     "home": "Home",
@@ -312,7 +313,14 @@
     "todayEarned": "Kamai",
     "todayMoneyIn": "Aaya Paisa",
     "todayProfit": "Munafa",
-    "openKhata": "Khata"
+    "openKhata": "Khata",
+    "greetingMorning": "Suprabhat",
+    "greetingAfternoon": "Namaste",
+    "greetingEvening": "Shubh Sandhya",
+    "greetingFallbackName": "Dost",
+    "greetingSubtitle": "Apni dukaan ko smoothly chalayein.",
+    "refreshDashboard": "Dashboard refresh karein",
+    "pendingJoinRequestsTitle": "{count} staff join request pending"
   },
   "more": {
     "title": "More",
@@ -999,7 +1007,14 @@
       "noCandidatesFound": "Image/barcode mein koi valid IMEI nahi mila",
       "convertedImeisvBadge": "IMEISV se convert kiya gaya",
       "duplicateWarning": "Pehle dekha gaya: {customer} (Job #{jobNo})",
-      "duplicateWarningNoJob": "{customer} ke paas pehle dekha gaya"
+      "duplicateWarningNoJob": "{customer} ke paas pehle dekha gaya",
+      "scanSheetTitle": "Code scan karein",
+      "scanSheetDesc": "Camera use karein ya gallery se photo chunein.",
+      "scanWithCamera": "Camera se scan karein",
+      "scanWithCameraDesc": "Barcode scan karein ya clear photo lein",
+      "chooseFromGallery": "Gallery se chunein",
+      "chooseFromGalleryDesc": "Saved photo ya screenshot select karein",
+      "noBarcodeFound": "Image mein barcode nahi mila. Clear photo lein ya manually enter karein."
     },
     "checkImei": {
       "title": "Check IMEI",
@@ -1629,15 +1644,16 @@
         "card": "Card",
         "bank": "Bank Transfer"
       },
-      "upiRefLabel": "UPI Ref / UTR Number",
-      "cardRefLabel": "Card Auth / Slip Ref",
-      "bankRefLabel": "Bank Transfer Ref / IMPS",
+      "upiRefLabel": "UPI Ref / UTR Number (optional)",
+      "cardRefLabel": "Card Auth / Slip Ref (optional)",
+      "bankRefLabel": "Bank Transfer Ref / IMPS (optional)",
       "notesLabel": "Notes (Optional)",
       "notesPlaceholder": "e.g. Ramesh ne GPay se diya",
       "recordedSuccess": "Payment successfully record ho gaya",
       "recordFailed": "Payment record karne me fail hua",
       "printReceipt": "Receipt print karein",
-      "saveAndPrint": "Save & Print karein"
+      "saveAndPrint": "Save & Print karein",
+      "refPlaceholder": "Optional: UPI Ref / UTR / Slip No."
     },
     "upiQr": {
       "title": "UPI Dynamic QR",
@@ -2568,5 +2584,17 @@
     "returnReasonRequired": "Kripya return ka reason likhein.",
     "returnSuccessToast": "Return record ho gaya",
     "confirmReturnBtn": "Return confirm karein"
+  },
+  "search": {
+    "openLabel": "App mein search karein",
+    "title": "FixPro mein search karein",
+    "placeholder": "Pages, jobs, customers, parts search karein (En / हिंदी / Hinglish)...",
+    "screensHeading": "Screens aur Settings",
+    "jobsHeading": "Jobs",
+    "customersHeading": "Customers",
+    "partsHeading": "Parts & Stock",
+    "searching": "Search ho raha hai...",
+    "noResults": "Koi matching screen ya record nahi mila.",
+    "tip": "English, हिन्दी ya Hinglish mein type karein (jaise: udhaar, khata, उधार, naya job, printer)"
   }
 }

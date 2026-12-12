@@ -38,10 +38,19 @@ Never let a prospect's printer be the first real printer the code meets.
 
 Printers that pass everything go into the **supported printer list** (`docs/printers.md`). Ask every prospect for their printer model (`docs/ROADMAP-v4.md` §7.1).
 
-### A3. End-to-end on the release build, on Cloud Run
-- [ ] Google sign-in → create shop → create a job with photo → status changes → invoice → UPI QR → PDF share on WhatsApp → tracking link opens on another phone · Date: ______
-- [ ] Join code: a second phone joins as staff, owner approves · Date: ______
-- [ ] Backup ran and a restore was tested (`docs/runbooks/restore.md`) · Date: ______
+### A3. End-to-end self-test on the phone build (before any external shop)
+- [x] `0.6` Native Google sign-in works on Android build against Render · Date: 2026-12-12 (Redmi 6, Android 9)
+- [x] `T1` Always-on (UptimeRobot) + GitHub `backup.yml` & `cron.yml` secrets set and green · Date: 2026-12-12 (backup run `48992581813` green)
+- [ ] `T2` Onboarding: create shop, GST/non-GST, scan UPI QR with UPI app, settings & `en`/`hi`/`hi-Latn` · Date: ______
+- [ ] `T3` Walk-in phone job: 3-step intake (<60 s), photo, status changes, invoice, credit note, UPI QR, A4 PDF, WhatsApp share, tracking link on another phone · Date: ______
+- [ ] `T4` On-site AC/appliance job: serial/model + search, visit address/date/slot, visiting fee, Visits today (Maps/Call), tracking link · Date: ______
+- [ ] `T6` Expenses (bill photo, recurring) + Day-end cash close (open, close with denominations, owner reopen) · Date: ______
+- [ ] `T7` Udhaar / Dues: partial payment → Dues screen → WhatsApp + UPI reminder → collect → statement PDF · Date: ______
+- [ ] `T8` Parts & Stock: parts catalogue, supplier, stock-in, adjustment, parts on job (reserve → deduct → return on cancel), low-stock reorder, "Track stock" OFF · Date: ______
+- [ ] `T9` Quick Bill / Counter sale: split payments, optional GST invoice, receipt, return + credit note · Date: ______
+- [ ] `T10` Khata / Profit: Home "Today" card + daily/monthly profit match hand calculation; hidden from non-profit staff · Date: ______
+- [ ] `T11` Staff join code on second phone, owner approval, role restrictions, Audit log, Trash restore, Export · Date: ______
+- [ ] `T12` Backup ran and a restore was tested (`docs/runbooks/restore.md`) · Date: ______
 
 ---
 

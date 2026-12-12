@@ -13,22 +13,22 @@ export default function WelcomePage() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen w-full max-w-md mx-auto flex flex-col justify-between p-6 bg-background text-foreground animate-in fade-in duration-300">
+    <div className="flex-1 w-full max-w-md mx-auto flex flex-col justify-between px-6 py-4 bg-background text-foreground animate-in fade-in duration-300">
       {/* Top Bar with Language Selector */}
-      <div className="flex justify-end pt-2">
+      <div className="flex justify-end pt-1">
         <LanguageSwitcher />
       </div>
 
       {/* Hero Illustration & Pitch */}
-      <div className="flex flex-col items-center gap-6 my-auto text-center px-2">
-        <div className="relative flex h-32 w-32 items-center justify-center rounded-3xl bg-neutral-900 text-white shadow-2xl shadow-neutral-950/20">
-          <Smartphone className="h-16 w-16 text-neutral-100" />
-          <div className="absolute -bottom-2 -right-2 flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md ring-4 ring-background">
-            <Zap className="h-5 w-5" />
+      <div className="flex flex-col items-center gap-5 my-auto text-center px-2 py-4">
+        <div className="relative flex h-28 w-28 items-center justify-center rounded-3xl bg-neutral-900 text-white shadow-2xl shadow-neutral-950/20">
+          <Smartphone className="h-14 w-14 text-neutral-100" />
+          <div className="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md ring-4 ring-background">
+            <Zap className="h-4 w-4" />
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           <h1 className="text-3xl font-extrabold tracking-tight text-neutral-950 sm:text-4xl">
             {t("welcome")}
           </h1>
@@ -44,7 +44,7 @@ export default function WelcomePage() {
       </div>
 
       {/* Action Footer */}
-      <div className="w-full pb-6 pt-4 space-y-3">
+      <div className="w-full pb-2 pt-2 space-y-3">
         <GoogleSignInButton />
 
         <div className="relative flex items-center justify-center py-1">

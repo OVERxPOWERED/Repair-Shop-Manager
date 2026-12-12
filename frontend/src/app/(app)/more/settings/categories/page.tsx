@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -211,18 +211,81 @@ export default function CategoriesSettingsPage() {
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
-  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [togglingIds, setTogglingIds] = useState<Record<string, boolean>>({});
+  const [optimisticActive, setOptimisticActive] = useState<Record<string, boolean>>({});
+  const [sortActive, setSortActive] = useState<Record<string, boolean>>({});
+  const [recentlyMovedId, setRecentlyMovedId] = useState<string | null>(null);
+
+  const rowRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const prevTopsRef = useRef<Map<string, number>>(new Map());
+
+  const captureRowPositions = () => {
+    const tops = new Map<string, number>();
+    rowRefs.current.forEach((el, id) => {
+      tops.set(id, el.getBoundingClientRect().top);
+    });
+    prevTopsRef.current = tops;
+  };
 
   const sortedCategories = useMemo(
     () =>
-      [...categories].sort(
-        (a, b) =>
-          Number(b.is_active) - Number(a.is_active) ||
+      [...categories].sort((a, b) => {
+        const aSort = sortActive[a.id] ?? a.is_active;
+        const bSort = sortActive[b.id] ?? b.is_active;
+        return (
+          Number(bSort) - Number(aSort) ||
           a.sort_order - b.sort_order ||
-          categoryLabel(tRoot, a).localeCompare(categoryLabel(tRoot, b)),
-      ),
-    [categories, tRoot],
+          categoryLabel(tRoot, a).localeCompare(categoryLabel(tRoot, b))
+        );
+      }),
+    [categories, sortActive, tRoot],
   );
+
+  const orderKey = useMemo(
+    () => sortedCategories.map((c) => c.id).join(","),
+    [sortedCategories],
+  );
+
+  // Smooth FLIP animation whenever category rows reorder after a toggle.
+  useLayoutEffect(() => {
+    const prevTops = prevTopsRef.current;
+    if (prevTops.size === 0) return;
+    prevTopsRef.current = new Map();
+
+    const animatedEls: HTMLDivElement[] = [];
+    rowRefs.current.forEach((el, id) => {
+      const oldTop = prevTops.get(id);
+      if (oldTop === undefined) return;
+      const newTop = el.getBoundingClientRect().top;
+      const deltaY = oldTop - newTop;
+      if (Math.abs(deltaY) < 1) return;
+
+      el.style.transition = "none";
+      el.style.transform = `translateY(${deltaY}px)`;
+      el.style.willChange = "transform";
+      animatedEls.push(el);
+    });
+
+    if (animatedEls.length === 0) return;
+
+    // Force layout flush so the inverted position paints before transitioning to 0.
+    void document.body.offsetHeight;
+
+    animatedEls.forEach((el) => {
+      el.style.transition = "transform 340ms cubic-bezier(0.22, 1, 0.36, 1)";
+      el.style.transform = "translateY(0)";
+    });
+
+    const cleanupTimer = window.setTimeout(() => {
+      animatedEls.forEach((el) => {
+        el.style.transition = "";
+        el.style.transform = "";
+        el.style.willChange = "";
+      });
+    }, 360);
+
+    return () => window.clearTimeout(cleanupTimer);
+  }, [orderKey]);
 
   const openAddSheet = () => {
     setEditingCategory(null);
@@ -255,16 +318,52 @@ export default function CategoriesSettingsPage() {
   };
 
   const handleToggleActive = async (cat: DeviceCategory) => {
-    if (!canEdit || togglingId === cat.id) return;
-    setTogglingId(cat.id);
+    if (!canEdit || togglingIds[cat.id]) return;
+
+    const currentEffective = optimisticActive[cat.id] ?? cat.is_active;
+    const nextActive = !currentEffective;
+
+    // 1. Flip the switch immediately so the thumb glides smoothly with zero lag.
+    setOptimisticActive((prev) => ({ ...prev, [cat.id]: nextActive }));
+    setTogglingIds((prev) => ({ ...prev, [cat.id]: true }));
+    setRecentlyMovedId(cat.id);
+
+    // 2. After the 200ms switch glide, capture row positions and reorder with FLIP animation.
+    const reorderTimer = window.setTimeout(() => {
+      captureRowPositions();
+      setSortActive((prev) => ({ ...prev, [cat.id]: nextActive }));
+    }, 220);
+
     try {
       await updateMutation.mutateAsync({
         id: cat.id,
         version: cat.version,
-        data: { is_active: !cat.is_active },
+        data: { is_active: nextActive },
       });
       toast.success(tCategories("saved"));
+      setOptimisticActive((prev) => {
+        const next = { ...prev };
+        delete next[cat.id];
+        return next;
+      });
+      setSortActive((prev) => {
+        const next = { ...prev };
+        delete next[cat.id];
+        return next;
+      });
     } catch (err: unknown) {
+      window.clearTimeout(reorderTimer);
+      captureRowPositions();
+      setOptimisticActive((prev) => {
+        const next = { ...prev };
+        delete next[cat.id];
+        return next;
+      });
+      setSortActive((prev) => {
+        const next = { ...prev };
+        delete next[cat.id];
+        return next;
+      });
       if (err instanceof ApiError && err.code === "concurrency.version_mismatch") {
         toast.error(t("conflictToast"));
         refetch();
@@ -272,7 +371,14 @@ export default function CategoriesSettingsPage() {
         toast.error(errorMessage(tRoot, err));
       }
     } finally {
-      setTogglingId(null);
+      setTogglingIds((prev) => {
+        const next = { ...prev };
+        delete next[cat.id];
+        return next;
+      });
+      window.setTimeout(() => {
+        setRecentlyMovedId((curr) => (curr === cat.id ? null : curr));
+      }, 750);
     }
   };
 
@@ -399,7 +505,7 @@ export default function CategoriesSettingsPage() {
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <div className="min-h-screen bg-neutral-50 pb-24">
+    <div className="flex-1 bg-neutral-50 pb-6">
       {/* Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 px-4 py-3.5">
         <div className="max-w-xl mx-auto flex items-center justify-between gap-2">
@@ -468,11 +574,25 @@ export default function CategoriesSettingsPage() {
             {sortedCategories.map((cat) => {
               const Icon = categoryIcon(cat.icon);
               const label = categoryLabel(tRoot, cat);
+              const isActive = optimisticActive[cat.id] ?? cat.is_active;
+              const isToggling = Boolean(togglingIds[cat.id]);
+              const isHighlighted = recentlyMovedId === cat.id;
               return (
                 <div
                   key={cat.id}
-                  className={`flex items-center justify-between gap-3 p-3.5 transition-colors ${
-                    cat.is_active ? "hover:bg-neutral-50" : "bg-neutral-50/70 opacity-75 hover:bg-neutral-100/70"
+                  ref={(el) => {
+                    if (el) {
+                      rowRefs.current.set(cat.id, el);
+                    } else {
+                      rowRefs.current.delete(cat.id);
+                    }
+                  }}
+                  className={`flex items-center justify-between gap-3 p-3.5 transition-colors duration-300 ${
+                    isHighlighted
+                      ? "bg-sky-50/70"
+                      : isActive
+                        ? "bg-white hover:bg-neutral-50"
+                        : "bg-neutral-50/70 opacity-75 hover:bg-neutral-100/70"
                   }`}
                 >
                   <button
@@ -481,8 +601,8 @@ export default function CategoriesSettingsPage() {
                     className="flex items-center gap-3 min-w-0 flex-1 text-left"
                   >
                     <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                        cat.is_active
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                        isActive
                           ? "bg-sky-50 text-sky-600"
                           : "bg-neutral-100 text-neutral-400"
                       }`}
@@ -500,7 +620,7 @@ export default function CategoriesSettingsPage() {
                             {tCategories("systemBadge")}
                           </Badge>
                         )}
-                        {!cat.is_active && (
+                        {!isActive && (
                           <Badge
                             variant="outline"
                             className="text-[10px] font-semibold bg-neutral-100 text-neutral-500 border-neutral-200 px-1.5 py-0"
@@ -519,10 +639,13 @@ export default function CategoriesSettingsPage() {
                     </div>
                   </button>
 
-                  <div className="shrink-0 flex items-center">
+                  <div className="shrink-0 flex items-center gap-2">
+                    {isToggling && (
+                      <Loader2 className="w-3.5 h-3.5 text-neutral-400 animate-spin" />
+                    )}
                     <Switch
-                      checked={cat.is_active}
-                      disabled={!canEdit || togglingId === cat.id}
+                      checked={isActive}
+                      disabled={!canEdit || isToggling}
                       onCheckedChange={() => handleToggleActive(cat)}
                       aria-label={tCategories("toggleActiveAria", { name: label })}
                     />

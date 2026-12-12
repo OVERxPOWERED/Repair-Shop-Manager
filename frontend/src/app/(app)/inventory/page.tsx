@@ -78,7 +78,7 @@ export default function InventoryPage() {
       {/* Header & Actions */}
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h1 className="text-lg font-bold text-neutral-950 truncate">{t("title")}</h1>
+          <h1 className="text-xl font-bold tracking-tight text-neutral-950 truncate">{t("title")}</h1>
           <p className="text-xs text-neutral-500 truncate">{t("subtitle")}</p>
         </div>
         {canEdit && (
@@ -86,9 +86,9 @@ export default function InventoryPage() {
             type="button"
             size="sm"
             onClick={() => setAddSheetOpen(true)}
-            className="h-10 px-3 rounded-xl font-bold shrink-0 gap-1"
+            className="gap-1.5 shrink-0"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="h-4 w-4" />
             <span>{t("addPart")}</span>
           </Button>
         )}
@@ -136,7 +136,7 @@ export default function InventoryPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("searchPlaceholder")}
-            className="h-11 pl-9 pr-8 rounded-xl bg-white"
+            className="h-10 pl-9 pr-8 rounded-xl bg-white"
           />
           {search && (
             <button
@@ -151,7 +151,8 @@ export default function InventoryPage() {
         </div>
         <BarcodeScanButton
           onScan={handleBarcodeScan}
-          className="h-11 px-3 rounded-xl bg-white"
+          size="icon"
+          className="h-10 w-10 rounded-xl bg-white"
         />
       </div>
 

@@ -185,7 +185,7 @@ export default function BrandsSettingsPage() {
   const sortedBrands = [...brands].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name));
 
   return (
-    <div className="min-h-screen bg-neutral-50 pb-24">
+    <div className="flex-1 bg-neutral-50 pb-6">
       {/* Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 px-4 py-3.5">
         <div className="max-w-xl mx-auto flex items-center justify-between">

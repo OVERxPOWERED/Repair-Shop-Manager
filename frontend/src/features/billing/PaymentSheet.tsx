@@ -203,13 +203,7 @@ export function PaymentSheet({
                 ref={refInputRef}
                 value={reference}
                 onChange={(e) => setReference(e.target.value)}
-                placeholder={
-                  mode === "upi"
-                    ? "e.g. 12-digit UTR / UPI Ref"
-                    : mode === "card"
-                    ? "e.g. Auth Code / Last 4 digits"
-                    : "e.g. Transaction Ref / NEFT"
-                }
+                placeholder={t("payment.refPlaceholder")}
                 className="h-11"
               />
             </div>

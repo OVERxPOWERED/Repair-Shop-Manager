@@ -10,6 +10,7 @@ import { JobCard } from "@/features/jobs/components/JobCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/states/EmptyState";
 import { todayIst } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 
@@ -124,17 +125,27 @@ function JobsContent() {
   const jobs = jobsData?.items ?? [];
 
   return (
-    <div className="flex-1 flex flex-col px-4 pt-3 pb-24 relative min-h-screen">
-      {/* 1. Sticky Header Area: Search Bar & Horizontal Pill Carousel */}
-      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-md pt-1 pb-3 space-y-3">
+    <div className="flex-1 flex flex-col pb-4">
+      {/* 1. Sticky Header Area: Title, Action, Search Bar & Filter Pills */}
+      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-md border-b px-4 pt-4 pb-3 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-xl font-bold tracking-tight truncate">{tNav("jobs")}</h1>
+          <Link href="/jobs/new/" className="shrink-0">
+            <Button size="sm" className="gap-1.5">
+              <Plus className="h-4 w-4" />
+              <span>{t("list.createJob")}</span>
+            </Button>
+          </Link>
+        </div>
+
         {/* Search Bar */}
         <div className="relative">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t("list.searchPlaceholder")}
-            className="h-11 pl-10 pr-9 rounded-2xl bg-neutral-100/80 dark:bg-neutral-900 border-none text-sm placeholder:text-neutral-400 focus-visible:ring-1 focus-visible:ring-neutral-400"
+            className="h-10 pl-9 pr-9 rounded-xl bg-muted/40 border-muted text-sm focus-visible:bg-background"
           />
           {searchQuery && (
             <button
@@ -149,7 +160,7 @@ function JobsContent() {
         </div>
 
         {/* Horizontal Scrollable Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 -mx-4 px-4">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-4 px-4">
           {FILTER_GROUPS.slice(0, 1).map((grp) => {
             const count = counts ? counts[grp.countKey] : undefined;
             const isSelected = !visitModeParam && selectedGroup === grp.id;
@@ -245,7 +256,7 @@ function JobsContent() {
       </div>
 
       {/* 2. Jobs Feed */}
-      <div className="flex-1 mt-2 space-y-2.5">
+      <div className="flex-1 flex flex-col px-4 py-3">
         {isLoadingJobs && jobs.length === 0 ? (
           <div className="space-y-3">
             <Skeleton className="h-32 w-full rounded-2xl" />
@@ -253,27 +264,23 @@ function JobsContent() {
             <Skeleton className="h-32 w-full rounded-2xl" />
           </div>
         ) : jobs.length === 0 ? (
-          <div className="py-16 text-center space-y-3">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-neutral-100 dark:bg-neutral-900 flex items-center justify-center text-neutral-400">
-              <Wrench className="w-6 h-6 stroke-[1.5]" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
-                {t("list.noJobs")}
-              </p>
-              <p className="text-xs font-medium text-neutral-600 dark:text-neutral-300 max-w-xs mx-auto mt-1">
-                {t("list.noJobsDesc")}
-              </p>
-            </div>
-            <Link href="/jobs/new/" className="inline-block mt-2">
-              <Button size="sm" className="rounded-xl gap-1.5">
-                <Plus className="w-4 h-4" />
-                <span>{t("list.createJob")}</span>
-              </Button>
-            </Link>
+          <div className="flex-1 flex items-center justify-center">
+            <EmptyState
+              icon={Wrench}
+              title={t("list.noJobs")}
+              body={t("list.noJobsDesc")}
+              action={
+                <Link href="/jobs/new/">
+                  <Button>
+                    <Plus className="h-4 w-4" />
+                    <span>{t("list.createJob")}</span>
+                  </Button>
+                </Link>
+              }
+            />
           </div>
         ) : (
-          <>
+          <div className="space-y-2.5">
             {isFetchingJobs && (
               <div className="flex items-center justify-end py-1 text-xs font-medium text-neutral-600 dark:text-neutral-300 gap-1.5">
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -283,18 +290,9 @@ function JobsContent() {
             {jobs.map((job) => (
               <JobCard key={job.id} job={job} />
             ))}
-          </>
+          </div>
         )}
       </div>
-
-      {/* 3. Floating Action Button (FAB) -> /jobs/new/ */}
-      <Link
-        href="/jobs/new/"
-        className="fixed right-5 bottom-20 z-20 w-14 h-14 rounded-full bg-neutral-950 dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 active:scale-95 text-white dark:text-neutral-950 flex items-center justify-center shadow-xl shadow-black/20 transition-all duration-150"
-        aria-label={t("list.createJob")}
-      >
-        <Plus className="w-6 h-6 stroke-[2.5]" />
-      </Link>
     </div>
   );
 }

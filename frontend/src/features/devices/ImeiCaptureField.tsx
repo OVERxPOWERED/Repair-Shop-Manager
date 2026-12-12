@@ -24,12 +24,13 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { isNative } from "@/native/platform";
-import { scanBarcode } from "@/native/barcode";
+import { scanBarcode, scanBarcodeFromImage } from "@/native/barcode";
 import { takePhoto } from "@/native/camera";
 import { recognizeText } from "@/native/ocr";
 import { extractImeiCandidates, ImeiCandidate } from "@/lib/validation/imei-extract";
 import { isValidIMEI, formatIMEI } from "@/lib/validation/imei";
 import { useImeiLookup } from "./api";
+import { BarcodeScanSheet } from "./BarcodeScanSheet";
 
 export interface ImeiCaptureFieldProps {
   label?: string;
@@ -68,6 +69,7 @@ export function ImeiCaptureField({
   const [mounted, setMounted] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
   const [isCapturingPhoto, setIsCapturingPhoto] = useState(false);
+  const [scanSheetOpen, setScanSheetOpen] = useState(false);
 
   // Candidate confirmation state
   const [candidates, setCandidates] = useState<ImeiCandidate[]>([]);
@@ -98,11 +100,11 @@ export function ImeiCaptureField({
     onChange(digits, "manual", valid);
   };
 
-  const handleScanBarcode = async () => {
+  const handleScanBarcodeCamera = async () => {
     try {
       setIsScanning(true);
       const text = await scanBarcode();
-      if (!text) return; // User cancelled
+      if (!text) return; // User cancelled or nothing decoded
 
       const found = extractImeiCandidates(text);
       if (found.length === 0) {
@@ -117,6 +119,41 @@ export function ImeiCaptureField({
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       toast.error(msg);
+    } finally {
+      setIsScanning(false);
+    }
+  };
+
+  const handleScanFromGallery = async () => {
+    try {
+      setIsScanning(true);
+      const res = await scanBarcodeFromImage("gallery");
+      if (!res) return; // User cancelled
+
+      let found = res.barcode ? extractImeiCandidates(res.barcode) : [];
+      let source: "barcode" | "ocr" = "barcode";
+
+      // If no IMEI barcode was detected in the gallery photo, automatically run OCR on the same image.
+      if (found.length === 0) {
+        const ocrText = await recognizeText(res.photo);
+        found = extractImeiCandidates(ocrText);
+        source = "ocr";
+      }
+
+      if (found.length === 0) {
+        toast.error(t("imeiCapture.noCandidatesFound"));
+        return;
+      }
+
+      setCandidates(found);
+      setSelectedCandidateIndex(0);
+      setConfirmSource(source);
+      setConfirmDialogOpen(true);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!msg.toLowerCase().includes("cancel")) {
+        toast.error(msg);
+      }
     } finally {
       setIsScanning(false);
     }
@@ -239,7 +276,7 @@ export function ImeiCaptureField({
               variant="outline"
               size="sm"
               disabled={disabled || isScanning || isCapturingPhoto}
-              onClick={handleScanBarcode}
+              onClick={() => setScanSheetOpen(true)}
               className="h-11 px-3 rounded-xl border-neutral-200 dark:border-neutral-800 flex items-center gap-1.5 text-xs font-semibold"
               title={t("imeiCapture.scanBtn")}
             >
@@ -399,6 +436,12 @@ export function ImeiCaptureField({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <BarcodeScanSheet
+        open={scanSheetOpen}
+        onOpenChange={setScanSheetOpen}
+        onSelectCamera={handleScanBarcodeCamera}
+        onSelectGallery={handleScanFromGallery}
+      />
     </div>
   );
 }

@@ -203,7 +203,7 @@ export default function StaffPage() {
   const joinCode = joinCodeData?.join_code || "FX-XXXXXXXX";
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24">
+    <div className="flex-1 bg-background text-foreground pb-6">
       {/* Top Header */}
       <div className="sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-background/95 px-4 backdrop-blur">
         <div className="flex items-center gap-3">

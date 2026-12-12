@@ -16,7 +16,7 @@ export default function RolesPage() {
   const { data: roles = [], isLoading } = useRolesList();
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24">
+    <div className="flex-1 bg-background text-foreground pb-6">
       {/* Header */}
       <div className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur">
         <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-xl h-10 w-10">

@@ -119,7 +119,7 @@ export default function JobsSettingsPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-neutral-50 flex items-center justify-center p-4">
+      <div className="flex-1 bg-neutral-50 flex items-center justify-center p-4">
         <Loader2 className="w-8 h-8 text-neutral-400 animate-spin" />
       </div>
     );
@@ -127,7 +127,7 @@ export default function JobsSettingsPage() {
 
   if (error || !shop) {
     return (
-      <div className="min-h-screen bg-neutral-50 p-4 max-w-xl mx-auto">
+      <div className="flex-1 bg-neutral-50 p-4 max-w-xl mx-auto">
         <div className="bg-white rounded-3xl p-6 border border-neutral-200 text-center space-y-4">
           <AlertCircle className="w-10 h-10 text-rose-500 mx-auto" />
           <h2 className="text-base font-bold text-neutral-900">{t("jobs.loadFailed")}</h2>
@@ -140,7 +140,7 @@ export default function JobsSettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50 pb-24">
+    <div className="flex-1 bg-neutral-50 pb-6">
       {/* Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 px-4 py-3.5">
         <div className="max-w-xl mx-auto flex items-center justify-between">

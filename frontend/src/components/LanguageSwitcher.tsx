@@ -7,9 +7,14 @@ import { useLocaleStore } from "@/i18n/store";
 interface LanguageSwitcherProps {
   onLocaleChange?: (locale: Locale) => void;
   className?: string;
+  variant?: "compact" | "cards";
 }
 
-export function LanguageSwitcher({ onLocaleChange, className = "" }: LanguageSwitcherProps) {
+export function LanguageSwitcher({
+  onLocaleChange,
+  className = "",
+  variant = "compact",
+}: LanguageSwitcherProps) {
   const currentLocale = useLocaleStore((s) => s.locale);
   const setLocale = useLocaleStore((s) => s.setLocale);
 
@@ -17,6 +22,35 @@ export function LanguageSwitcher({ onLocaleChange, className = "" }: LanguageSwi
     setLocale(locale);
     onLocaleChange?.(locale);
   };
+
+  if (variant === "compact") {
+    return (
+      <div
+        role="group"
+        aria-label="Language"
+        className={`inline-flex items-center rounded-full border border-neutral-200 bg-neutral-100/80 p-0.5 ${className}`}
+      >
+        {locales.map((loc) => {
+          const isSelected = currentLocale === loc;
+          return (
+            <button
+              key={loc}
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => handleSelect(loc)}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
+                isSelected
+                  ? "bg-neutral-950 text-white shadow-sm"
+                  : "text-neutral-700 hover:text-neutral-950"
+              }`}
+            >
+              {localeLabels[loc]}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div className={`space-y-3 ${className}`}>

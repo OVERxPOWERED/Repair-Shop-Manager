@@ -11,7 +11,8 @@
     "loading": "Loading...",
     "close": "Close",
     "appName": "FixPro",
-    "submitting": "Submitting..."
+    "submitting": "Submitting...",
+    "optional": "optional"
   },
   "nav": {
     "home": "Home",
@@ -312,7 +313,14 @@
     "todayEarned": "Earned",
     "todayMoneyIn": "Money in",
     "todayProfit": "Profit",
-    "openKhata": "Khata"
+    "openKhata": "Khata",
+    "greetingMorning": "Good morning",
+    "greetingAfternoon": "Good afternoon",
+    "greetingEvening": "Good evening",
+    "greetingFallbackName": "Friend",
+    "greetingSubtitle": "Let's keep your shop running smoothly.",
+    "refreshDashboard": "Refresh dashboard",
+    "pendingJoinRequestsTitle": "{count, plural, one {# Pending Staff Join Request} other {# Pending Staff Join Requests}}"
   },
   "more": {
     "title": "More",
@@ -999,7 +1007,14 @@
       "noCandidatesFound": "No valid IMEI found in image/barcode",
       "convertedImeisvBadge": "Converted from IMEISV",
       "duplicateWarning": "Seen before: {customer} (Job #{jobNo})",
-      "duplicateWarningNoJob": "Seen before with {customer}"
+      "duplicateWarningNoJob": "Seen before with {customer}",
+      "scanSheetTitle": "Scan code",
+      "scanSheetDesc": "Use your camera or pick a photo from your gallery.",
+      "scanWithCamera": "Scan with Camera",
+      "scanWithCameraDesc": "Point at the barcode or take a clear photo",
+      "chooseFromGallery": "Choose from Gallery",
+      "chooseFromGalleryDesc": "Pick an existing photo or screenshot",
+      "noBarcodeFound": "No barcode found in the image. Try a clearer photo or enter it manually."
     },
     "checkImei": {
       "title": "Check IMEI",
@@ -1629,15 +1644,16 @@
         "card": "Card",
         "bank": "Bank Transfer"
       },
-      "upiRefLabel": "UPI Ref / UTR Number",
-      "cardRefLabel": "Card Auth / Slip Ref",
-      "bankRefLabel": "Bank Transfer Ref / IMPS",
+      "upiRefLabel": "UPI Ref / UTR Number (optional)",
+      "cardRefLabel": "Card Auth / Slip Ref (optional)",
+      "bankRefLabel": "Bank Transfer Ref / IMPS (optional)",
       "notesLabel": "Notes (Optional)",
       "notesPlaceholder": "e.g. Received via GPay from Ramesh",
       "recordedSuccess": "Payment recorded successfully",
       "recordFailed": "Failed to record payment",
       "printReceipt": "Print Receipt",
-      "saveAndPrint": "Save & Print"
+      "saveAndPrint": "Save & Print",
+      "refPlaceholder": "Optional: UPI Ref / UTR / Slip No."
     },
     "upiQr": {
       "title": "UPI Dynamic QR",
@@ -2568,5 +2584,17 @@
     "returnReasonRequired": "Please enter a reason for this return.",
     "returnSuccessToast": "Return recorded",
     "confirmReturnBtn": "Confirm return"
+  },
+  "search": {
+    "openLabel": "Search app",
+    "title": "Search FixPro",
+    "placeholder": "Search pages, jobs, customers, parts (En / हिंदी / Hinglish)...",
+    "screensHeading": "Screens & Settings",
+    "jobsHeading": "Jobs",
+    "customersHeading": "Customers",
+    "partsHeading": "Parts & Stock",
+    "searching": "Searching...",
+    "noResults": "No matching screens or records found.",
+    "tip": "Try typing in English, हिन्दी, or Hinglish (e.g. udhaar, khata, उधार, नया जॉब, printer)"
   }
 }

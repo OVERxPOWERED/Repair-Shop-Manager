@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAuthStore, usePermission } from "@/lib/auth/store";
+import { useLocaleStore } from "@/i18n/store";
+import { intlLocale } from "@/i18n/config";
 import { todayIst } from "@/lib/format/date";
 import { formatPaise } from "@/lib/format/money";
 import { useDashboardSummary, useJobs } from "@/features/jobs/api";
@@ -39,6 +41,7 @@ import { CheckImeiSheet } from "@/features/devices/CheckImeiSheet";
 export default function HomePage() {
   const t = useTranslations("home");
   const tKhata = useTranslations("khata");
+  const locale = useLocaleStore((s) => s.locale);
   const { user, pendingInvites } = useAuthStore();
   const canViewReports = usePermission("reports.view_basic");
   const canViewProfit = usePermission("reports.view_profit");
@@ -121,16 +124,16 @@ export default function HomePage() {
   }).format(now);
   const hour = parseInt(istHourStr, 10);
 
-  let greeting = "Good morning";
+  let greeting = t("greetingMorning");
   if (hour >= 12 && hour < 17) {
-    greeting = "Good afternoon";
+    greeting = t("greetingAfternoon");
   } else if (hour >= 17) {
-    greeting = "Good evening";
+    greeting = t("greetingEvening");
   }
 
-  const firstName = user?.name ? user.name.split(" ")[0] : "Friend";
+  const firstName = user?.name ? user.name.split(" ")[0] : t("greetingFallbackName");
 
-  const dateStr = new Intl.DateTimeFormat("en-IN", {
+  const dateStr = new Intl.DateTimeFormat(intlLocale[locale] ?? "en-IN", {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -145,20 +148,22 @@ export default function HomePage() {
       : (visitsTodayData?.items?.length ?? 0) > 0;
 
   return (
-    <div className="flex-1 px-4 pt-4 pb-12 space-y-4 animate-in fade-in duration-300">
+    <div className="flex-1 px-4 pt-4 pb-6 space-y-4 animate-in fade-in duration-300">
       {/* 1. Greeting, Date Pill & Refresh Button */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-neutral-950 dark:text-neutral-50">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold tracking-tight text-neutral-950 dark:text-neutral-50 truncate">
             {greeting}, {firstName}
           </h1>
-          <p className="text-xs font-medium text-neutral-600 dark:text-neutral-300 mt-0.5">Let&apos;s keep your shop running smoothly.</p>
+          <p className="text-xs font-medium text-neutral-600 dark:text-neutral-300 mt-0.5">
+            {t("greetingSubtitle")}
+          </p>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={handleRefresh}
-            aria-label="Refresh dashboard"
+            aria-label={t("refreshDashboard")}
             className="p-1.5 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-sky-500" : ""}`} />
@@ -205,7 +210,7 @@ export default function HomePage() {
             </div>
             <div>
               <p className="text-xs font-bold leading-tight">
-                {pendingStaffRequests.length} Pending Staff Join Request{pendingStaffRequests.length > 1 ? "s" : ""}
+                {t("pendingJoinRequestsTitle", { count: pendingStaffRequests.length })}
               </p>
               <p className="text-[11px] text-blue-800/80 dark:text-blue-300/80">
                 {t("joinRequestsHint")}
@@ -444,7 +449,7 @@ export default function HomePage() {
                 </div>
               </div>
               <Link href="/more/register/" className="shrink-0">
-                <Button size="sm" className="h-10 px-3.5 rounded-xl text-xs font-bold bg-neutral-900 text-white hover:bg-neutral-800">
+                <Button size="sm" className="bg-neutral-900 text-white hover:bg-neutral-800">
                   {tKhata("home.closeDayBtn")}
                 </Button>
               </Link>
@@ -468,7 +473,7 @@ export default function HomePage() {
                 type="button"
                 size="sm"
                 onClick={() => setOpenDrawerSheetOpen(true)}
-                className="h-10 px-3.5 rounded-xl text-xs font-bold bg-neutral-900 text-white hover:bg-neutral-800 shrink-0"
+                className="bg-neutral-900 text-white hover:bg-neutral-800 shrink-0"
               >
                 {tKhata("home.openDrawerBtn")}
               </Button>
@@ -572,7 +577,7 @@ export default function HomePage() {
               {t("noRecentJobsDesc")}
             </p>
             <Link href="/jobs/new/" className="mt-3">
-              <Button size="sm" variant="outline" className="h-8 rounded-xl text-xs gap-1.5">
+              <Button size="sm" variant="outline" className="gap-1.5">
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t("addJob")}</span>
               </Button>

@@ -26,48 +26,57 @@ export function GoogleSignInButton({ className = "", onError }: GoogleSignInButt
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [gisRendered, setGisRendered] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const inFlightRef = useRef(false);
+
+  const exchangeGoogleCredential = useCallback(
+    async (credentials: GoogleUserCredentials) => {
+      const deviceId = await getDeviceId();
+      const currentPlatform = platform();
+
+      const data = await api<{ user: User; tokens: Tokens; shops: MyShop[]; pending_invites?: number }>(
+        "/auth/google/",
+        {
+          method: "POST",
+          body: {
+            id_token: credentials.idToken,
+            device_id: deviceId,
+            platform: currentPlatform,
+            app_version: env.appVersion,
+          },
+          auth: false,
+          shop: false,
+        }
+      );
+
+      const pending = data.pending_invites ?? 0;
+      await setSession({
+        user: data.user,
+        tokens: data.tokens,
+        shops: data.shops,
+        pendingInvites: pending,
+      });
+
+      const target = nextRoute({
+        status: "signedIn",
+        hasName: Boolean(data.user?.name && data.user.name.trim().length >= 2),
+        shopCount: data.shops?.length ?? 0,
+        pendingInvites: pending,
+      });
+
+      router.replace(target ?? "/home/");
+    },
+    [router, setSession]
+  );
 
   const processGoogleCredential = useCallback(
     async (credentials: GoogleUserCredentials) => {
-      if (loading) return;
+      if (inFlightRef.current) return;
+      inFlightRef.current = true;
       setErrorMessage(null);
       setLoading(true);
 
       try {
-        const deviceId = await getDeviceId();
-        const currentPlatform = platform();
-
-        const data = await api<{ user: User; tokens: Tokens; shops: MyShop[]; pending_invites?: number }>(
-          "/auth/google/",
-          {
-            method: "POST",
-            body: {
-              id_token: credentials.idToken,
-              device_id: deviceId,
-              platform: currentPlatform,
-              app_version: env.appVersion,
-            },
-            auth: false,
-            shop: false,
-          }
-        );
-
-        const pending = data.pending_invites ?? 0;
-        await setSession({
-          user: data.user,
-          tokens: data.tokens,
-          shops: data.shops,
-          pendingInvites: pending,
-        });
-
-        const target = nextRoute({
-          status: "signedIn",
-          hasName: Boolean(data.user?.name && data.user.name.trim().length >= 2),
-          shopCount: data.shops?.length ?? 0,
-          pendingInvites: pending,
-        });
-
-        router.replace(target ?? "/home/");
+        await exchangeGoogleCredential(credentials);
       } catch (err: any) {
         const msg =
           err instanceof ApiError
@@ -80,10 +89,11 @@ export function GoogleSignInButton({ className = "", onError }: GoogleSignInButt
           onError?.(msg);
         }
       } finally {
+        inFlightRef.current = false;
         setLoading(false);
       }
     },
-    [loading, onError, router, setSession, t]
+    [exchangeGoogleCredential, onError, t]
   );
 
   useEffect(() => {
@@ -113,17 +123,22 @@ export function GoogleSignInButton({ className = "", onError }: GoogleSignInButt
   }, [processGoogleCredential]);
 
   const handleCustomClick = async () => {
-    if (loading) return;
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
     setErrorMessage(null);
+    setLoading(true);
     try {
       const credentials = await signInWithGoogle();
-      await processGoogleCredential(credentials);
+      await exchangeGoogleCredential(credentials);
     } catch (err: any) {
       if (err?.message !== "Sign in cancelled") {
         const msg = err instanceof ApiError ? err.message : (err?.message || t("googleFailed"));
         setErrorMessage(msg);
         onError?.(msg);
       }
+    } finally {
+      inFlightRef.current = false;
+      setLoading(false);
     }
   };
 

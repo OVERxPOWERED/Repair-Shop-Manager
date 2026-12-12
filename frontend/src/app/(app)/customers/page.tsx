@@ -54,15 +54,15 @@ export default function CustomersPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-full pb-24">
+    <div className="flex-1 flex flex-col pb-4">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-md border-b px-4 pt-4 pb-3 space-y-3">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-bold tracking-tight">{t("customersTitle")}</h1>
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-xl font-bold tracking-tight truncate">{t("customersTitle")}</h1>
           <Button
             size="sm"
             onClick={() => setIsFormOpen(true)}
-            className="h-9 gap-1.5 rounded-xl text-xs font-semibold px-3 shadow-sm"
+            className="gap-1.5 shrink-0"
           >
             <Plus className="h-4 w-4" />
             <span>{t("newCustomerBtn")}</span>
@@ -71,7 +71,7 @@ export default function CustomersPage() {
 
         {/* Search Input */}
         <div className="relative">
-          <Search className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -81,14 +81,14 @@ export default function CustomersPage() {
         </div>
 
         {/* Filter Chips */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
           <button
             type="button"
             onClick={() => setFilter("all")}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
+            className={`whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border shrink-0 ${
               filter === "all"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "bg-muted text-muted-foreground hover:text-foreground"
+                ? "bg-neutral-950 text-white border-neutral-950 shadow-sm"
+                : "bg-white text-neutral-600 border-neutral-200/90 hover:bg-neutral-50"
             }`}
           >
             {t("filterAll")}
@@ -96,10 +96,10 @@ export default function CustomersPage() {
           <button
             type="button"
             onClick={() => setFilter("dues")}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
+            className={`whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border shrink-0 ${
               filter === "dues"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "bg-muted text-muted-foreground hover:text-foreground"
+                ? "bg-neutral-950 text-white border-neutral-950 shadow-sm"
+                : "bg-white text-neutral-600 border-neutral-200/90 hover:bg-neutral-50"
             }`}
           >
             {t("filterDues")}
@@ -108,22 +108,22 @@ export default function CustomersPage() {
       </div>
 
       {/* Main Content States */}
-      <div className="flex-1 px-4 py-3">
+      <div className="flex-1 flex flex-col px-4 py-3">
         {isLoading ? (
           <ListSkeleton rows={6} />
         ) : isError ? (
           <ErrorState error={error} onRetry={refetch} />
         ) : allCustomers.length === 0 ? (
-          <div className="py-12">
+          <div className="flex-1 flex items-center justify-center">
             <EmptyState
               icon={Users}
               title={searchQuery ? t("noSearchResultsTitle") : t("emptyTitle")}
               body={searchQuery ? t("noSearchResultsBody") : t("emptyBody")}
               action={
                 searchQuery ? undefined : (
-                  <Button onClick={() => setIsFormOpen(true)} className="rounded-xl">
-                    <Plus className="h-4 w-4 mr-1.5" />
-                    {t("newCustomerBtn")}
+                  <Button onClick={() => setIsFormOpen(true)}>
+                    <Plus className="h-4 w-4" />
+                    <span>{t("newCustomerBtn")}</span>
                   </Button>
                 )
               }
@@ -191,16 +191,6 @@ export default function CustomersPage() {
           </div>
         )}
       </div>
-
-      {/* FAB (Floating Action Button) */}
-      <button
-        type="button"
-        onClick={() => setIsFormOpen(true)}
-        className="fixed bottom-20 right-4 z-20 h-13 w-13 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center active:scale-95 transition-transform"
-        aria-label={t("newCustomerBtn")}
-      >
-        <Plus className="h-6 w-6" />
-      </button>
 
       {/* Customer Form Sheet */}
       <CustomerFormSheet

@@ -57,6 +57,28 @@ def test_job_advance_at_intake(world, client_for):
     assert r.json()["data"]["balance_paise"] == 150000
 
 
+def test_job_advance_at_intake_without_estimate(world, client_for):
+    """Taking an advance deposit at intake works even before an estimate is entered (estimate=0)."""
+    c_fd = client_for(world.front_desk_a, world.shop_a)
+    job = _create_test_job(
+        world,
+        world.shop_a,
+        world.front_desk_a,
+        world.membership_front_desk_a,
+        estimate_paise=0,
+        advance_paise=50000,
+        advance_mode="upi",
+    )
+
+    assert job_paid_paise(job) == 50000
+    assert job_balance_paise(job) == -50000
+
+    r = c_fd.get(f"/api/v1/jobs/{job.id}/")
+    assert r.status_code == 200
+    assert r.json()["data"]["paid_paise"] == 50000
+    assert r.json()["data"]["balance_paise"] == -50000
+
+
 def test_record_payment_and_balance_calculation(world, client_for):
     c_fd = client_for(world.front_desk_a, world.shop_a)
     job = _create_test_job(

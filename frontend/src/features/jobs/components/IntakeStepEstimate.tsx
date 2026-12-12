@@ -129,7 +129,7 @@ export function IntakeStepEstimate({ errors, onNext, embedded = false }: IntakeS
                   id="intake-advance-reference"
                   value={draft.advanceReference || ""}
                   onChange={(e) => updateDraft({ advanceReference: e.target.value })}
-                  placeholder="e.g. UPI Ref / UTR / Card Slip"
+                  placeholder={tBilling("payment.refPlaceholder")}
                   className="h-11 text-xs"
                 />
               </div>

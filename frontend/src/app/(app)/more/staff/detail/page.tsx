@@ -164,7 +164,7 @@ function StaffDetailContent() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24">
+    <div className="flex-1 bg-background text-foreground pb-6">
       {/* Header */}
       <div className="sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-background/95 px-4 backdrop-blur">
         <div className="flex items-center gap-3">

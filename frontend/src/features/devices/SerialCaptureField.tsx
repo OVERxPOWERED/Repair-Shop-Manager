@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { isNative } from "@/native/platform";
-import { scanBarcode } from "@/native/barcode";
+import { scanBarcode, scanBarcodeFromImage } from "@/native/barcode";
+import { BarcodeScanSheet } from "./BarcodeScanSheet";
 
 export interface SerialCaptureFieldProps {
   id?: string;
@@ -42,6 +43,7 @@ export function SerialCaptureField({
   const t = useTranslations("devices");
   const [mounted, setMounted] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
+  const [scanSheetOpen, setScanSheetOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -59,7 +61,7 @@ export function SerialCaptureField({
     }
   };
 
-  const handleScanBarcode = async () => {
+  const handleScanBarcodeCamera = async () => {
     try {
       setIsScanning(true);
       const text = await scanBarcode();
@@ -71,6 +73,28 @@ export function SerialCaptureField({
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       toast.error(msg);
+    } finally {
+      setIsScanning(false);
+    }
+  };
+
+  const handleScanBarcodeGallery = async () => {
+    try {
+      setIsScanning(true);
+      const res = await scanBarcodeFromImage("gallery");
+      if (!res) return;
+      const normalized = (res.barcode ?? "").trim().toUpperCase().slice(0, MAX_SERIAL_LENGTH);
+      if (!normalized) {
+        toast.error(t("imeiCapture.noBarcodeFound"));
+        return;
+      }
+      onChange(normalized, "barcode");
+      toast.success(t("imeiCapture.sourceBarcode"));
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!msg.toLowerCase().includes("cancel")) {
+        toast.error(msg);
+      }
     } finally {
       setIsScanning(false);
     }
@@ -127,7 +151,7 @@ export function SerialCaptureField({
             variant="outline"
             size="sm"
             disabled={disabled || isScanning}
-            onClick={handleScanBarcode}
+            onClick={() => setScanSheetOpen(true)}
             className="h-11 px-3 rounded-xl border-neutral-200 dark:border-neutral-800 flex items-center gap-1.5 text-xs font-semibold shrink-0"
             title={t("imeiCapture.scanBtn")}
           >
@@ -142,6 +166,13 @@ export function SerialCaptureField({
       </div>
 
       {error && <p className="text-xs text-red-500 font-medium mt-1">{error}</p>}
+
+      <BarcodeScanSheet
+        open={scanSheetOpen}
+        onOpenChange={setScanSheetOpen}
+        onSelectCamera={handleScanBarcodeCamera}
+        onSelectGallery={handleScanBarcodeGallery}
+      />
     </div>
   );
 }

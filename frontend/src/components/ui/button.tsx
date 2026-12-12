@@ -5,25 +5,25 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-transform transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-transform transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "h-[54px] rounded-2xl bg-neutral-950 text-white active:scale-[0.98] hover:bg-neutral-900 shadow-sm",
+          "bg-neutral-950 text-white active:scale-[0.98] hover:bg-neutral-900 shadow-sm",
         destructive:
-          "h-[54px] rounded-2xl bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 active:scale-[0.98]",
+          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 active:scale-[0.98]",
         outline:
-          "h-12 rounded-2xl border border-neutral-200 bg-white text-neutral-900 shadow-sm hover:bg-neutral-50 active:scale-[0.98]",
+          "border border-neutral-200 bg-white text-neutral-900 shadow-sm hover:bg-neutral-50 active:scale-[0.98]",
         secondary:
-          "h-12 rounded-2xl bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80 active:scale-[0.98]",
-        ghost: "hover:bg-accent hover:text-accent-foreground rounded-xl",
+          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80 active:scale-[0.98]",
+        ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "px-5 py-2",
-        sm: "h-9 rounded-xl px-3 text-xs",
-        lg: "h-14 rounded-2xl px-8 text-base",
+        default: "h-11 rounded-xl px-4 text-sm",
+        sm: "h-9 rounded-xl px-3.5 text-xs",
+        lg: "h-12 rounded-2xl px-6 text-base",
         icon: "h-10 w-10 rounded-xl",
       },
     },

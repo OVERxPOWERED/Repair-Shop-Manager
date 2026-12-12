@@ -1,31 +1,30 @@
 import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
 import { isNative } from "./platform";
 
-export async function takePhoto(): Promise<Blob> {
-  if (isNative()) {
-    const photo = await Camera.getPhoto({
-      quality: 70,
-      width: 1600,
-      resultType: CameraResultType.Uri,
-      source: CameraSource.Camera,
-      correctOrientation: true,
-    });
+async function captureNativePhoto(source: CameraSource): Promise<Blob> {
+  const photo = await Camera.getPhoto({
+    quality: 85,
+    width: 1600,
+    resultType: CameraResultType.Uri,
+    source,
+    correctOrientation: true,
+  });
 
-    if (!photo.webPath) {
-      throw new Error("No photo URI returned from native camera");
-    }
-
-    const response = await fetch(photo.webPath);
-    const blob = await response.blob();
-    Object.defineProperty(blob, "path", {
-      value: photo.path || photo.webPath,
-      writable: true,
-      enumerable: true,
-    });
-    return blob;
+  if (!photo.webPath) {
+    throw new Error("No photo URI returned from device");
   }
 
-  // Web fallback: a hidden <input type="file" accept="image/*" capture="environment">
+  const response = await fetch(photo.webPath);
+  const blob = await response.blob();
+  Object.defineProperty(blob, "path", {
+    value: photo.path || photo.webPath,
+    writable: true,
+    enumerable: true,
+  });
+  return blob;
+}
+
+function pickWebPhoto(captureCamera: boolean): Promise<Blob> {
   return new Promise<Blob>((resolve, reject) => {
     if (typeof document === "undefined") {
       reject(new Error("Camera is unavailable in non-browser environments"));
@@ -35,7 +34,9 @@ export async function takePhoto(): Promise<Blob> {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = "image/*";
-    input.setAttribute("capture", "environment");
+    if (captureCamera) {
+      input.setAttribute("capture", "environment");
+    }
     input.style.display = "none";
     document.body.appendChild(input);
 
@@ -60,4 +61,18 @@ export async function takePhoto(): Promise<Blob> {
 
     input.click();
   });
+}
+
+export async function takePhoto(): Promise<Blob> {
+  if (isNative()) {
+    return captureNativePhoto(CameraSource.Camera);
+  }
+  return pickWebPhoto(true);
+}
+
+export async function pickPhotoFromGallery(): Promise<Blob> {
+  if (isNative()) {
+    return captureNativePhoto(CameraSource.Photos);
+  }
+  return pickWebPhoto(false);
 }

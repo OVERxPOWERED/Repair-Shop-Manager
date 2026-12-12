@@ -181,14 +181,14 @@ export default function MessagingSettingsPage() {
 
   if (shopLoading || templatesLoading) {
     return (
-      <div className="min-h-screen bg-neutral-50 flex items-center justify-center p-4">
+      <div className="flex-1 bg-neutral-50 flex items-center justify-center p-4">
         <Loader2 className="w-8 h-8 text-neutral-400 animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50 pb-24">
+    <div className="flex-1 bg-neutral-50 pb-6">
       {/* Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 px-4 py-3.5">
         <div className="max-w-xl mx-auto flex items-center justify-between">

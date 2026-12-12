@@ -65,7 +65,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (target && target !== "/home/") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background text-foreground">
+      <div className="flex-1 flex items-center justify-center bg-background text-foreground">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
@@ -74,11 +74,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const isFullScreenWizard = pathname?.startsWith("/jobs/new");
 
   return (
-    <div className="min-h-screen w-full max-w-md mx-auto flex flex-col bg-background text-foreground">
+    <div className="flex-1 w-full max-w-md mx-auto flex flex-col bg-background text-foreground">
       {!isFullScreenWizard && <AppHeader />}
       <JoinRequestBanner />
       <OfflineBanner />
-      <main className={`flex-1 ${isFullScreenWizard ? "" : "pb-20"}`}>{children}</main>
+      <main className={`flex-1 flex flex-col ${isFullScreenWizard ? "" : "pb-20"}`}>{children}</main>
       {!isFullScreenWizard && <BottomNav />}
       <JoinRequestsModal />
     </div>

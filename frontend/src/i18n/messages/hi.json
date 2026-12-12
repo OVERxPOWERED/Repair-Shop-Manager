@@ -11,7 +11,8 @@
     "loading": "लोड हो रहा है...",
     "close": "बंद करें",
     "appName": "FixPro",
-    "submitting": "सबमिट हो रहा है..."
+    "submitting": "सबमिट हो रहा है...",
+    "optional": "वैकल्पिक"
   },
   "nav": {
     "home": "होम",
@@ -312,7 +313,14 @@
     "todayEarned": "कमाई",
     "todayMoneyIn": "आया पैसा",
     "todayProfit": "मुनाफा",
-    "openKhata": "खाता"
+    "openKhata": "खाता",
+    "greetingMorning": "सुप्रभात",
+    "greetingAfternoon": "नमस्ते",
+    "greetingEvening": "शुभ संध्या",
+    "greetingFallbackName": "दोस्त",
+    "greetingSubtitle": "आइए अपनी दुकान को सुचारू रूप से चलाएं।",
+    "refreshDashboard": "डैशबोर्ड रिफ्रेश करें",
+    "pendingJoinRequestsTitle": "{count} स्टाफ जॉइन रिक्वेस्ट पेंडिंग"
   },
   "more": {
     "title": "अधिक",
@@ -999,7 +1007,14 @@
       "noCandidatesFound": "छवि/बारकोड में कोई मान्य IMEI नहीं मिला",
       "convertedImeisvBadge": "IMEISV से परिवर्तित",
       "duplicateWarning": "पहले देखा गया: {customer} (जॉब #{jobNo})",
-      "duplicateWarningNoJob": "{customer} के पास पहले देखा गया"
+      "duplicateWarningNoJob": "{customer} के पास पहले देखा गया",
+      "scanSheetTitle": "कोड स्कैन करें",
+      "scanSheetDesc": "कैमरा इस्तेमाल करें या गैलरी से फोटो चुनें।",
+      "scanWithCamera": "कैमरे से स्कैन करें",
+      "scanWithCameraDesc": "बारकोड की ओर कैमरा करें या साफ फोटो लें",
+      "chooseFromGallery": "गैलरी से चुनें",
+      "chooseFromGalleryDesc": "पहले से सेव फोटो या स्क्रीनशॉट चुनें",
+      "noBarcodeFound": "फोटो में कोई बारकोड नहीं मिला। साफ फोटो लें या हाथ से लिखें।"
     },
     "checkImei": {
       "title": "IMEI जांचें",
@@ -1629,15 +1644,16 @@
         "card": "कार्ड (Card)",
         "bank": "बैंक ट्रांसफर"
       },
-      "upiRefLabel": "यूपीआई संदर्भ / UTR नंबर",
-      "cardRefLabel": "कार्ड ऑथ / स्लिप नंबर",
-      "bankRefLabel": "बैंक संदर्भ / IMPS नंबर",
+      "upiRefLabel": "यूपीआई संदर्भ / UTR नंबर (वैकल्पिक)",
+      "cardRefLabel": "कार्ड ऑथ / स्लिप नंबर (वैकल्पिक)",
+      "bankRefLabel": "बैंक संदर्भ / IMPS नंबर (वैकल्पिक)",
       "notesLabel": "नोट्स (वैकल्पिक)",
       "notesPlaceholder": "उदा. रमेश द्वारा GPay से प्राप्त",
       "recordedSuccess": "भुगतान सफलतापूर्वक दर्ज किया गया",
       "recordFailed": "भुगतान दर्ज करने में विफल",
       "printReceipt": "रसीद प्रिंट करें",
-      "saveAndPrint": "सहेजें और प्रिंट करें"
+      "saveAndPrint": "सहेजें और प्रिंट करें",
+      "refPlaceholder": "वैकल्पिक: UPI रेफ / UTR / स्लिप नंबर"
     },
     "upiQr": {
       "title": "यूपीआई डायनेमिक क्यूआर",
@@ -2568,5 +2584,17 @@
     "returnReasonRequired": "कृपया वापसी का कारण लिखें।",
     "returnSuccessToast": "वापसी दर्ज हो गई",
     "confirmReturnBtn": "वापसी पक्की करें"
+  },
+  "search": {
+    "openLabel": "ऐप में खोजें",
+    "title": "FixPro में खोजें",
+    "placeholder": "पेज, जॉब, ग्राहक, पार्ट्स खोजें (En / हिंदी / Hinglish)...",
+    "screensHeading": "स्क्रीन और सेटिंग्स",
+    "jobsHeading": "जॉब शीट",
+    "customersHeading": "ग्राहक",
+    "partsHeading": "पार्ट्स और स्टॉक",
+    "searching": "खोजा जा रहा है...",
+    "noResults": "कोई मिलता-जुलता पेज या रिकॉर्ड नहीं मिला।",
+    "tip": "English, हिन्दी या Hinglish में टाइप करें (जैसे: उधार, खाता, नया जॉब, printer)"
   }
 }

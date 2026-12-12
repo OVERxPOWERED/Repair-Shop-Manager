@@ -18,6 +18,7 @@ interface IntakeStepCustomerProps {
 export function IntakeStepCustomer({ errors, onNext, embedded = false }: IntakeStepCustomerProps) {
   const t = useTranslations("intake");
   const tCustomers = useTranslations("customers");
+  const tCommon = useTranslations("common");
   const draft = useIntakeStore((s) => s.draft);
   const updateCustomer = useIntakeStore((s) => s.updateCustomer);
   const phoneInputRef = React.useRef<HTMLInputElement>(null);
@@ -259,7 +260,8 @@ export function IntakeStepCustomer({ errors, onNext, embedded = false }: IntakeS
                   htmlFor="intake-customer-address"
                   className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1"
                 >
-                  {tCustomers("addressLabel")}
+                  {tCustomers("addressLabel")}{" "}
+                  <span className="text-neutral-400 font-normal">({tCommon("optional")})</span>
                 </label>
                 <div className="relative">
                   <MapPin className="w-4 h-4 text-neutral-400 absolute left-3 top-3.5" />

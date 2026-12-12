@@ -109,7 +109,7 @@ async function request(path: string, opts: RequestOptions, canRetry = true): Pro
     didFire = true;
     activeSlowRequests += 1;
     useServerWakeStore.setState({ waking: true });
-  }, 4000);
+  }, 6000);
 
   try {
     return await doFetch(path, opts, canRetry);
@@ -179,7 +179,7 @@ export async function apiBlob(path: string, opts: RequestOptions = {}): Promise<
     didFire = true;
     activeSlowRequests += 1;
     useServerWakeStore.setState({ waking: true });
-  }, 4000);
+  }, 6000);
 
   try {
     return await doFetchBlob(path, opts, true);

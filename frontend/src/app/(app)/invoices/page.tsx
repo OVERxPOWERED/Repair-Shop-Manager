@@ -58,7 +58,7 @@ function InvoicesListContent() {
   ];
 
   return (
-    <div className="flex-1 px-4 py-4 space-y-4 max-w-2xl mx-auto pb-20">
+    <div className="flex-1 flex flex-col px-4 py-4 space-y-4 w-full max-w-2xl mx-auto pb-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -87,7 +87,7 @@ function InvoicesListContent() {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder={t("searchPlaceholder")}
-          className="pl-10 h-11 rounded-2xl bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-xs shadow-sm"
+          className="pl-10 h-10 rounded-xl bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-sm shadow-sm"
         />
       </div>
 

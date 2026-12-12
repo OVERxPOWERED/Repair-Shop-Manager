@@ -32,7 +32,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <SessionBoot>
           <ServerWakeBanner />
           {children}
-          <Toaster />
+          <Toaster position="bottom-center" offset={{ bottom: 76 }} mobileOffset={{ bottom: 76 }} />
         </SessionBoot>
       </IntlProvider>
     </QueryClientProvider>

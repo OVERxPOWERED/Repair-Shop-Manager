@@ -322,7 +322,8 @@ export function CustomerFormSheet({ open, onOpenChange, customer, onSaved }: Cus
           {/* Address */}
           <div className="space-y-1.5">
             <Label htmlFor="cust-address" className="text-xs font-semibold">
-              {t("addressLabel")}
+              {t("addressLabel")}{" "}
+              <span className="text-muted-foreground font-normal">({tCommon("optional")})</span>
             </Label>
             <div className="relative">
               <MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />

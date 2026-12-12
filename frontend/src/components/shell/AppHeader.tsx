@@ -2,16 +2,19 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Wrench, ChevronDown, Bell } from "lucide-react";
+import { Wrench, ChevronDown, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAuthStore, useCurrentShop } from "@/lib/auth/store";
 import { ShopSwitcher } from "./ShopSwitcher";
+import { GlobalSearchSheet } from "./GlobalSearchSheet";
 
 export function AppHeader() {
   const currentShop = useCurrentShop();
   const { shops, user } = useAuthStore();
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const t = useTranslations("nav");
+  const tSearch = useTranslations("search");
 
   const hasMultipleShops = shops.length > 1;
 
@@ -66,21 +69,24 @@ export function AppHeader() {
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            aria-label="Notifications"
-            className="w-9 h-9 rounded-full bg-neutral-50 border border-neutral-200/80 flex items-center justify-center text-neutral-700 hover:bg-neutral-100 transition-colors"
+            onClick={() => setSearchOpen(true)}
+            aria-label={tSearch("openLabel")}
+            className="w-9 h-9 rounded-full bg-neutral-50 border border-neutral-200/80 flex items-center justify-center text-neutral-700 hover:bg-neutral-100 active:scale-95 transition-all"
           >
-            <Bell className="w-4 h-4" />
+            <Search className="w-4 h-4" />
           </button>
 
           <Link
             href="/more/"
-            className="w-9 h-9 rounded-full bg-neutral-950 text-white font-bold text-xs flex items-center justify-center shadow-sm hover:opacity-90 transition-opacity"
+            className="w-9 h-9 rounded-full bg-neutral-950 text-white font-bold text-xs flex items-center justify-center shadow-sm hover:opacity-90 active:scale-95 transition-all"
             aria-label="User Profile and More Menu"
           >
             {initials}
           </Link>
         </div>
       </header>
+
+      <GlobalSearchSheet open={searchOpen} onOpenChange={setSearchOpen} />
 
       {hasMultipleShops && (
         <ShopSwitcher open={switcherOpen} onOpenChange={setSwitcherOpen} />

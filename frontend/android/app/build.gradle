@@ -25,6 +25,17 @@ android {
         }
     }
     signingConfigs {
+        debug {
+            // On Linux desktops with XDG_CONFIG_HOME set, AGP defaults to $XDG_CONFIG_HOME/.android/debug.keystore
+            // instead of ~/.android/debug.keystore, causing SHA-1 mismatches with Google Cloud OAuth clients.
+            def homeDebugKeystore = new File(System.getProperty("user.home"), ".android/debug.keystore")
+            if (homeDebugKeystore.exists()) {
+                storeFile homeDebugKeystore
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
+        }
         release {
             if (keystorePropsFile.exists()) {
                 storeFile rootProject.file(keystoreProps["storeFile"])

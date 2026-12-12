@@ -40,7 +40,7 @@ Use the existing project that holds the web client (project number `381773713180
 
    | Client name | SHA-1 from | When |
    |---|---|---|
-   | `android-debug` | `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android` (on the owner's laptop: `32:9C:39:15:E9:3F:D1:6C:8A:1A:30:3E:F5:19:E7:70:17:C0:41:DC`) | now, to test the debug APK |
+   | `android-debug` | `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android` (on the owner's laptop: `32:9C:39:15:E9:3F:D1:6C:8A:1A:30:3E:F5:19:E7:70:17:C0:41:DC`). Note: `android/app/build.gradle` pins `signingConfigs.debug` to `~/.android/debug.keystore` when present so Linux `XDG_CONFIG_HOME` cannot silently sign with `~/.config/.android/debug.keystore` instead. | now, to test the debug APK |
    | `android-upload` | `keytool -list -v -keystore fixpro-upload.jks -alias upload` | after step 1 |
    | `android-play` | Play Console → Test and release → App integrity → **App signing key certificate** | after the first upload to Play |
 
