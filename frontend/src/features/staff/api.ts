@@ -231,7 +231,7 @@ export function useConfigureJoinCode() {
     mutationFn: (payload: ConfigureJoinCodePayload) =>
       api<ShopJoinCode>("/shops/current/join-code/", {
         method: "POST",
-        body: JSON.stringify(payload),
+        body: payload,
       }),
     onSuccess: (data) => {
       queryClient.setQueryData(["shop-join-code", shopId], data);
@@ -244,7 +244,7 @@ export function useJoinShopWithCode() {
     mutationFn: (code: string) =>
       api<JoinShopResponse>("/shops/join/", {
         method: "POST",
-        body: JSON.stringify({ code }),
+        body: { code },
         shop: false,
       }),
   });
@@ -266,7 +266,7 @@ export function useApproveJoinRequest() {
     mutationFn: ({ requestId, roleId }: { requestId: string; roleId: string }) =>
       api<JoinRequestItem>(`/staff/requests/${requestId}/approve/`, {
         method: "POST",
-        body: JSON.stringify({ role_id: roleId }),
+        body: { role_id: roleId },
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["staff-requests", shopId] });

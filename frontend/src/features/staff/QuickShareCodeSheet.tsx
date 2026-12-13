@@ -11,8 +11,9 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useShopJoinCode } from "./api";
-import { Copy, Check, Share2, Loader2, Sparkles, KeyRound } from "lucide-react";
+import { Copy, Check, Share2, Loader2, KeyRound } from "lucide-react";
 import { toast } from "sonner";
+import { openWhatsApp, shareText } from "@/native/share";
 
 interface QuickShareCodeSheetProps {
   open: boolean;
@@ -38,8 +39,16 @@ export function QuickShareCodeSheet({ open, onOpenChange }: QuickShareCodeSheetP
   const handleWhatsAppShare = () => {
     if (!code) return;
     const msg = t("whatsAppShareMessage", { code });
-    const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-    window.open(url, "_blank");
+    void openWhatsApp("", msg);
+  };
+
+  const handleOtherShare = async () => {
+    if (!code) return;
+    const msg = t("whatsAppShareMessage", { code });
+    const res = await shareText({ title: t("masterCodeTitle"), text: msg });
+    if (res === "copied") {
+      toast.success(t("codeCopied"));
+    }
   };
 
   return (
@@ -83,22 +92,33 @@ export function QuickShareCodeSheet({ open, onOpenChange }: QuickShareCodeSheetP
             </div>
 
             {/* Action Buttons */}
-            <div className="grid grid-cols-2 gap-3">
-              <Button
-                variant="outline"
-                onClick={handleCopy}
-                className="h-12 rounded-2xl text-xs font-bold gap-2"
-              >
-                {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-                <span>{t("copyCode")}</span>
-              </Button>
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-2 gap-3">
+                <Button
+                  variant="outline"
+                  onClick={handleCopy}
+                  className="h-12 rounded-2xl text-xs font-bold gap-2"
+                >
+                  {copied ? <Check className="w-4 h-4 text-emerald-600 shrink-0" /> : <Copy className="w-4 h-4 shrink-0" />}
+                  <span className="truncate">{t("copyCode")}</span>
+                </Button>
+
+                <Button
+                  onClick={handleWhatsAppShare}
+                  className="h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold gap-2 shadow-sm"
+                >
+                  <Share2 className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{t("shareWhatsApp")}</span>
+                </Button>
+              </div>
 
               <Button
-                onClick={handleWhatsAppShare}
-                className="h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold gap-2 shadow-sm"
+                variant="outline"
+                onClick={handleOtherShare}
+                className="w-full h-11 rounded-2xl text-xs font-semibold gap-2"
               >
-                <Share2 className="w-4 h-4" />
-                <span>{t("shareWhatsApp")}</span>
+                <Share2 className="w-4 h-4 shrink-0" />
+                <span className="truncate">{t("shareOtherApps")}</span>
               </Button>
             </div>
 

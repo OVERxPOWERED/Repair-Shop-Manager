@@ -111,7 +111,7 @@ export default function MorePage() {
     mutationFn: (reason: string) =>
       api<AccountDeletion>("/auth/account-deletion/", {
         method: "POST",
-        body: JSON.stringify({ reason }),
+        body: { reason },
         shop: false,
       }),
     onSuccess: async () => {

@@ -55,6 +55,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { errorMessage } from "@/i18n/errorMessage";
+import { openWhatsApp, shareText } from "@/native/share";
 
 function maskPhone(phone: string): string {
   if (!phone) return "";
@@ -146,8 +147,19 @@ export default function StaffPage() {
   const handleWhatsAppShare = () => {
     if (!joinCodeData?.join_code) return;
     const msg = t("whatsAppShareMessage", { code: joinCodeData.join_code });
-    const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-    window.open(url, "_blank");
+    void openWhatsApp("", msg);
+  };
+
+  const handleOtherShare = async () => {
+    if (!joinCodeData?.join_code) return;
+    const msg = t("whatsAppShareMessage", { code: joinCodeData.join_code });
+    const result = await shareText({
+      title: t("masterCodeTitle"),
+      text: msg,
+    });
+    if (result === "copied") {
+      toast.success(t("codeCopied"));
+    }
   };
 
   const handleSaveValidity = async (regenerate = false) => {
@@ -229,56 +241,70 @@ export default function StaffPage() {
         {/* 1. Master Join Code Card (for owners/managers) */}
         {canManage && (
           <section className="p-5 rounded-3xl bg-neutral-900 text-white dark:bg-neutral-950 border border-neutral-800 space-y-4 shadow-sm">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-neutral-800 flex items-center justify-center text-primary">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-2xl bg-neutral-800 flex items-center justify-center text-primary shrink-0">
                   <KeyRound className="w-5 h-5 text-white" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
                     {t("masterCodeTitle")}
                   </h2>
-                  <div className="text-2xl font-mono font-black tracking-widest text-white mt-0.5">
+                  <div className="text-xl sm:text-2xl font-mono font-black tracking-widest text-white mt-0.5 break-all">
                     {joinCode}
                   </div>
                 </div>
               </div>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
-                {joinCodeData?.is_expired ? t("codeExpired") : t("codeActive")}
-              </span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+                  {joinCodeData?.is_expired ? t("codeExpired") : t("codeActive")}
+                </span>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label={t("codeSettingsLabel")}
+                  onClick={() => setValidityModalOpen(true)}
+                  className="h-8 w-8 rounded-xl border-neutral-700 bg-neutral-800 text-neutral-300 hover:bg-neutral-700 shrink-0"
+                >
+                  <Settings2 className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
 
             <p className="text-xs text-neutral-400 leading-relaxed">
               {t("masterCodeDesc")}
             </p>
 
-            <div className="pt-1 flex items-center gap-2">
+            <div className="pt-1 space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCopyCode}
+                  className="h-9 w-full rounded-xl text-xs font-bold gap-1.5 border-neutral-700 bg-neutral-800 text-white hover:bg-neutral-700 px-2.5"
+                >
+                  {codeCopied ? <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> : <Copy className="w-3.5 h-3.5 shrink-0" />}
+                  <span className="truncate">{t("copyCode")}</span>
+                </Button>
+
+                <Button
+                  size="sm"
+                  onClick={handleWhatsAppShare}
+                  className="h-9 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold gap-1.5 shadow-sm px-2.5"
+                >
+                  <Share2 className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{t("shareWhatsApp")}</span>
+                </Button>
+              </div>
+
               <Button
                 variant="outline"
                 size="sm"
-                onClick={handleCopyCode}
-                className="flex-1 h-9 rounded-xl text-xs font-bold gap-1.5 border-neutral-700 bg-neutral-800 text-white hover:bg-neutral-700"
+                onClick={handleOtherShare}
+                className="h-9 w-full rounded-xl text-xs font-semibold gap-1.5 border-neutral-700 bg-neutral-800/70 text-neutral-200 hover:bg-neutral-700 px-2.5"
               >
-                {codeCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{t("copyCode")}</span>
-              </Button>
-
-              <Button
-                size="sm"
-                onClick={handleWhatsAppShare}
-                className="flex-1 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold gap-1.5 shadow-sm"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>{t("shareWhatsApp")}</span>
-              </Button>
-
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setValidityModalOpen(true)}
-                className="h-9 w-9 rounded-xl border-neutral-700 bg-neutral-800 text-neutral-300 hover:bg-neutral-700 shrink-0"
-              >
-                <Settings2 className="w-4 h-4" />
+                <Share2 className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{t("shareOtherApps")}</span>
               </Button>
             </div>
           </section>
@@ -366,7 +392,56 @@ export default function StaffPage() {
           </section>
         )}
 
-        {/* 3. Active Staff List */}
+        {/* 3. Pending Invites List */}
+        {invites.length > 0 && (
+          <section className="space-y-3">
+            <div className="flex items-center justify-between px-1">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5" />
+                <span>{t("pendingHeader")}</span>
+              </h2>
+              <span className="text-xs font-semibold text-muted-foreground bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 px-2 py-0.5 rounded-full">
+                {invites.length}
+              </span>
+            </div>
+
+            {isLoadingInvites ? (
+              <ListSkeleton rows={2} />
+            ) : (
+              <div className="rounded-2xl border divide-y overflow-hidden bg-card shadow-sm">
+                {invites.map((invite: InviteItem) => (
+                  <div key={invite.id} className="flex items-center justify-between p-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-sm text-foreground">{maskPhone(invite.phone)}</span>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400">
+                          {invite.role_name}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {t("invitedBy", { name: invite.invited_by_name || t("ownerTitle") })}
+                      </p>
+                    </div>
+
+                    {canManage && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={revokeInviteMutation.isPending}
+                        onClick={(e) => handleRevoke(invite.id, e)}
+                        className="rounded-xl h-8 px-2 text-destructive hover:bg-destructive/10"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* 4. Active Staff List */}
         <section className="space-y-3">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
@@ -434,55 +509,6 @@ export default function StaffPage() {
             </div>
           )}
         </section>
-
-        {/* 4. Pending Invites List */}
-        {invites.length > 0 && (
-          <section className="space-y-3">
-            <div className="flex items-center justify-between px-1">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5" />
-                <span>{t("pendingHeader")}</span>
-              </h2>
-              <span className="text-xs font-semibold text-muted-foreground bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 px-2 py-0.5 rounded-full">
-                {invites.length}
-              </span>
-            </div>
-
-            {isLoadingInvites ? (
-              <ListSkeleton rows={2} />
-            ) : (
-              <div className="rounded-2xl border divide-y overflow-hidden bg-card shadow-sm">
-                {invites.map((invite: InviteItem) => (
-                  <div key={invite.id} className="flex items-center justify-between p-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-sm text-foreground">{maskPhone(invite.phone)}</span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400">
-                          {invite.role_name}
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {t("invitedBy", { name: invite.invited_by_name || t("ownerTitle") })}
-                      </p>
-                    </div>
-
-                    {canManage && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={revokeInviteMutation.isPending}
-                        onClick={(e) => handleRevoke(invite.id, e)}
-                        className="rounded-xl h-8 px-2 text-destructive hover:bg-destructive/10"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-        )}
       </div>
 
       {/* Code Validity & Reset Modal */}

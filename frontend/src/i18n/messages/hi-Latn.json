@@ -809,7 +809,18 @@
     "requestDeclinedBanner": "Aapki join request decline ya expire ho chuki hai. Access ke liye naya Master Join Code enter karein.",
     "modalApproveTitle": "Naye Staff Join Requests",
     "modalApproveDesc": "Shop join karne ke liye wait kar rahe naye staff members ko review karein aur roles assign karein.",
-    "doNotShowAgain": "App open hone par yeh popup dobara na dikhayein"
+    "doNotShowAgain": "App open hone par yeh popup dobara na dikhayein",
+    "shareOtherApps": "SMS, Telegram & Aur Apps se Share Karein",
+    "codeSettingsLabel": "Join Code Settings",
+    "invitePhoneHint": "Note: Invite mobile number se match hota hai. Agar woh Google se sign-in karte hain, toh unhe Profile Setup mein yeh number add karna hoga ya Shop Join Code use karna hoga.",
+    "inviteSavedTitle": "Invitation Ban Gaya!",
+    "inviteSavedDesc": "Neeche diya message WhatsApp, SMS ya Telegram par bhejein taaki {phone} ko {role} ke roop mein join karne ki jaankari mile.",
+    "sendViaWhatsApp": "WhatsApp par Bhejein",
+    "sendViaSms": "SMS se Bhejein",
+    "shareInviteOther": "Telegram / Aur Apps",
+    "inviteAnother": "Kisi Aur ko Invite Karein",
+    "inviteShareMessageWithCode": "Aapko FixPro par humari repair shop mein {role} ke roop mein join karne ke liye invite kiya gaya hai! App download karein aur {phone} se sign-in karein, ya Join Code enter karein: {code}",
+    "inviteShareMessagePhoneOnly": "Aapko FixPro par humari repair shop mein {role} ke roop mein join karne ke liye invite kiya gaya hai! App download karein aur invite accept karne ke liye {phone} se sign-in karein."
   },
   "roles": {
     "title": "Roles & Permissions",

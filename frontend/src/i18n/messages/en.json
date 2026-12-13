@@ -809,7 +809,18 @@
     "requestDeclinedBanner": "Your join request was declined or expired. Enter a new Master Join Code to request access.",
     "modalApproveTitle": "New Staff Join Requests",
     "modalApproveDesc": "Review and assign roles to new staff members waiting to join your shop.",
-    "doNotShowAgain": "Do not show this popup on app launch again"
+    "doNotShowAgain": "Do not show this popup on app launch again",
+    "shareOtherApps": "Share via SMS, Telegram & More",
+    "codeSettingsLabel": "Join Code Settings",
+    "invitePhoneHint": "Note: Invites match by mobile number. If they sign in with Google, they must add this number in Profile Setup, or use the Shop Join Code instead.",
+    "inviteSavedTitle": "Invitation Created!",
+    "inviteSavedDesc": "Send the invite message below via WhatsApp, SMS, or Telegram so {phone} knows how to join as {role}.",
+    "sendViaWhatsApp": "Send on WhatsApp",
+    "sendViaSms": "Send via SMS",
+    "shareInviteOther": "Telegram / Other Apps",
+    "inviteAnother": "Invite Another",
+    "inviteShareMessageWithCode": "You've been invited to join our repair shop on FixPro as {role}! Download the app and sign in with {phone}, or enter Join Code: {code}",
+    "inviteShareMessagePhoneOnly": "You've been invited to join our repair shop on FixPro as {role}! Download the app and sign in with {phone} to accept the invite."
   },
   "roles": {
     "title": "Roles & Permissions",
