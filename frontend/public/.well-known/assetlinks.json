@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.magnm.repairshop",
+      "sha256_cert_fingerprints": [
+        "92:33:5E:8B:31:A7:1B:86:74:43:06:A4:CA:8D:BB:3B:C5:F3:EA:26:42:40:5F:DC:D9:C8:7F:EB:8B:CF:4E:D1"
+      ]
+    }
+  }
+]

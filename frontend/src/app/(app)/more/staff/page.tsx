@@ -56,6 +56,7 @@ import {
 import { toast } from "sonner";
 import { errorMessage } from "@/i18n/errorMessage";
 import { openWhatsApp, shareText } from "@/native/share";
+import { buildJoinLink } from "@/features/staff/inviteLink";
 
 function maskPhone(phone: string): string {
   if (!phone) return "";
@@ -146,13 +147,19 @@ export default function StaffPage() {
 
   const handleWhatsAppShare = () => {
     if (!joinCodeData?.join_code) return;
-    const msg = t("whatsAppShareMessage", { code: joinCodeData.join_code });
+    const msg = t("whatsAppShareMessage", {
+      code: joinCodeData.join_code,
+      link: buildJoinLink(joinCodeData.join_code),
+    });
     void openWhatsApp("", msg);
   };
 
   const handleOtherShare = async () => {
     if (!joinCodeData?.join_code) return;
-    const msg = t("whatsAppShareMessage", { code: joinCodeData.join_code });
+    const msg = t("whatsAppShareMessage", {
+      code: joinCodeData.join_code,
+      link: buildJoinLink(joinCodeData.join_code),
+    });
     const result = await shareText({
       title: t("masterCodeTitle"),
       text: msg,

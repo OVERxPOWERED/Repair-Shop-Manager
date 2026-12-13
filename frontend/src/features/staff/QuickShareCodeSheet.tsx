@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useShopJoinCode } from "./api";
+import { buildJoinLink } from "./inviteLink";
 import { Copy, Check, Share2, Loader2, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { openWhatsApp, shareText } from "@/native/share";
@@ -38,13 +39,19 @@ export function QuickShareCodeSheet({ open, onOpenChange }: QuickShareCodeSheetP
 
   const handleWhatsAppShare = () => {
     if (!code) return;
-    const msg = t("whatsAppShareMessage", { code });
+    const msg = t("whatsAppShareMessage", {
+      code,
+      link: buildJoinLink(code),
+    });
     void openWhatsApp("", msg);
   };
 
   const handleOtherShare = async () => {
     if (!code) return;
-    const msg = t("whatsAppShareMessage", { code });
+    const msg = t("whatsAppShareMessage", {
+      code,
+      link: buildJoinLink(code),
+    });
     const res = await shareText({ title: t("masterCodeTitle"), text: msg });
     if (res === "copied") {
       toast.success(t("codeCopied"));

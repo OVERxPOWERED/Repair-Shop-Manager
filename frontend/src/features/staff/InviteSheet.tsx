@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { useCreateInvite, useRolesList, useShopJoinCode } from "./api";
+import { buildJoinLink } from "./inviteLink";
 import { errorMessage } from "@/i18n/errorMessage";
 import { openExternalUrl, openWhatsApp, shareText } from "@/native/share";
 import { Loader2, UserPlus, AlertCircle, CheckCircle2, MessageSquare, Share2 } from "lucide-react";
@@ -91,10 +92,12 @@ export function InviteSheet({ open, onOpenChange }: InviteSheetProps) {
           role: sentInvite.roleName,
           phone: sentInvite.phone,
           code: joinCodeData.join_code,
+          link: buildJoinLink(joinCodeData.join_code),
         })
       : t("inviteShareMessagePhoneOnly", {
           role: sentInvite.roleName,
           phone: sentInvite.phone,
+          link: buildJoinLink(null),
         })
     : "";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Store, Users, ArrowRight, Wrench, Loader2, Sparkles, AlertCircle } from "lucide-react";
@@ -9,6 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuthStore, type MyShop } from "@/lib/auth/store";
 import { useJoinShopWithCode } from "@/features/staff/api";
+import {
+  clearPendingJoinCode,
+  getPendingJoinCode,
+  normalizeJoinCode,
+  PENDING_JOIN_CODE_EVENT,
+} from "@/features/staff/inviteLink";
 import { api } from "@/lib/api/client";
 import { toast } from "sonner";
 import { errorMessage } from "@/lib/api/errors";
@@ -26,6 +32,28 @@ export default function OnboardingChoicePage() {
 
   const joinMutation = useJoinShopWithCode();
 
+  useEffect(() => {
+    const paramCode =
+      typeof window !== "undefined"
+        ? normalizeJoinCode(new URLSearchParams(window.location.search).get("code"))
+        : null;
+    const prefill = paramCode || getPendingJoinCode();
+    if (prefill) {
+      setSelectedRole("employee");
+      setJoinCode(prefill);
+    }
+
+    const onPendingCode = (e: Event) => {
+      const next = normalizeJoinCode((e as CustomEvent<string>).detail);
+      if (next) {
+        setSelectedRole("employee");
+        setJoinCode(next);
+      }
+    };
+    window.addEventListener(PENDING_JOIN_CODE_EVENT, onPendingCode);
+    return () => window.removeEventListener(PENDING_JOIN_CODE_EVENT, onPendingCode);
+  }, []);
+
   const handleJoinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = joinCode.trim().toUpperCase();
@@ -37,6 +65,7 @@ export default function OnboardingChoicePage() {
     try {
       setFormError(null);
       const res = await joinMutation.mutateAsync(clean);
+      clearPendingJoinCode();
       toast.success(t("joinSuccess"));
 
       // Refresh auth profile to pull newly requested membership into shops list

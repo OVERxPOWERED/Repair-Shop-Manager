@@ -9,6 +9,7 @@ import { ApiError } from "@/lib/api/client";
 import { initMonitoring } from "@/lib/monitoring";
 
 import { ServerWakeBanner } from "@/components/states/ServerWakeBanner";
+import { AppLinkHandler } from "@/components/AppLinkHandler";
 
 initMonitoring();
 
@@ -30,6 +31,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <IntlProvider>
         <SessionBoot>
+          <AppLinkHandler />
           <ServerWakeBanner />
           {children}
           <Toaster position="bottom-center" offset={{ bottom: 76 }} mobileOffset={{ bottom: 76 }} />

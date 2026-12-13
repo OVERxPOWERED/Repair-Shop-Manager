@@ -784,7 +784,7 @@
     "copyCode": "Code Copy Karein",
     "codeCopied": "Join code clipboard par copy ho gaya!",
     "shareWhatsApp": "WhatsApp Par Share Karein",
-    "whatsAppShareMessage": "FixPro par humari repair shop join karein! App download karein aur yeh join code enter karein: {code}",
+    "whatsAppShareMessage": "FixPro par humari repair shop join karein!\nJoin karne ke liye link kholein: {link}\nJoin Code: {code}",
     "codeValidity": "Code Validity",
     "validity24h": "24 Hours",
     "validity2d": "2 Din",
@@ -819,8 +819,8 @@
     "sendViaSms": "SMS se Bhejein",
     "shareInviteOther": "Telegram / Aur Apps",
     "inviteAnother": "Kisi Aur ko Invite Karein",
-    "inviteShareMessageWithCode": "Aapko FixPro par humari repair shop mein {role} ke roop mein join karne ke liye invite kiya gaya hai! App download karein aur {phone} se sign-in karein, ya Join Code enter karein: {code}",
-    "inviteShareMessagePhoneOnly": "Aapko FixPro par humari repair shop mein {role} ke roop mein join karne ke liye invite kiya gaya hai! App download karein aur invite accept karne ke liye {phone} se sign-in karein."
+    "inviteShareMessageWithCode": "Aapko FixPro par humari repair shop mein {role} ke roop mein join karne ke liye invite kiya gaya hai!\nJoin karne ke liye link kholein: {link}\n{phone} se sign-in karein ya Join Code enter karein: {code}",
+    "inviteShareMessagePhoneOnly": "Aapko FixPro par humari repair shop mein {role} ke roop mein join karne ke liye invite kiya gaya hai!\nFixPro kholein ya download karein: {link}\nInvite accept karne ke liye {phone} se sign-in karein."
   },
   "roles": {
     "title": "Roles & Permissions",

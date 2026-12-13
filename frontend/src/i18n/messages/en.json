@@ -784,7 +784,7 @@
     "copyCode": "Copy Code",
     "codeCopied": "Join code copied to clipboard!",
     "shareWhatsApp": "Share on WhatsApp",
-    "whatsAppShareMessage": "Join our repair shop on FixPro! Download the app and enter this join code: {code}",
+    "whatsAppShareMessage": "Join our repair shop on FixPro!\nTap to join: {link}\nJoin Code: {code}",
     "codeValidity": "Code Validity",
     "validity24h": "24 Hours",
     "validity2d": "2 Days",
@@ -819,8 +819,8 @@
     "sendViaSms": "Send via SMS",
     "shareInviteOther": "Telegram / Other Apps",
     "inviteAnother": "Invite Another",
-    "inviteShareMessageWithCode": "You've been invited to join our repair shop on FixPro as {role}! Download the app and sign in with {phone}, or enter Join Code: {code}",
-    "inviteShareMessagePhoneOnly": "You've been invited to join our repair shop on FixPro as {role}! Download the app and sign in with {phone} to accept the invite."
+    "inviteShareMessageWithCode": "You've been invited to join our repair shop on FixPro as {role}!\nTap to join: {link}\nSign in with {phone} or enter Join Code: {code}",
+    "inviteShareMessagePhoneOnly": "You've been invited to join our repair shop on FixPro as {role}!\nOpen or get FixPro: {link}\nSign in with {phone} to accept the invite."
   },
   "roles": {
     "title": "Roles & Permissions",
