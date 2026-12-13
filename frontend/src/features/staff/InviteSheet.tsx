@@ -124,9 +124,12 @@ export function InviteSheet({ open, onOpenChange }: InviteSheetProps) {
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetContent side="bottom" className="rounded-t-3xl max-h-[90vh] overflow-y-auto px-6 py-6 sm:max-w-md mx-auto">
+      <SheetContent
+        side="bottom"
+        className="rounded-t-3xl max-h-[90vh] flex flex-col p-0 overflow-hidden sm:max-w-md mx-auto"
+      >
         {sentInvite ? (
-          <div className="space-y-5">
+          <div className="space-y-5 p-6 overflow-y-auto">
             <SheetHeader className="text-left space-y-1">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 mb-2">
                 <CheckCircle2 className="h-6 w-6" />
@@ -195,15 +198,21 @@ export function InviteSheet({ open, onOpenChange }: InviteSheetProps) {
           </div>
         ) : (
           <>
-            <SheetHeader className="text-left space-y-1 mb-6">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-2">
-                <UserPlus className="h-6 w-6" />
-              </div>
-              <SheetTitle className="text-xl font-bold tracking-tight">{t("inviteTitle")}</SheetTitle>
-              <SheetDescription className="text-sm text-muted-foreground">{t("inviteSubtitle")}</SheetDescription>
-            </SheetHeader>
+            <div className="px-6 pt-5 pb-3 shrink-0">
+              <SheetHeader className="text-left space-y-1">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-1.5">
+                  <UserPlus className="h-5 w-5" />
+                </div>
+                <SheetTitle className="text-xl font-bold tracking-tight">{t("inviteTitle")}</SheetTitle>
+                <SheetDescription className="text-xs text-muted-foreground">{t("inviteSubtitle")}</SheetDescription>
+              </SheetHeader>
+            </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form
+              id="invite-staff-form"
+              onSubmit={handleSubmit}
+              className="flex-1 overflow-y-auto px-6 pb-4 space-y-5"
+            >
               {error && (
                 <div className="flex items-center gap-2 rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
                   <AlertCircle className="h-4 w-4 shrink-0" />
@@ -245,7 +254,7 @@ export function InviteSheet({ open, onOpenChange }: InviteSheetProps) {
                     {assignableRoles.map((role) => (
                       <label
                         key={role.id}
-                        className={`flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition-colors ${
+                        className={`flex items-start gap-3 rounded-2xl border p-3.5 cursor-pointer transition-colors ${
                           roleId === role.id ? "border-primary bg-primary/5" : "border-border hover:bg-neutral-50 dark:hover:bg-neutral-900"
                         }`}
                       >
@@ -274,12 +283,15 @@ export function InviteSheet({ open, onOpenChange }: InviteSheetProps) {
                   </RadioGroup>
                 )}
               </div>
+            </form>
 
-              {/* Submit */}
+            {/* Sticky Footer CTA so Send Invitation is always reachable without scrolling */}
+            <div className="shrink-0 px-6 py-4 border-t bg-background/95 backdrop-blur-sm pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
               <Button
+                form="invite-staff-form"
                 type="submit"
                 disabled={createInviteMutation.isPending || phone.length !== 10 || !roleId}
-                className="w-full h-12 rounded-xl text-base font-semibold"
+                className="w-full h-12 rounded-xl text-base font-semibold shadow-sm"
               >
                 {createInviteMutation.isPending ? (
                   <>
@@ -290,7 +302,7 @@ export function InviteSheet({ open, onOpenChange }: InviteSheetProps) {
                   t("sendInviteCta")
                 )}
               </Button>
-            </form>
+            </div>
           </>
         )}
       </SheetContent>

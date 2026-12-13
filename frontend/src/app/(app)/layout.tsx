@@ -71,15 +71,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const isFullScreenWizard = pathname?.startsWith("/jobs/new");
+  const hideBottomNav =
+    pathname?.startsWith("/jobs/new") ||
+    pathname?.startsWith("/jobs/detail") ||
+    pathname?.startsWith("/invoices/detail");
 
   return (
-    <div className="flex-1 w-full max-w-md mx-auto flex flex-col bg-background text-foreground">
-      {!isFullScreenWizard && <AppHeader />}
+    <div className="flex-1 w-full max-w-md md:max-w-3xl mx-auto flex flex-col bg-background text-foreground">
+      {!pathname?.startsWith("/jobs/new") && <AppHeader />}
       <JoinRequestBanner />
       <OfflineBanner />
-      <main className={`flex-1 flex flex-col ${isFullScreenWizard ? "" : "pb-20"}`}>{children}</main>
-      {!isFullScreenWizard && <BottomNav />}
+      <main className={`flex-1 flex flex-col ${hideBottomNav ? "" : "pb-20"}`}>{children}</main>
+      {!hideBottomNav && <BottomNav />}
       <JoinRequestsModal />
     </div>
   );

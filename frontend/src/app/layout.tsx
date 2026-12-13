@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${fontSans.variable} ${fontDeva.variable}`}>
       <body className="flex min-h-screen justify-center bg-neutral-100 font-sans">
-        <div className="pt-safe pb-safe relative flex min-h-screen w-full max-w-md flex-col bg-white shadow-xl">
+        <div className="pt-safe pb-safe relative flex min-h-screen w-full max-w-md md:max-w-3xl flex-col bg-white shadow-xl">
           <Providers>{children}</Providers>
         </div>
       </body>

@@ -116,6 +116,7 @@ function JobDetailContent() {
   const canCreateDraft = usePermission("invoices.create_draft");
   const canSeeMoney = canSeeCostProfit || canViewInvoices;
   const canAssign = usePermission("jobs.assign");
+  const canChangeStatus = usePermission("jobs.change_status");
   const canViewLock = usePermission("jobs.view_device_lock");
   const canReopen = usePermission("jobs.reopen");
   const canEdit = usePermission("jobs.edit");
@@ -345,7 +346,18 @@ function JobDetailContent() {
               {t("detail.priority.urgent")}
             </span>
           )}
-          <StatusBadge status={job.status} size="md" />
+          {canChangeStatus && !job.is_locked ? (
+            <button
+              type="button"
+              onClick={() => setIsStatusSheetOpen(true)}
+              aria-label={t("detail.updateStatusBtn")}
+              className="rounded-xl active:scale-95 transition-transform"
+            >
+              <StatusBadge status={job.status} size="md" />
+            </button>
+          ) : (
+            <StatusBadge status={job.status} size="md" />
+          )}
         </div>
       </div>
 
@@ -722,15 +734,20 @@ function JobDetailContent() {
         </h2>
         {job.accessories && job.accessories.length > 0 ? (
           <div className="flex flex-wrap gap-1.5 pt-1">
-            {job.accessories.map((acc) => (
-              <span
-                key={acc.id}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-medium"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                <span>{acc.name}</span>
-              </span>
-            ))}
+            {job.accessories.map((acc, idx) => {
+              const key = typeof acc === "string" ? `${acc}-${idx}` : acc.id;
+              const label = typeof acc === "string" ? acc : acc.name;
+              if (!label) return null;
+              return (
+                <span
+                  key={key}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-medium"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  <span>{label}</span>
+                </span>
+              );
+            })}
           </div>
         ) : (
           <p className="text-xs text-neutral-400 italic">{t("detail.noAccessories")}</p>
@@ -888,15 +905,17 @@ function JobDetailContent() {
       </div>
 
       {/* 10. Sticky Bottom Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-20 bg-background/95 backdrop-blur-md border-t border-neutral-200/90 dark:border-border p-3 flex items-center justify-between gap-2 max-w-lg mx-auto">
-        <Button
-          type="button"
-          disabled={job.is_locked}
-          onClick={() => setIsStatusSheetOpen(true)}
-          className="flex-1 rounded-xl h-11 font-bold text-xs bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-md"
-        >
-          {t("detail.updateStatusBtn")}
-        </Button>
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-background/95 backdrop-blur-md border-t border-neutral-200/90 dark:border-border p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] flex items-center justify-between gap-2 max-w-md md:max-w-3xl mx-auto">
+        {canChangeStatus && (
+          <Button
+            type="button"
+            disabled={job.is_locked}
+            onClick={() => setIsStatusSheetOpen(true)}
+            className="flex-1 rounded-xl h-11 font-bold text-xs bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 shadow-md"
+          >
+            {t("detail.updateStatusBtn")}
+          </Button>
+        )}
 
         {canRecordPayment && (
           <Button

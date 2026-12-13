@@ -171,6 +171,30 @@ def test_patch_me_cannot_deactivate_self(client):
     assert user.is_active is True
 
 
+def test_patch_me_syncs_membership_display_name(client):
+    from apps.tenancy.models import Membership
+    from apps.tenancy.tests.factories import ShopFactory
+
+    tokens = _login(client, device="dev-sync-name")
+    user = User.objects.get(phone=TEST)
+    user.name = "Google Original"
+    user.save(update_fields=["name"])
+    shop = ShopFactory()
+    membership = Membership.objects.create(
+        user=user,
+        shop=shop,
+        display_name="Google Original",
+        status=Membership.StatusChoices.ACTIVE,
+    )
+
+    c = APIClient()
+    c.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens['access']}")
+    r = c.patch("/api/v1/auth/me/", {"name": "Burhan Tech"}, format="json")
+    assert r.status_code == 200
+    membership.refresh_from_db()
+    assert membership.display_name == "Burhan Tech"
+
+
 def test_refresh_reuse_revokes_device(client):
     c = APIClient()
     tokens = _login(c, device="dev-rot")

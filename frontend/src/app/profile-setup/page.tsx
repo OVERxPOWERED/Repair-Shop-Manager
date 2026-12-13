@@ -43,9 +43,18 @@ export default function ProfileSetupPage() {
     },
   });
 
-  // Guard: If the user already has a name, do not ask again — redirect to destination immediately!
+  // Guard: Skip /profile-setup/ automatically only for existing shop members or non-onboarding hits.
   React.useEffect(() => {
-    if (status === "signedIn" && user?.name && user.name.trim().length >= 2) {
+    const isOnboardingSetup =
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("setup") === "1";
+
+    if (
+      status === "signedIn" &&
+      user?.name &&
+      user.name.trim().length >= 2 &&
+      (!isOnboardingSetup || shops.length > 0)
+    ) {
       const target = nextRoute({
         status: "signedIn",
         hasName: true,

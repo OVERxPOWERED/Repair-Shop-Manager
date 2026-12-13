@@ -147,9 +147,18 @@ class MeView(APIView):
 
     @extend_schema(request=ProfileUpdateSerializer, responses={200: dict}, summary="Update profile")
     def patch(self, request):
+        from django.db.models import Q
+
+        from apps.tenancy.models import Membership
+
+        old_name = request.user.name
         s = ProfileUpdateSerializer(request.user, data=request.data, partial=True)
         s.is_valid(raise_exception=True)
         s.save()
+        if request.user.name and request.user.name != old_name:
+            Membership.objects.filter(user=request.user).filter(
+                Q(display_name="") | Q(display_name=old_name) | Q(display_name="Staff Member")
+            ).update(display_name=request.user.name)
         pending = pending_invites_for_phone(request.user.phone).count()
         return Response(
             {

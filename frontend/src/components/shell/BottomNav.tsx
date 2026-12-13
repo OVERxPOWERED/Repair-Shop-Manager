@@ -36,7 +36,7 @@ export function BottomNav() {
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-neutral-200/80 px-2 flex items-center justify-around z-40 h-16 pb-[env(safe-area-inset-bottom,0px)]"
+      className="fixed bottom-0 left-0 right-0 max-w-md md:max-w-3xl mx-auto bg-white/95 backdrop-blur-md border-t border-neutral-200/80 px-2 flex items-center justify-around z-40 h-16 pb-[env(safe-area-inset-bottom,0px)]"
       aria-label="Main Navigation"
     >
       {/* Subtle top transition bar while a route is switching */}

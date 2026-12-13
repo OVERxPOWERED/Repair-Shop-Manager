@@ -56,6 +56,13 @@ export function GoogleSignInButton({ className = "", onError }: GoogleSignInButt
         pendingInvites: pending,
       });
 
+      // For new users with no shop yet (e.g. first Google Sign-In), let them confirm/edit
+      // their display name and optional mobile number before choosing Owner vs Staff.
+      if ((data.shops?.length ?? 0) === 0) {
+        router.replace("/profile-setup/?setup=1");
+        return;
+      }
+
       const target = nextRoute({
         status: "signedIn",
         hasName: Boolean(data.user?.name && data.user.name.trim().length >= 2),

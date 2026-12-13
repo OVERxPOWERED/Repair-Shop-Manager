@@ -704,7 +704,7 @@ function InvoiceDetailContent() {
       )}
 
       {/* Sticky Bottom Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-20 bg-background/95 backdrop-blur-md border-t border-neutral-200/90 dark:border-border p-3 flex items-center justify-between gap-2 max-w-2xl mx-auto">
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-background/95 backdrop-blur-md border-t border-neutral-200/90 dark:border-border p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] flex items-center justify-between gap-2 max-w-md md:max-w-3xl mx-auto">
         {isDraft ? (
           <>
             {canCreateDraft && (

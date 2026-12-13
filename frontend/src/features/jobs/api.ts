@@ -97,7 +97,7 @@ export type Job = {
   version: number;
   created_at: string;
   updated_at: string;
-  accessories?: { id: string; name: string }[];
+  accessories?: (string | { id: string; name: string })[];
   photos?: JobPhoto[];
 };
 
@@ -401,7 +401,7 @@ export function useRevealJobLock() {
   return useMutation({
     mutationFn: (jobId: string) =>
       api<{ lock_type: string; lock_value: string }>(`/jobs/${jobId}/lock/`, {
-        method: "POST",
+        method: "GET",
       }),
   });
 }

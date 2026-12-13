@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getPref, setPref } from "@/native/preferences";
+import { useJoinModalStore } from "./joinModalStore";
 import { toast } from "sonner";
 import { errorMessage } from "@/i18n/errorMessage";
 
@@ -49,6 +50,7 @@ export function JoinRequestsModal() {
   const [selectedRoles, setSelectedRoles] = useState<Record<string, string>>({});
   const [dontShowAgain, setDontShowAgain] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const triggerCount = useJoinModalStore((s) => s.triggerCount);
 
   useEffect(() => {
     if (!canManage || isLoading || requests.length === 0) return;
@@ -60,6 +62,12 @@ export function JoinRequestsModal() {
       }
     });
   }, [canManage, isLoading, requests.length]);
+
+  useEffect(() => {
+    if (triggerCount > 0 && canManage && requests.length > 0) {
+      setOpen(true);
+    }
+  }, [triggerCount, canManage, requests.length]);
 
   // Set default selected role to "Engineer" or first available
   useEffect(() => {
@@ -165,14 +173,14 @@ export function JoinRequestsModal() {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="space-y-2.5">
                   <Select
                     value={selectedRoles[req.id] || ""}
                     onValueChange={(val) =>
                       setSelectedRoles((prev) => ({ ...prev, [req.id]: val }))
                     }
                   >
-                    <SelectTrigger className="h-9 text-xs rounded-xl flex-1 bg-background">
+                    <SelectTrigger className="h-9 text-xs rounded-xl w-full bg-background">
                       <SelectValue placeholder={t("selectRoleToAssign")} />
                     </SelectTrigger>
                     <SelectContent>
@@ -184,36 +192,39 @@ export function JoinRequestsModal() {
                     </SelectContent>
                   </Select>
 
-                  <Button
-                    size="sm"
-                    disabled={isProcessing}
-                    onClick={() => handleApprove(req)}
-                    className="h-9 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold gap-1 shrink-0"
-                  >
-                    {isProcessing ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Check className="w-3.5 h-3.5" />
-                    )}
-                    <span>{tCommon("confirm")}</span>
-                  </Button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      size="sm"
+                      disabled={isProcessing}
+                      onClick={() => handleApprove(req)}
+                      className="h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold gap-1.5"
+                    >
+                      {isProcessing ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Check className="w-3.5 h-3.5" />
+                      )}
+                      <span>{t("approveBtn")}</span>
+                    </Button>
 
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={isProcessing}
-                    onClick={() => handleReject(req)}
-                    className="h-9 px-2 rounded-xl text-neutral-500 hover:text-red-600 shrink-0"
-                  >
-                    <X className="w-4 h-4" />
-                  </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={isProcessing}
+                      onClick={() => handleReject(req)}
+                      className="h-9 rounded-xl border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold gap-1.5"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      <span>{t("declineBtn")}</span>
+                    </Button>
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
 
-        <div className="pt-2 border-t border-border flex items-center justify-between">
+        <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
           <div className="flex items-center space-x-2">
             <Checkbox
               id="dont-show-launch"
@@ -222,7 +233,7 @@ export function JoinRequestsModal() {
             />
             <label
               htmlFor="dont-show-launch"
-              className="text-[11px] font-medium text-muted-foreground leading-none cursor-pointer"
+              className="text-[11px] font-medium text-muted-foreground leading-tight cursor-pointer"
             >
               {t("doNotShowAgain")}
             </label>
@@ -231,9 +242,9 @@ export function JoinRequestsModal() {
             variant="ghost"
             size="sm"
             onClick={() => handleOpenChange(false)}
-            className="text-xs font-semibold rounded-xl h-8"
+            className="text-xs font-semibold rounded-xl h-8 shrink-0"
           >
-            {tCommon("close")}
+            {t("decideLater")}
           </Button>
         </div>
       </DialogContent>

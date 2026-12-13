@@ -30,7 +30,8 @@
     "inventoryComingBody": "Parts stock par kaam chal raha hai. Aapka feedback decide karega ki pehle kya aayega.",
     "switchShop": "Shop badlein",
     "switchShopHint": "Manage karne ke liye shop ya branch chunein",
-    "addAnotherShop": "Ek aur shop jodein"
+    "addAnotherShop": "Ek aur shop jodein",
+    "profileAriaLabel": "Meri Profile"
   },
   "states": {
     "empty": "Koi record nahi mila",
@@ -343,6 +344,9 @@
     "thermalPrinter": "Thermal Printer",
     "thermalPrinterSubtitle": "Bluetooth aur ESC/POS settings",
     "account": "Account & Security",
+    "myProfile": "Meri Profile",
+    "myProfileSubtitle": "Apna naam, email & mobile number badlein",
+    "editProfileBadge": "Edit",
     "pos": "POS Counter",
     "quickBill": "Quick Bill",
     "roughRegister": "Rough Register",
@@ -783,7 +787,7 @@
     "generateCodeBtn": "Naya Code Banayein",
     "copyCode": "Code Copy Karein",
     "codeCopied": "Join code clipboard par copy ho gaya!",
-    "shareWhatsApp": "WhatsApp Par Share Karein",
+    "shareWhatsApp": "WhatsApp",
     "whatsAppShareMessage": "FixPro par humari repair shop join karein!\nJoin karne ke liye link kholein: {link}\nJoin Code: {code}",
     "codeValidity": "Code Validity",
     "validity24h": "24 Hours",
@@ -810,6 +814,9 @@
     "modalApproveTitle": "Naye Staff Join Requests",
     "modalApproveDesc": "Shop join karne ke liye wait kar rahe naye staff members ko review karein aur roles assign karein.",
     "doNotShowAgain": "App open hone par yeh popup dobara na dikhayein",
+    "approveBtn": "Approve",
+    "declineBtn": "Decline",
+    "decideLater": "Baad Mein",
     "shareOtherApps": "SMS, Telegram & Aur Apps se Share Karein",
     "codeSettingsLabel": "Join Code Settings",
     "invitePhoneHint": "Note: Invite mobile number se match hota hai. Agar woh Google se sign-in karte hain, toh unhe Profile Setup mein yeh number add karna hoga ya Shop Join Code use karna hoga.",
@@ -2607,5 +2614,28 @@
     "searching": "Search ho raha hai...",
     "noResults": "Koi matching screen ya record nahi mila.",
     "tip": "English, हिन्दी ya Hinglish mein type karein (jaise: udhaar, khata, उधार, naya job, printer)"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Pending requests, invites aur stock alerts",
+    "openLabel": "Notifications",
+    "joinRequestsTitle": "{count} Pending Join Requests",
+    "joinRequestsBody": "Review aur role assign karne ke liye tap karein",
+    "myInvitesTitle": "{count} Shop Invites Waiting",
+    "myInvitesBody": "Dekhne aur accept karne ke liye tap karein",
+    "lowStockTitle": "{count} Low Stock Parts",
+    "lowStockBody": "Reorder ke liye low stock dekhein",
+    "emptyTitle": "Sab update hai",
+    "emptyBody": "Naye staff join requests, invites aur low-stock alerts yahan dikhenge."
+  },
+  "accountProfile": {
+    "title": "Meri Profile",
+    "subtitle": "Apna naam, mobile number aur account details update karein",
+    "savedSuccess": "Profile successfully update ho gayi",
+    "currentShopLabel": "Current Shop",
+    "roleLabel": "Aapka Role",
+    "phoneHint": "Mobile number par direct staff invites paane ke liye useful",
+    "openSettingsBtn": "App Settings & Saare Options",
+    "saveBtn": "Changes Save Karein"
   }
 }

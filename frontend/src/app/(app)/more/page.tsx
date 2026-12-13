@@ -235,9 +235,13 @@ export default function MorePage() {
 
   return (
     <div className="flex-1 px-4 py-4 space-y-5 animate-in fade-in duration-300">
-      {/* 1. User & Shop Profile Card */}
-      <div className="bg-white rounded-2xl p-4 border border-neutral-200/90 shadow-sm flex items-center gap-3.5">
-        <div className="w-13 h-13 rounded-2xl bg-neutral-900 text-white flex items-center justify-center font-bold text-lg tracking-wider shrink-0 shadow-inner">
+      {/* 1. User & Shop Profile Card (tappable to edit personal profile) */}
+      <button
+        type="button"
+        onClick={() => router.push("/more/account/")}
+        className="w-full bg-white rounded-2xl p-4 border border-neutral-200/90 shadow-sm flex items-center gap-3.5 text-left hover:bg-neutral-50/70 active:scale-[0.99] transition-all"
+      >
+        <div className="w-12 h-12 rounded-2xl bg-neutral-900 text-white flex items-center justify-center font-bold text-lg tracking-wider shrink-0 shadow-inner">
           {initials}
         </div>
         <div className="min-w-0 flex-1">
@@ -249,9 +253,11 @@ export default function MorePage() {
               </Badge>
             )}
           </div>
-          <p className="text-xs text-neutral-500 font-medium tabular-nums mt-0.5">
-            +91 {user?.phone || ""}
-          </p>
+          {(user?.phone || user?.email) && (
+            <p className="text-xs text-neutral-500 font-medium tabular-nums mt-0.5 truncate">
+              {user?.phone ? user.phone : user?.email}
+            </p>
+          )}
           {currentShop?.shop_name && (
             <p className="text-xs text-neutral-600 font-semibold truncate flex items-center gap-1 mt-1">
               <Store className="w-3 h-3 text-neutral-400 shrink-0" />
@@ -259,7 +265,11 @@ export default function MorePage() {
             </p>
           )}
         </div>
-      </div>
+        <div className="flex items-center gap-1 text-xs font-semibold text-neutral-500 shrink-0">
+          <span>{t("editProfileBadge")}</span>
+          <ChevronRight className="w-4 h-4 text-neutral-400" />
+        </div>
+      </button>
 
       {/* 2. Group: Sales & Billing */}
       <div className="space-y-1.5">
@@ -788,6 +798,24 @@ export default function MorePage() {
           {t("account")}
         </h2>
         <div className="bg-white rounded-2xl border border-neutral-200/80 shadow-sm overflow-hidden divide-y divide-neutral-100">
+          {/* My Account Profile */}
+          <button
+            type="button"
+            onClick={() => router.push("/more/account/")}
+            className="w-full flex items-center justify-between p-3.5 hover:bg-neutral-50 active:bg-neutral-100 transition-colors text-left"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-700">
+                <User className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-neutral-900">{t("myProfile")}</p>
+                <p className="text-[11px] text-neutral-500">{t("myProfileSubtitle")}</p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-neutral-400" />
+          </button>
+
           {/* Devices & Sessions */}
           <button
             type="button"

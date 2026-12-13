@@ -30,7 +30,8 @@
     "inventoryComingBody": "Parts stock is being built. Your feedback decides what comes first.",
     "switchShop": "Switch Shop",
     "switchShopHint": "Select a shop or branch to manage",
-    "addAnotherShop": "Add another shop"
+    "addAnotherShop": "Add another shop",
+    "profileAriaLabel": "My Profile"
   },
   "states": {
     "empty": "No records found",
@@ -343,6 +344,9 @@
     "thermalPrinter": "Thermal Printer",
     "thermalPrinterSubtitle": "Bluetooth & ESC/POS settings",
     "account": "Account & Security",
+    "myProfile": "My Profile",
+    "myProfileSubtitle": "Edit your name, email & mobile number",
+    "editProfileBadge": "Edit",
     "pos": "POS Counter",
     "quickBill": "Quick Bill",
     "roughRegister": "Rough Register",
@@ -783,7 +787,7 @@
     "generateCodeBtn": "Generate New Code",
     "copyCode": "Copy Code",
     "codeCopied": "Join code copied to clipboard!",
-    "shareWhatsApp": "Share on WhatsApp",
+    "shareWhatsApp": "WhatsApp",
     "whatsAppShareMessage": "Join our repair shop on FixPro!\nTap to join: {link}\nJoin Code: {code}",
     "codeValidity": "Code Validity",
     "validity24h": "24 Hours",
@@ -810,6 +814,9 @@
     "modalApproveTitle": "New Staff Join Requests",
     "modalApproveDesc": "Review and assign roles to new staff members waiting to join your shop.",
     "doNotShowAgain": "Do not show this popup on app launch again",
+    "approveBtn": "Approve",
+    "declineBtn": "Decline",
+    "decideLater": "Decide Later",
     "shareOtherApps": "Share via SMS, Telegram & More",
     "codeSettingsLabel": "Join Code Settings",
     "invitePhoneHint": "Note: Invites match by mobile number. If they sign in with Google, they must add this number in Profile Setup, or use the Shop Join Code instead.",
@@ -2607,5 +2614,28 @@
     "searching": "Searching...",
     "noResults": "No matching screens or records found.",
     "tip": "Try typing in English, हिन्दी, or Hinglish (e.g. udhaar, khata, उधार, नया जॉब, printer)"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Pending team requests, invites, and stock alerts",
+    "openLabel": "Notifications",
+    "joinRequestsTitle": "{count} Pending Join Request(s)",
+    "joinRequestsBody": "Tap to review and assign roles",
+    "myInvitesTitle": "{count} Shop Invite(s) Waiting",
+    "myInvitesBody": "Tap to view and accept",
+    "lowStockTitle": "{count} Low Stock Part(s)",
+    "lowStockBody": "Tap to view parts needing reorder",
+    "emptyTitle": "You're all caught up",
+    "emptyBody": "New staff join requests, invites, and low-stock alerts will show here."
+  },
+  "accountProfile": {
+    "title": "My Profile",
+    "subtitle": "Manage your name, mobile number, and account details",
+    "savedSuccess": "Profile updated successfully",
+    "currentShopLabel": "Current Shop",
+    "roleLabel": "Your Role",
+    "phoneHint": "Used to receive direct staff invites to your mobile number",
+    "openSettingsBtn": "All Menu Options & Settings",
+    "saveBtn": "Save Changes"
   }
 }

@@ -244,23 +244,18 @@ export default function StaffPage() {
         )}
       </div>
 
-      <div className="max-w-md mx-auto px-4 py-6 space-y-6">
+      <div className="max-w-md md:max-w-2xl mx-auto px-4 py-6 space-y-6">
         {/* 1. Master Join Code Card (for owners/managers) */}
         {canManage && (
           <section className="p-5 rounded-3xl bg-neutral-900 text-white dark:bg-neutral-950 border border-neutral-800 space-y-4 shadow-sm">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-2xl bg-neutral-800 flex items-center justify-center text-primary shrink-0">
-                  <KeyRound className="w-5 h-5 text-white" />
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-2xl bg-neutral-800 flex items-center justify-center text-primary shrink-0">
+                  <KeyRound className="w-4 h-4 text-white" />
                 </div>
-                <div className="min-w-0">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                    {t("masterCodeTitle")}
-                  </h2>
-                  <div className="text-xl sm:text-2xl font-mono font-black tracking-widest text-white mt-0.5 break-all">
-                    {joinCode}
-                  </div>
-                </div>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400 leading-tight">
+                  {t("masterCodeTitle")}
+                </h2>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
@@ -275,6 +270,12 @@ export default function StaffPage() {
                 >
                   <Settings2 className="w-4 h-4" />
                 </Button>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-neutral-800/70 border border-neutral-700/70 px-3 py-2.5 text-center">
+              <div className="text-xl sm:text-2xl font-mono font-black tracking-[0.16em] text-white whitespace-nowrap">
+                {joinCode}
               </div>
             </div>
 

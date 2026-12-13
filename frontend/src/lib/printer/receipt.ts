@@ -133,8 +133,13 @@ export function jobReceiptModel(
   }
 
   if (job.accessories && job.accessories.length > 0) {
-    const accList = job.accessories.map((a) => a.name).join(", ");
-    lines.push({ left: "Accessories:", right: accList });
+    const accList = job.accessories
+      .map((a) => (typeof a === "string" ? a : a.name))
+      .filter(Boolean)
+      .join(", ");
+    if (accList) {
+      lines.push({ left: "Accessories:", right: accList });
+    }
   }
 
   lines.push({ separator: true, left: "" });
